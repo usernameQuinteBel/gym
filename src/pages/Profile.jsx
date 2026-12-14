@@ -44,9 +44,9 @@ export default function Profile() {
         <p className="muted">{user?.email}</p>
       </header>
 
-      <section className="card">
+      <section className="section">
         <h2>Doel</h2>
-        <p className="muted">De AI gebruikt dit straks voor gewicht- en repsuggesties.</p>
+        <p className="muted">Hierop baseren we later de voorgestelde gewichten en reps.</p>
         <div className="choice-grid">
           {GOALS.map((g) => (
             <button key={g.value} type="button"
@@ -59,7 +59,7 @@ export default function Profile() {
         </div>
       </section>
 
-      <section className="card">
+      <section className="section">
         <h2>Ervaring</h2>
         <div className="segmented">
           {LEVELS.map((l) => (
@@ -72,14 +72,14 @@ export default function Profile() {
         </div>
       </section>
 
-      <section className="card">
+      <section className="section">
         <h2>Bio</h2>
         <textarea className="input" rows={3} maxLength={300} value={bio}
-          onChange={(e) => setBio(e.target.value)} placeholder="Iets over jezelf…" />
+          onChange={(e) => setBio(e.target.value)} placeholder="Wat train je, sinds wanneer?" />
         <AppButton variant="secondary" onClick={() => save({ bio: bio.trim() || null })}>Bio opslaan</AppButton>
       </section>
 
-      {saved && <p className="toast">Opgeslagen ✓</p>}
+      {saved && <p className="toast">Opgeslagen</p>}
       {error && <p className="error">{error}</p>}
 
       <AppButton variant="danger" onClick={signOut}>Uitloggen</AppButton>

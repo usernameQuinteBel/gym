@@ -17,8 +17,8 @@ export default function App() {
 
           <Route element={<ProtectedRoute />}>
             <Route path="/" element={<Home />} />
-            <Route path="/workouts" element={<Placeholder title="Workouts" text="Routines aanmaken en sessies loggen komt in de volgende stap." />} />
-            <Route path="/friends" element={<Placeholder title="Vrienden" text="Vrienden zoeken en toevoegen komt hier." />} />
+            <Route path="/workouts" element={<Placeholder title="Workouts" text="Hier maak je straks routines en log je je sessies." />} />
+            <Route path="/friends" element={<Placeholder title="Vrienden" text="Hier zoek en voeg je straks vrienden toe." />} />
             <Route path="/profile" element={<Profile />} />
           </Route>
 

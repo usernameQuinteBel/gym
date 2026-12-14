@@ -33,7 +33,7 @@ export default function Login() {
       <div className="auth-brand">
         <img src="/icon.svg" alt="" width="56" height="56" />
         <h1>Gym</h1>
-        <p className="muted">Log je workouts samen met je vrienden.</p>
+        <p className="muted">Hou je trainingen bij en zie wat je vrienden doen.</p>
       </div>
 
       <form className="auth-form" onSubmit={handleSubmit}>
