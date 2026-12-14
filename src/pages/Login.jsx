@@ -31,8 +31,7 @@ export default function Login() {
   return (
     <div className="auth-screen">
       <div className="auth-brand">
-        <img src="/icon.svg" alt="" width="56" height="56" />
-        <h1>Gym</h1>
+        <h1 className="title">Gym</h1>
         <p className="muted">Hou je trainingen bij en zie wat je vrienden doen.</p>
       </div>
 
@@ -44,7 +43,7 @@ export default function Login() {
 
         {error && <p className="error">{error}</p>}
 
-        <AppButton type="submit" loading={busy}>Inloggen</AppButton>
+        <AppButton type="submit" variant="primary" loading={busy}>Inloggen</AppButton>
       </form>
 
       <p className="auth-switch">

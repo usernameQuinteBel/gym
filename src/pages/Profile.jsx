@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react'
 import { useAuth } from '../context/AuthContext'
+import { getThemePreference, setThemePreference } from '../lib/theme'
 import AppButton from '../components/AppButton'
 
 const GOALS = [
   { value: 'strength', label: 'Kracht', hint: '3–6 reps, zwaar' },
-  { value: 'hypertrophy', label: 'Spiermassa', hint: '6–12 reps, volume' },
-  { value: 'endurance', label: 'Uithouding', hint: '12–20 reps, licht' },
+  { value: 'hypertrophy', label: 'Spiermassa', hint: '6–12 reps' },
+  { value: 'endurance', label: 'Uithouding', hint: '12–20 reps' },
 ]
 
 const LEVELS = [
@@ -14,25 +15,41 @@ const LEVELS = [
   { value: 'advanced', label: 'Expert' },
 ]
 
+const THEMES = [
+  { value: 'system', label: 'Systeem' },
+  { value: 'light', label: 'Licht' },
+  { value: 'dark', label: 'Donker' },
+]
+
 export default function Profile() {
   const { profile, user, updateProfile, signOut } = useAuth()
   const [bio, setBio] = useState('')
-  const [saved, setSaved] = useState(false)
+  const [theme, setTheme] = useState(getThemePreference)
+  const [toast, setToast] = useState('')
   const [error, setError] = useState('')
 
   useEffect(() => {
     setBio(profile?.bio ?? '')
   }, [profile])
 
+  function showToast(text) {
+    setToast(text)
+    setTimeout(() => setToast(''), 1500)
+  }
+
   async function save(changes) {
     setError('')
     try {
       await updateProfile(changes)
-      setSaved(true)
-      setTimeout(() => setSaved(false), 1500)
+      showToast('Opgeslagen')
     } catch (err) {
       setError(err.message)
     }
+  }
+
+  function changeTheme(value) {
+    setTheme(value)
+    setThemePreference(value)
   }
 
   if (!profile) return <div className="center-screen"><div className="spinner" /></div>
@@ -40,7 +57,7 @@ export default function Profile() {
   return (
     <>
       <header className="page-header">
-        <h1>@{profile.username}</h1>
+        <h1 className="title">{profile.username}</h1>
         <p className="muted">{user?.email}</p>
       </header>
 
@@ -52,7 +69,7 @@ export default function Profile() {
             <button key={g.value} type="button"
               className={'choice' + (profile.goal === g.value ? ' selected' : '')}
               onClick={() => save({ goal: g.value })}>
-              <strong>{g.label}</strong>
+              {g.label}
               <small>{g.hint}</small>
             </button>
           ))}
@@ -79,10 +96,26 @@ export default function Profile() {
         <AppButton variant="secondary" onClick={() => save({ bio: bio.trim() || null })}>Bio opslaan</AppButton>
       </section>
 
-      {saved && <p className="toast">Opgeslagen</p>}
+      <section className="section">
+        <h2>Weergave</h2>
+        <div className="segmented">
+          {THEMES.map((t) => (
+            <button key={t.value} type="button"
+              className={theme === t.value ? 'selected' : ''}
+              onClick={() => changeTheme(t.value)}>
+              {t.label}
+            </button>
+          ))}
+        </div>
+      </section>
+
       {error && <p className="error">{error}</p>}
 
-      <AppButton variant="danger" onClick={signOut}>Uitloggen</AppButton>
+      <section className="section">
+        <AppButton variant="danger" onClick={signOut}>Uitloggen</AppButton>
+      </section>
+
+      {toast && <p className="toast" role="status">{toast}</p>}
     </>
   )
 }

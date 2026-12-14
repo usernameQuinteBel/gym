@@ -23,14 +23,14 @@ export default function Register() {
 
     const name = username.trim()
     if (!USERNAME_RE.test(name)) {
-      setError('Gebruikersnaam: 3–30 tekens, alleen letters, cijfers, _ en .')
+      setError('Gebruikersnaam: 3 tot 30 tekens, alleen letters, cijfers, _ en .')
       return
     }
 
     setBusy(true)
     try {
       const data = await signUp({ email: email.trim(), password, username: name })
-      // Als e-mailbevestiging aan staat, is er nog geen sessie
+      // Staat e-mailbevestiging aan, dan is er nog geen sessie
       if (!data.session) setCheckMail(true)
     } catch (err) {
       setError(err.message)
@@ -43,8 +43,8 @@ export default function Register() {
     return (
       <div className="auth-screen">
         <div className="auth-brand">
-          <h1>Check je inbox</h1>
-          <p className="muted">We stuurden een bevestigingslink naar <strong>{email}</strong>. Klik erop en log daarna in.</p>
+          <h1 className="title">Check je mail</h1>
+          <p className="muted">Ik stuurde een link naar <strong>{email}</strong>. Klik erop en log daarna in.</p>
         </div>
         <Link to="/login" className="btn btn-secondary">Naar inloggen</Link>
       </div>
@@ -54,7 +54,7 @@ export default function Register() {
   return (
     <div className="auth-screen">
       <div className="auth-brand">
-        <h1>Account maken</h1>
+        <h1 className="title">Account maken</h1>
         <p className="muted">Je vrienden vinden je via je gebruikersnaam.</p>
       </div>
 
@@ -68,7 +68,7 @@ export default function Register() {
 
         {error && <p className="error">{error}</p>}
 
-        <AppButton type="submit" loading={busy}>Registreren</AppButton>
+        <AppButton type="submit" variant="primary" loading={busy}>Registreren</AppButton>
       </form>
 
       <p className="auth-switch">

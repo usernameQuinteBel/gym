@@ -8,7 +8,7 @@ export default function Home() {
   return (
     <>
       <header className="page-header">
-        <h1>Hallo, {name}</h1>
+        <h1 className="title">Hallo, {name}</h1>
         <p className="muted">Nog geen workouts gelogd.</p>
       </header>
 
