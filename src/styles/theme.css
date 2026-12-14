@@ -1,5 +1,5 @@
 /* Design tokens, in de stijl van mijn portfolio.
-   Kleur 60 · 30 · 10: achtergrond, inkt, indigo. Syne enkel voor paginatitels, Inter voor de rest.
+   Kleur 60 · 30 · 10: achtergrond, inkt, indigo. Eén lettertype: Inter.
    Spacing: 4 · 8 · 16 · 24 · 32 · 48. */
 
 :root {
@@ -20,12 +20,11 @@
   --color-focus-ring: rgba(51, 57, 92, 0.15);
 
   --font-body: Inter, system-ui, sans-serif;
-  --font-display: Syne, Inter, sans-serif;
   --font-size-s: 14px;
   --font-size-ui: 15px;
   --font-size-base: 16px;
   --font-size-l: 20px;
-  --font-size-title: clamp(36px, 11vw, 56px);
+  --font-size-title: clamp(32px, 9vw, 44px);
   --line-height-body: 1.6;
 
   --space-0-5: 4px;
@@ -51,7 +50,7 @@
   --safe-bottom: env(safe-area-inset-bottom, 0px);
 }
 
-/* Donker: zelfde opbouw, inkt wordt achtergrond, indigo lichter voor contrast */
+/* Donker: inkt wordt achtergrond, indigo blijft diep met witte tekst */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
     color-scheme: dark;
@@ -60,14 +59,14 @@
     --color-surface: #171922;
     --color-text: #ECEDF2;
     --color-text-muted: #A3A7B4;
-    --color-text-inverse: #0F1015;
-    --color-accent: #A9B0E8;
-    --color-accent-hover: #C3C8F0;
+    --color-text-inverse: #FFFFFF;
+    --color-accent: #4A5287;
+    --color-accent-hover: #5B64A3;
     --color-border: #2A2D3A;
     --color-border-field: #5A5F6E;
     --color-error: #F97066;
     --color-error-bg: #2A1513;
-    --color-focus-ring: rgba(169, 176, 232, 0.25);
+    --color-focus-ring: rgba(122, 132, 214, 0.35);
   }
 }
 
@@ -78,14 +77,14 @@
   --color-surface: #171922;
   --color-text: #ECEDF2;
   --color-text-muted: #A3A7B4;
-  --color-text-inverse: #0F1015;
-  --color-accent: #A9B0E8;
-  --color-accent-hover: #C3C8F0;
+  --color-text-inverse: #FFFFFF;
+  --color-accent: #4A5287;
+  --color-accent-hover: #5B64A3;
   --color-border: #2A2D3A;
   --color-border-field: #5A5F6E;
   --color-error: #F97066;
   --color-error-bg: #2A1513;
-  --color-focus-ring: rgba(169, 176, 232, 0.25);
+  --color-focus-ring: rgba(122, 132, 214, 0.35);
 }
 
 /* ===== Basis ===== */
@@ -106,13 +105,12 @@ body {
 
 h1, h2, h3 { margin: 0; }
 
-/* Paginatitel: Syne, groot en strak, zoals op het portfolio */
+/* Paginatitel: Inter, groot en strak */
 .title {
-  font-family: var(--font-display);
-  font-weight: 800;
+  font-weight: 700;
   font-size: var(--font-size-title);
-  line-height: 0.95;
-  letter-spacing: -0.035em;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
 }
 
 h2 {
