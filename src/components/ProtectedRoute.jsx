@@ -2,7 +2,7 @@ import { Navigate, Outlet } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import BottomNav from './BottomNav'
 
-export default function ProtectedRoute() {
+export default function ProtectedRoute({ nav = true }) {
   const { session, loading } = useAuth()
 
   if (loading) return <div className="center-screen"><div className="spinner" /></div>
@@ -10,10 +10,10 @@ export default function ProtectedRoute() {
 
   return (
     <div className="app-shell">
-      <main className="app-content">
+      <main className={'app-content' + (nav ? '' : ' no-nav')}>
         <Outlet />
       </main>
-      <BottomNav />
+      {nav && <BottomNav />}
     </div>
   )
 }
