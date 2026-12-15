@@ -17,7 +17,9 @@ export default function ExerciseThumb({ exercise, onClick }) {
 
   const img = url && !broken
     ? <img className="thumb" src={url} alt="" loading="lazy" onError={() => setBroken(true)} />
-    : <span className="thumb placeholder" aria-hidden="true">{exercise?.name?.[0]?.toUpperCase()}</span>
+    : <span className="thumb placeholder" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M6.5 7v10M3.5 9.5v5M17.5 7v10M20.5 9.5v5M6.5 12h11" /></svg>
+      </span>
 
   if (!onClick) return img
   return (

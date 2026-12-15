@@ -54,7 +54,7 @@ export default function MuscleDetail() {
         <MuscleViewer focus={muscle} height={620} onSelect={(m) => navigate(`/spieren/${m}`)} />
 
         {!d ? <div className="loading"><div className="spinner" /></div> : (
-          <div className="side-stack" style={{ gap: 32 }}>
+          <div className="side-stack">
             <div className="stat-row">
               <div><span>Sets per week</span><b>{fmt(d.perWeek, 1)}</b></div>
               <div><span>Volume, 30 dagen</span><b>{fmt(d.volume)}<small>kg</small></b></div>

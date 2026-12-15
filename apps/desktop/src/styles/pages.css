@@ -18,7 +18,7 @@ button.section { font: inherit; color: inherit; text-align: left; }
 
 /* Foto's van oefeningen */
 .ex-thumb { display: block; flex-shrink: 0; object-fit: cover; background: var(--glass-strong); }
-.ex-thumb.empty { line-height: 1; display: grid; place-items: center; color: var(--muted); font-weight: 600; background: var(--active); }
+.ex-thumb.empty { display: flex; align-items: center; justify-content: center; color: var(--faint); background: var(--hover); border: 1px solid var(--glass-border); }
 
 /* ---------- Home ---------- */
 .home { grid-template-columns: minmax(0, 1fr) 320px; gap: 20px; }
@@ -230,3 +230,71 @@ button.section { font: inherit; color: inherit; text-align: left; }
   .photos-layout { grid-template-columns: 240px minmax(0, 1fr) 280px; }
   .week-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
+
+/* =========================================================
+   Vaste kaartstructuur voor alle pagina's
+   - Eén ritme: 20px tussen kaarten, 20px binnenmarge, hoek 20px.
+   - Kaarten naast elkaar zijn altijd even hoog (stretch), inhoud
+     staat bovenaan in de kaart en schuift niet naar het midden.
+   - Kopjes in kaarten: 15px, halfvet, 14px boven de inhoud.
+   ========================================================= */
+:root { --gap: 20px; --card-pad: 20px; --card-r: 20px; }
+
+.page { gap: var(--gap); }
+.section, .card-tight, .volume-card, .preview, .settings-panel, .filters, .sugg-panel, .timeline, .list-panel, .detail-panel, .chat-card, .photo-stage {
+  border-radius: var(--card-r);
+}
+.section, .card-tight, .volume-card, .preview, .settings-panel, .filters, .sugg-panel, .detail-panel, .chat-card {
+  padding: var(--card-pad);
+  gap: 14px;
+  justify-content: flex-start;
+}
+.section h2, .card-tight h2, .volume-card h2, .sugg-panel h2, .section-head h2 { margin: 0; font-size: 15px; font-weight: 600; letter-spacing: -0.01em; }
+.kpi-label { font-size: 12px; font-weight: 500; color: var(--muted); }
+.kpi-value, .stat-tiles .kpi-value, .mini-kpis .kpi-value, .volume-row .kpi-value { font-size: 22px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.2; }
+
+/* Rijen van kaarten: allemaal even hoog */
+.home, .grid-2, .grid-main, .detail, .muscles-layout, .master-detail, .filter-layout, .settings-layout, .schema-layout, .coach-layout, .photos-layout, .growth-grid {
+  gap: var(--gap);
+  align-items: stretch;
+}
+.home > *, .detail > *, .master-detail > *, .settings-layout > *, .schema-layout > *, .filter-layout > * { min-width: 0; }
+.filters, .sugg-panel { position: static; }
+
+/* Zijkolommen vullen de hoogte: de laatste kaart rekt mee */
+.side-stack, .schema-main, .photo-info, .coach-side { display: flex; flex-direction: column; gap: var(--gap); }
+.side-stack > :last-child, .photo-info > :last-child, .coach-side > :last-child { flex: 1; }
+
+/* Home: model even hoog als de kolom ernaast */
+.home { grid-template-columns: minmax(0, 1fr) 320px; }
+.home-model .viewer { height: 100% !important; min-height: calc(100vh - 160px); }
+.native .home-model .viewer { min-height: calc(100vh - 196px); }
+
+/* Workouts: lijst en details even hoog, elk scrollt zelf */
+.master-detail { height: calc(100vh - 150px); }
+.native .master-detail { height: calc(100vh - 186px); }
+.list-panel, .detail-panel { max-height: none; height: 100%; overflow-y: auto; }
+
+/* Groei: 2 × 2 gelijke kaarten */
+.growth-grid { grid-auto-rows: 1fr; }
+
+/* Tegels in een rij: gelijke hoogte, inhoud bovenaan */
+.stat-tiles, .mini-kpis, .volume-row, .ex-cards, .ex-sets-grid, .week-grid, .tile-grid { align-items: stretch; }
+.stat-tiles > div, .ex-sets { justify-content: flex-start; }
+.ex-card { height: 100%; }
+.ex-card-foot { margin-top: auto !important; }
+.week-col { height: 100%; }
+
+/* Instellingen en schema: zijkolommen zo hoog als de middenkaart */
+.cats, .preview { align-self: stretch; }
+.settings-panel { min-height: 420px; }
+.sugg-panel { align-self: stretch; }
+.sugg-panel > .btn-wide { margin-top: auto; }
+.filters > .btn-wide { margin-top: auto; }
+
+/* Kalender en kaarten in de zijkolom van Home: zelfde binnenmarge */
+.calendar { padding: var(--card-pad); border-radius: var(--card-r); }
+.last-card { justify-content: flex-start; }
+
+/* Zijbalk zonder logo: naam op de lijn van de menutekst */
+.brand { padding-left: 13px; font-size: 16px; font-weight: 700; letter-spacing: -0.01em; }
