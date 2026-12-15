@@ -35,7 +35,7 @@ export default function Muscles() {
   }
 
   return (
-    <div className="page" style={{ maxWidth: 1400 }}>
+    <div className="page">
       <header className="page-head page-head-row">
         <h1>Spieren</h1>
         <Segmented label="Periode" value={days} onChange={setDays} options={RANGES.map((r) => ({ value: r.days, label: r.label }))} />

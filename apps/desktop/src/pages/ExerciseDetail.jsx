@@ -7,6 +7,7 @@ import { dateFmt, fmt } from '../lib'
 import LineChart from '../components/LineChart'
 import Segmented from '../components/Segmented'
 import { ChevronLeftIcon } from '../components/Icons'
+import BackLink from '../components/BackLink'
 
 const METRICS = [
   { value: 'oneRM', label: 'Geschatte 1RM' },
@@ -32,7 +33,7 @@ export default function ExerciseDetail() {
 
   return (
     <div className="page">
-      <Link to="/oefeningen" className="back"><ChevronLeftIcon /> Oefeningen</Link>
+      <BackLink fallback="/oefeningen" />
       {error && <p className="error">{error}</p>}
       {ex && (
         <header className="page-head">

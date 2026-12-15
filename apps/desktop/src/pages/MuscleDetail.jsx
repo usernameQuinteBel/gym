@@ -7,6 +7,7 @@ import { DAY, dateFmt, exerciseSummary, fmt, useTraining } from '../lib'
 import MuscleViewer from '../components/MuscleViewer'
 import BarChart from '../components/BarChart'
 import { ChevronLeftIcon } from '../components/Icons'
+import BackLink from '../components/BackLink'
 
 export default function MuscleDetail() {
   const { muscle } = useParams()
@@ -38,8 +39,8 @@ export default function MuscleDetail() {
   if (!valid) return <Navigate to="/" replace />
 
   return (
-    <div className="page" style={{ maxWidth: 1280 }}>
-      <Link to="/" className="back"><ChevronLeftIcon /> Home</Link>
+    <div className="page">
+      <BackLink fallback="/spieren" />
       <header className="page-head">
         <div>
           <h1>{MUSCLE_NAMES[muscle]}</h1>

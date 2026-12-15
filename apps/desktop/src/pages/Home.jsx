@@ -18,7 +18,7 @@ export default function Home() {
   }, [sessions])
 
   return (
-    <div className="page" style={{ maxWidth: 1280 }}>
+    <div className="page">
       {error && <p className="error">{error}</p>}
       <div className="home">
         <div style={{ position: 'relative' }}>

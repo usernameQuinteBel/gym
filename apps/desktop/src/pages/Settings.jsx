@@ -17,7 +17,7 @@ export default function Settings() {
   if (!profile) return <div className="loading"><div className="spinner" /></div>
 
   return (
-    <div className="page" style={{ maxWidth: 640 }}>
+    <div className="page page-narrow">
       <header className="page-head"><h1>Instellingen</h1></header>
 
       <section className="section">

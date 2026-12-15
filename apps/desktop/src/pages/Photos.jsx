@@ -98,7 +98,7 @@ export default function Photos() {
   }
 
   return (
-    <div className="page" style={{ maxWidth: 1280 }}>
+    <div className="page">
       <header className="page-head page-head-row">
         <h1>Foto's</h1>
         <button type="button" className="btn btn-primary" onClick={() => fileRef.current?.click()} disabled={!!draft}>Foto toevoegen</button>
@@ -167,7 +167,7 @@ function PhotoDetail({ photo, assessing, error: outerError, onAssess, onBack, on
   }
 
   return (
-    <div className="page" style={{ maxWidth: 1280 }}>
+    <div className="page">
       <button type="button" className="back" onClick={onBack}><ChevronLeftIcon /> Foto's</button>
       <header className="page-head page-head-row">
         <h1>{longDate.format(asDate(photo.taken_on))}</h1>

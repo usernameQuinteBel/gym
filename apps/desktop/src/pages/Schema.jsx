@@ -85,7 +85,7 @@ export default function Schema() {
   const error = state.error || trainError
 
   return (
-    <div className="page" style={{ maxWidth: 1600 }}>
+    <div className="page">
       <header className="page-head page-head-row">
         <h1>Schema</h1>
         {draft && !choosing && (
