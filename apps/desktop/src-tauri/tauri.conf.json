@@ -21,13 +21,13 @@
         "transparent": true,
         "windowEffects": {
           "effects": [
-            "acrylic"
+            "blur"
           ],
           "color": [
-            243,
-            243,
-            245,
-            80
+            0,
+            0,
+            0,
+            0
           ]
         },
         "decorations": false,

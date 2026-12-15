@@ -1,10 +1,7 @@
-// Windows-app (Tauri): doorschijnend venster met Acrylic.
-// De tint van Windows volgt licht/donker en houdt weinig dekking,
-// zodat het bureaublad echt doorschijnt.
-const TINT = {
-  light: [243, 243, 245, 80],
-  dark: [10, 10, 12, 110],
-}
+// Windows-app (Tauri): doorschijnend venster.
+// Windows vervaagt het bureaublad achter het venster (blur-effect, blijft ook
+// aan als het venster niet actief is). De lichte of donkere tint komt uit de CSS,
+// zodat tekst altijd leesbaar blijft.
 
 function currentTheme() {
   const forced = document.documentElement.dataset.theme
@@ -23,7 +20,7 @@ export async function setupNativeWindow() {
     if (theme === last) return
     last = theme
     try {
-      await win.setEffects({ effects: ['acrylic'], color: TINT[theme] })
+      await win.setEffects({ effects: ['blur'], color: [0, 0, 0, 0] })
       await win.setTheme(theme)
     } catch (e) {
       console.warn('Venster-effect niet gezet', e)

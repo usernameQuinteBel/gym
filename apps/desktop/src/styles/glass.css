@@ -261,7 +261,11 @@ h1 { letter-spacing: -0.02em; }
 
 /* Windows-app: venster met Acrylic-effect. Geen eigen achtergrond,
    kaarten doorzichtiger zodat het bureaublad doorschijnt. */
-.native, .native body { background: transparent !important; }
+.native body { background: transparent !important; }
+/* Tint over het vervaagde bureaublad: doorzichtig, maar tekst blijft leesbaar */
+html.native { background: rgba(240, 240, 243, 0.42) !important; }
+@media (prefers-color-scheme: dark) { html.native:not([data-theme='light']) { background: rgba(8, 8, 10, 0.5) !important; } }
+html.native[data-theme='dark'] { background: rgba(8, 8, 10, 0.5) !important; }
 :root.native {
   --glass: rgba(255, 255, 255, 0.34);
   --glass-strong: rgba(255, 255, 255, 0.6);
