@@ -10,7 +10,8 @@
     "./theme": "./src/theme.js",
     "./stats": "./src/stats.js",
     "./muscles": "./src/muscles.js",
-    "./goal": "./src/GoalEditor.jsx"
+    "./goal": "./src/GoalEditor.jsx",
+    "./splits": "./src/splits.js"
   },
   "peerDependencies": {
     "react": "*",

@@ -1,12 +1,13 @@
 import { NavLink, Navigate, Outlet } from 'react-router-dom'
 import { useAuth } from '@gym/shared/auth'
-import { BodyIcon, DumbbellIcon, GrowthIcon, HistoryIcon, OverviewIcon, SettingsIcon } from './Icons'
+import { BodyIcon, DumbbellIcon, GrowthIcon, HistoryIcon, OverviewIcon, SchemaIcon, SettingsIcon } from './Icons'
 
 const NAV = [
   { to: '/', label: 'Home', Icon: OverviewIcon, end: true },
   { to: '/spieren', label: 'Spieren', Icon: BodyIcon },
   { to: '/oefeningen', label: 'Oefeningen', Icon: DumbbellIcon },
   { to: '/groei', label: 'Groei', Icon: GrowthIcon },
+  { to: '/schema', label: 'Schema', Icon: SchemaIcon },
   { to: '/workouts', label: 'Workouts', Icon: HistoryIcon },
 ]
 

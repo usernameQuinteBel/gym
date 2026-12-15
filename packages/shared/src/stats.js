@@ -267,17 +267,3 @@ export function fineStrengthChange(sessions) {
   for (const m of Object.keys(out)) out[m].pct = out[m].total / out[m].n
   return out
 }
-
-// Tegenover elkaar liggende spieren, in sets per week
-export const ANTAGONISTS = [
-  { label: 'Borst en rug', a: { name: 'Borst', ids: ['pec_upper', 'pec_mid', 'pec_lower'] }, b: { name: 'Rug', ids: ['lats', 'rhomboids', 'traps_mid'] } },
-  { label: 'Deltaspier', a: { name: 'Voorste', ids: ['delt_front'] }, b: { name: 'Achterste', ids: ['delt_rear'] } },
-  { label: 'Bovenarm', a: { name: 'Biceps', ids: ['biceps_brachii', 'brachialis'] }, b: { name: 'Triceps', ids: ['triceps_long', 'triceps_lateral', 'triceps_medial'] } },
-  { label: 'Bovenbeen', a: { name: 'Quadriceps', ids: ['rectus_femoris', 'vastus_lateralis', 'vastus_medialis'] }, b: { name: 'Hamstrings', ids: ['biceps_femoris', 'semitendinosus', 'semimembranosus'] } },
-  { label: 'Romp', a: { name: 'Buik', ids: ['rectus_abdominis', 'obliques'] }, b: { name: 'Rugstrekkers', ids: ['erectors'] } },
-]
-
-// Gemiddelde sets per week over de spieren van één kant
-export function sideValue(load, ids, weeks) {
-  return ids.reduce((n, id) => n + (load[id]?.sets ?? 0), 0) / ids.length / weeks
-}

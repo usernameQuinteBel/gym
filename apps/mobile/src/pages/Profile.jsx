@@ -6,6 +6,9 @@ import PickerRow from '../components/Picker'
 import ConfirmDialog from '../components/ConfirmDialog'
 import ErrorBanner from '../components/Banner'
 import Toast from '../components/Toast'
+import Switch from '../components/Switch'
+
+const MINUTES = [10, 15, 20, 25, 30, 45, 60].map((m) => ({ value: m, label: `${m} min` }))
 
 const THEMES = [
   { value: 'system', label: 'Zoals toestel' },
@@ -16,12 +19,13 @@ const THEMES = [
 export default function Profile() {
   const { profile, user, updateProfile, signOut } = useAuth()
   const [bio, setBio] = useState('')
+  const [drinkName, setDrinkName] = useState('')
   const [theme, setTheme] = useState(getThemePreference)
   const [toast, setToast] = useState('')
   const [error, setError] = useState('')
   const [confirmOut, setConfirmOut] = useState(false)
 
-  useEffect(() => { setBio(profile?.bio ?? '') }, [profile])
+  useEffect(() => { setBio(profile?.bio ?? ''); setDrinkName(profile?.drink_name ?? 'Yanga') }, [profile])
 
   function flash(text) {
     setToast(text)
@@ -84,6 +88,44 @@ export default function Profile() {
           </label>
         </div>
 
+      </div>
+
+      <div className="group-block">
+        <p className="group-header">Supplementen</p>
+        <div className="group">
+          <label className="row">
+            <span className="row-main"><span className="row-title">Supplementen bijhouden</span></span>
+            <Switch label="Supplementen bijhouden" checked={!!profile.supplements_enabled} onChange={(v) => save({ supplements_enabled: v })} />
+          </label>
+          {profile.supplements_enabled && (
+            <>
+              <label className="row">
+                <span className="row-main"><span className="row-title">Drank tijdens workout</span></span>
+                <Switch label="Drank tijdens workout" checked={!!profile.drink_enabled} onChange={(v) => save({ drink_enabled: v })} />
+              </label>
+              {profile.drink_enabled && (
+                <>
+                  <label className="row">
+                    <span className="row-label">Naam</span>
+                    <span className="row-input-wrap">
+                      <input value={drinkName} placeholder="Yanga" maxLength={30} onChange={(e) => setDrinkName(e.target.value)}
+                        onBlur={() => { const v = drinkName.trim() || 'Yanga'; setDrinkName(v); if (v !== profile.drink_name) save({ drink_name: v }) }} />
+                    </span>
+                  </label>
+                  <PickerRow label="Bijvullen om de" value={profile.drink_minutes ?? 20} options={MINUTES} onChange={(v) => save({ drink_minutes: v })} />
+                </>
+              )}
+              <label className="row">
+                <span className="row-main"><span className="row-title">Creatine</span></span>
+                <Switch label="Creatine" checked={!!profile.creatine_enabled} onChange={(v) => save({ creatine_enabled: v })} />
+              </label>
+              <label className="row">
+                <span className="row-main"><span className="row-title">Proteïnepoeder</span></span>
+                <Switch label="Proteïnepoeder" checked={!!profile.protein_enabled} onChange={(v) => save({ protein_enabled: v })} />
+              </label>
+            </>
+          )}
+        </div>
       </div>
 
       <div className="group-block">

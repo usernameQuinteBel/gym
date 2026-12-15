@@ -34,7 +34,7 @@ function check({ data, error }) {
 }
 
 // ---------- Oefeningen ----------
-const EXERCISE_FIELDS = 'id, name, muscle_group, equipment, is_common, created_by, media_slug, media_local, image_path, instructions, secondary_muscles, level, exercise_muscles(muscle_id, role, share)'
+const EXERCISE_FIELDS = 'id, name, muscle_group, equipment, is_common, created_by, media_slug, media_local, image_path, instructions, secondary_muscles, level, category, staple, exercise_muscles(muscle_id, role, share)'
 
 // Gedeelde oefeningen + je eigen (privé) oefeningen. RLS laat andermans eigen oefeningen niet zien.
 export async function listExercises() {
@@ -162,7 +162,7 @@ export async function listWorkouts(userId) {
   return check(
     await supabase
       .from('workouts')
-      .select('id, name, updated_at, workout_exercises(id, position, exercises(name))')
+      .select('id, name, updated_at, split_id, split_position, splits(name, is_active), workout_exercises(id, position, exercises(name))')
       .eq('user_id', userId)
       .order('updated_at', { ascending: false })
   )
@@ -406,4 +406,27 @@ export function parseRepRange(minText, maxText) {
   if (min < 1 || max > 50) return { error: 'Kies tussen 1 en 50 reps.' }
   if (min > max) return { error: 'Het minimum is groter dan het maximum.' }
   return { range: [min, max] }
+}
+
+// ---------- Supplementen ----------
+// Datum in lokale tijd als 'YYYY-MM-DD'
+export function localDay(d = new Date()) {
+  const p = (n) => String(n).padStart(2, '0')
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`
+}
+
+export async function listSupplementLogs(userId, days = 14) {
+  const from = new Date()
+  from.setDate(from.getDate() - (days - 1))
+  return check(
+    await supabase.from('supplement_logs').select('day, kind').eq('user_id', userId).gte('day', localDay(from))
+  )
+}
+
+export async function setSupplementTaken(userId, kind, day, taken) {
+  if (taken) {
+    check(await supabase.from('supplement_logs').upsert({ user_id: userId, kind, day }, { onConflict: 'user_id,day,kind', ignoreDuplicates: true }))
+  } else {
+    check(await supabase.from('supplement_logs').delete().eq('user_id', userId).eq('kind', kind).eq('day', day))
+  }
 }

@@ -30,6 +30,9 @@ De SQL-scripts staan in `supabase/`, in volgorde uitgevoerd:
 3. `03_sessions.sql` – aanpassingen voor sessies loggen
 4. `04_exercise_media.sql` – uitleg, beelden en privé eigen oefeningen
 5. `05_rep_ranges.sql` – eigen rep-bereiken per doel
+6. `06a_enum.sql`, daarna de bestanden in `06b/` op volgorde – fijne spieren en 887 oefeningen
+7. `07_splits.sql` – schema's (splits) en soort oefening
+8. `08_supplements.sql` – supplementen en dagelijkse vinkjes
 
 3D-model: [BodyParts3D](https://dbarchive.biosciencedbc.jp/en/bodyparts3d/), © The Database Center for Life Science, CC BY 4.0. Vereenvoudigd en per spiergroep samengevoegd met `tools/build_muscles_glb.py`.
 

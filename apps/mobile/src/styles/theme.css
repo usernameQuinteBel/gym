@@ -907,3 +907,19 @@ textarea.row-input { resize: none; min-height: 88px; line-height: 1.4; }
 /* Oefenbeelden altijd zwart-wit, ook die van de online database */
 img.thumb, .media img { filter: grayscale(1) contrast(1.05); }
 .media { background: #fff; }
+
+/* Drank bijvullen tijdens workout */
+.drink-bar { display: flex; align-items: center; gap: 12px; margin: 0 0 16px; padding: 12px 16px; border-radius: 12px; background: var(--cell); }
+.drink-bar.due { box-shadow: inset 0 0 0 2px var(--tint); }
+.drink-bar.due .row-sub { color: var(--tint); font-weight: 600; }
+.drink-bar .btn-secondary { background: var(--tint-soft); color: var(--tint); }
+
+/* Supplementen: vinkje per dag en de laatste 7 dagen */
+.supp-week { display: flex; align-items: center; gap: 4px; margin-top: 4px; }
+.supp-week .row-sub { margin-left: 6px; }
+.supp-day { width: 10px; height: 10px; border-radius: 50%; background: var(--tint-soft); }
+.supp-day.on { background: var(--tint); }
+.supp-day.today:not(.on) { box-shadow: inset 0 0 0 1.5px var(--tint); }
+.supp-check { width: 28px; height: 28px; flex-shrink: 0; border-radius: 50%; display: grid; place-items: center; box-shadow: inset 0 0 0 2px var(--label-3); color: var(--on-tint); }
+.supp-check.on { background: var(--tint); box-shadow: none; }
+.supp-check svg { width: 16px; height: 16px; }

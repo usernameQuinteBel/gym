@@ -6,3 +6,4 @@ export const SettingsIcon = () => <svg {...base}><circle cx="12" cy="12" r="3" /
 export const DumbbellIcon = () => <svg {...base}><path d="M6.5 7v10M3.5 9.5v5M17.5 7v10M20.5 9.5v5M6.5 12h11" /></svg>
 export const HistoryIcon = () => <svg {...base}><path d="M3.5 12a8.5 8.5 0 1 0 2.5-6" /><path d="M3.5 4v4h4" /><path d="M12 7.5V12l3 2" /></svg>
 export const ChevronLeftIcon = () => <svg {...base} width={16} height={16}><path d="m15 5-7 7 7 7" /></svg>
+export const SchemaIcon = () => <svg {...base}><rect x="3.5" y="4.5" width="17" height="16" rx="2" /><path d="M3.5 9.5h17M8 3v3M16 3v3M8 13.5h3M8 17h6" /></svg>

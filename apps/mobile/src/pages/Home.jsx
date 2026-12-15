@@ -5,6 +5,7 @@ import { formatDuration, formatKg, getActiveSession, listRecentSessions } from '
 import useStartWorkout from '../lib/useStartWorkout'
 import AppButton from '../components/AppButton'
 import ErrorBanner from '../components/Banner'
+import SupplementChecks from '../components/SupplementChecks'
 
 const dateFmt = new Intl.DateTimeFormat('nl-BE', { weekday: 'long', day: 'numeric', month: 'long' })
 
@@ -37,6 +38,8 @@ export default function Home() {
       )}
 
       <ErrorBanner>{error || startError}</ErrorBanner>
+
+      <SupplementChecks userId={user.id} profile={profile} />
 
       <div className="group-block">
         <p className="group-header big">Recent</p>

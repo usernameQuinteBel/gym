@@ -22,8 +22,11 @@ function loadModel() {
 const cssVar = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim()
 
 // levels: { muscle: 0..5 }, focus: spiergroep om in te zoomen (detailpagina)
-export default function MuscleViewer({ levels = {}, focus = null, onSelect, height = 560, autoRotate = false }) {
+// highlight: spier die van buitenaf oplicht (bv. hover in een lijst)
+// describe(muscle): extra regel in het label bij de cursor
+export default function MuscleViewer({ levels = {}, focus = null, onSelect, onHover, highlight = null, describe, height = 560, autoRotate = false }) {
   const mountRef = useRef(null)
+  const tipRef = useRef(null)
   const stateRef = useRef({})
   const [hover, setHover] = useState(null)
   const [ready, setReady] = useState(false)
@@ -88,11 +91,28 @@ export default function MuscleViewer({ levels = {}, focus = null, onSelect, heig
       return hit?.object.userData.muscle ?? null
     }
 
-    const onMove = (e) => {
-      const m = pick(e)
+    const setHovered = (m) => {
+      if (stateRef.current.hover === m) return
       stateRef.current.hover = m
       setHover(m)
+      stateRef.current.onHover?.(m)
+    }
+    const onMove = (e) => {
+      if (e.buttons) return // tijdens draaien niet wisselen
+      const m = pick(e)
+      setHovered(m)
       renderer.domElement.style.cursor = m ? 'pointer' : 'grab'
+      const tip = tipRef.current
+      if (tip) {
+        const rect = mount.getBoundingClientRect()
+        const x = e.clientX - rect.left
+        const y = e.clientY - rect.top
+        const w = tip.offsetWidth || 180
+        const h = tip.offsetHeight || 48
+        const left = x + 14 + w > rect.width ? x - 14 - w : x + 14
+        const top = y + 14 + h > rect.height ? y - 14 - h : y + 14
+        tip.style.transform = `translate(${Math.max(4, left)}px, ${Math.max(4, top)}px)`
+      }
     }
     const onDown = (e) => { downAt = { x: e.clientX, y: e.clientY } }
     const onUp = (e) => {
@@ -103,7 +123,7 @@ export default function MuscleViewer({ levels = {}, focus = null, onSelect, heig
       const m = pick(e)
       if (m) stateRef.current.onSelect?.(m)
     }
-    const onLeave = () => { stateRef.current.hover = null; setHover(null) }
+    const onLeave = () => setHovered(null)
     renderer.domElement.addEventListener('pointermove', onMove)
     renderer.domElement.addEventListener('pointerdown', onDown)
     renderer.domElement.addEventListener('pointerup', onUp)
@@ -154,40 +174,56 @@ export default function MuscleViewer({ levels = {}, focus = null, onSelect, heig
   }, [])
 
   stateRef.current.onSelect = onSelect
+  stateRef.current.onHover = onHover
+  const active = focus ? null : (hover ?? highlight)
 
-  // Kleuren volgens trainingsniveau, of nadruk op één spiergroep
+  // Kleuren volgens trainingsniveau; de spier onder de muis licht op in de
+  // accentkleur en de rest vervaagt, zodat duidelijk is welke spier het is.
   useEffect(() => {
     const s = stateRef.current
     s.applyColors = () => {
       const lvl = [0, 1, 2, 3, 4, 5].map((i) => new THREE.Color(cssVar(`--lvl-${i}`) || '#888'))
       const neutral = new THREE.Color(cssVar('--model-neutral') || '#cfcfd4')
       const accent = new THREE.Color(cssVar('--model-focus') || '#33395C')
+      const glow = new THREE.Color(cssVar('--model-glow') || '#1a1d33')
+      const black = new THREE.Color(0x000000)
       for (const m of s.meshes ?? []) {
         const name = m.userData.muscle
-        const isHover = s.hover === name && !focus
         if (focus) {
           const on = name === focus || MUSCLE_GROUP_OF[name] === focus
           m.material.color.copy(on ? accent : neutral)
+          m.material.emissive.copy(black)
           m.material.opacity = on ? 1 : 0.22
           m.material.depthWrite = on
           m.renderOrder = on ? 1 : 0
+          continue
+        }
+        const base = name === 'other' ? neutral.clone() : lvl[levels[name] ?? 0].clone()
+        m.material.opacity = 1
+        m.material.depthWrite = true
+        m.renderOrder = 0
+        if (!active) {
+          m.material.color.copy(base)
+          m.material.emissive.copy(black)
+        } else if (name === active) {
+          m.material.color.copy(accent)
+          m.material.emissive.copy(glow)
         } else {
-          m.material.color.copy(name === 'other' ? neutral : lvl[levels[name] ?? 0])
-          m.material.opacity = 1
-          m.material.depthWrite = true
-          m.material.emissive = new THREE.Color(isHover ? 0x222233 : 0x000000)
+          m.material.color.copy(base.lerp(neutral, 0.6))
+          m.material.emissive.copy(black)
         }
       }
+      s.controls.autoRotate = autoRotate && !focus && !active
     }
     s.applyColors()
-  }, [levels, focus, hover])
+  }, [levels, focus, active, autoRotate])
 
   // Camera naar de gekozen spiergroep
   useEffect(() => {
     const s = stateRef.current
     s.applyFocus = (instant = false) => {
       if (!s.meshes?.length) return
-      s.controls.autoRotate = autoRotate && !focus
+      s.controls.autoRotate = autoRotate && !focus && !s.hover
       const box = new THREE.Box3()
       const targets = focus ? s.meshes.filter((m) => m.userData.muscle === focus || MUSCLE_GROUP_OF[m.userData.muscle] === focus) : s.meshes
       const v = new THREE.Vector3()
@@ -239,7 +275,9 @@ export default function MuscleViewer({ levels = {}, focus = null, onSelect, heig
       <div ref={mountRef} className="viewer-canvas" />
       {!ready && !error && <div className="viewer-overlay"><div className="spinner" /></div>}
       {error && <div className="viewer-overlay error">Model kon niet laden: {error}</div>}
-      {!focus && hover && <p className="viewer-name" aria-live="polite">{MUSCLE_NAMES[hover]}</p>}
+      <div ref={tipRef} className="viewer-tip" hidden={focus || !hover} aria-live="polite">
+        {hover && <><strong>{MUSCLE_NAMES[hover]}</strong>{describe && <span>{describe(hover)}</span>}</>}
+      </div>
     </div>
   )
 }

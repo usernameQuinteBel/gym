@@ -11,6 +11,7 @@ import ConfirmDialog from '../components/ConfirmDialog'
 import ExercisePicker from '../components/ExercisePicker'
 import ErrorBanner from '../components/Banner'
 import ExerciseThumb from '../components/ExerciseThumb'
+import DrinkBar from '../components/DrinkBar'
 import { CheckIcon, PlusIcon, TrashIcon } from '../components/Icons'
 
 const TYPE_ORDER = ['normal', 'warmup', 'failure', 'drop']
@@ -27,7 +28,7 @@ function toDraft(s) {
 
 export default function Session() {
   const { id } = useParams()
-  const { user } = useAuth()
+  const { user, profile } = useAuth()
   const navigate = useNavigate()
   const now = useNow(1000)
 
@@ -235,6 +236,10 @@ export default function Session() {
       </header>
 
       <ErrorBanner>{error}</ErrorBanner>
+
+      {profile?.supplements_enabled && profile?.drink_enabled && (
+        <DrinkBar sessionId={session.id} startedAt={session.started_at} name={profile.drink_name || 'Yanga'} minutes={profile.drink_minutes || 20} now={now} />
+      )}
 
       {logs.map((log) => {
         let normalCount = 0
