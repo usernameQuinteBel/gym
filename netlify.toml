@@ -1,6 +1,6 @@
 [build]
-  command = "npm run build"
-  publish = "dist"
+  command = "npm run build:mobile"
+  publish = "apps/mobile/dist"
 
 # SPA: alle routes naar index.html (React Router)
 [[redirects]]

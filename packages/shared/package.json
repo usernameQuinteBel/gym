@@ -1,0 +1,17 @@
+{
+  "name": "@gym/shared",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "main": "src/index.js",
+  "exports": {
+    ".": "./src/index.js",
+    "./auth": "./src/AuthContext.jsx",
+    "./theme": "./src/theme.js",
+    "./stats": "./src/stats.js"
+  },
+  "peerDependencies": {
+    "react": "*",
+    "@supabase/supabase-js": "*"
+  }
+}

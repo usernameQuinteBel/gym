@@ -1,0 +1,50 @@
+import { useState } from 'react'
+import { Navigate, useNavigate } from 'react-router-dom'
+import { useAuth } from '@gym/shared/auth'
+
+export default function Login() {
+  const { session, signIn } = useAuth()
+  const navigate = useNavigate()
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [error, setError] = useState('')
+  const [busy, setBusy] = useState(false)
+
+  if (session) return <Navigate to="/" replace />
+
+  async function submit(e) {
+    e.preventDefault()
+    setError('')
+    setBusy(true)
+    try {
+      await signIn({ email: email.trim(), password })
+      navigate('/', { replace: true })
+    } catch (err) {
+      setError(err.message)
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <div className="auth">
+      <div className="auth-box">
+        <img src="/icon.svg" alt="" />
+        <div>
+          <h1>Log in</h1>
+          <p className="muted">Met hetzelfde account als op je gsm.</p>
+        </div>
+        <form onSubmit={submit}>
+          <label className="field"><span>E-mail</span>
+            <input className="input" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
+          </label>
+          <label className="field"><span>Wachtwoord</span>
+            <input className="input" type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} required />
+          </label>
+          {error && <p className="error" role="alert">{error}</p>}
+          <button className="btn btn-primary btn-wide" disabled={busy}>{busy ? 'Bezig…' : 'Log in'}</button>
+        </form>
+      </div>
+    </div>
+  )
+}
