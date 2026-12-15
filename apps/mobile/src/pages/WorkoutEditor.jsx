@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { useAuth } from '@gym/shared/auth'
-import { getWorkout, saveWorkout, parseNumber } from '@gym/shared'
+import { getWorkout, saveWorkout, parseNumber, repRangeFor } from '@gym/shared'
 import ExercisePicker from '../components/ExercisePicker'
 import ExerciseThumb from '../components/ExerciseThumb'
 import ErrorBanner from '../components/Banner'
@@ -35,7 +35,7 @@ const FIELDS = [
 export default function WorkoutEditor() {
   const { id } = useParams()
   const isEdit = Boolean(id)
-  const { user } = useAuth()
+  const { user, profile } = useAuth()
   const navigate = useNavigate()
   const [name, setName] = useState('')
   const [isPublic, setIsPublic] = useState(true)
@@ -54,7 +54,8 @@ export default function WorkoutEditor() {
   }, [id, isEdit])
 
   function addExercise(ex) {
-    setItems((list) => [...list, { key: newKey(), exercise: ex, target_sets: '3', rep_min: '8', rep_max: '12', target_weight_kg: '', rest_seconds: '90' }])
+    const [lo, hi] = repRangeFor(profile)
+    setItems((list) => [...list, { key: newKey(), exercise: ex, target_sets: '3', rep_min: String(lo), rep_max: String(hi), target_weight_kg: '', rest_seconds: '90' }])
     setPicker(false)
   }
 

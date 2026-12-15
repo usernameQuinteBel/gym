@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useAuth } from '@gym/shared/auth'
+import RepRangeEditor from '@gym/shared/rep-ranges'
+import { repRanges } from '@gym/shared'
 import { getThemePreference, setThemePreference } from '@gym/shared/theme'
 import PickerRow from '../components/Picker'
 import ConfirmDialog from '../components/ConfirmDialog'
@@ -8,14 +10,9 @@ import Toast from '../components/Toast'
 import { CheckIcon } from '../components/Icons'
 
 const GOALS = [
-  { value: 'strength', label: 'Kracht', hint: '3–6 reps, zwaar' },
-  { value: 'hypertrophy', label: 'Spiermassa', hint: '6–12 reps' },
-  { value: 'endurance', label: 'Uithouding', hint: '12–20 reps' },
-]
-const LEVELS = [
-  { value: 'beginner', label: 'Beginner', sub: 'Minder dan een jaar' },
-  { value: 'intermediate', label: 'Gevorderd', sub: '1 tot 3 jaar' },
-  { value: 'advanced', label: 'Expert', sub: 'Meer dan 3 jaar' },
+  { value: 'strength', label: 'Kracht' },
+  { value: 'hypertrophy', label: 'Spiermassa' },
+  { value: 'endurance', label: 'Uithouding' },
 ]
 const THEMES = [
   { value: 'system', label: 'Zoals toestel' },
@@ -80,18 +77,25 @@ export default function Profile() {
               <CheckIcon className="choice-check" />
               <span className="stack" style={{ gap: 2 }}>
                 <strong>{g.label}</strong>
-                <small>{g.hint}</small>
+                <small>{repRanges(profile)[g.value].join('–')} reps</small>
               </span>
             </button>
           ))}
         </div>
-        <p className="group-footer">Hierop baseren we later de voorgestelde gewichten en reps.</p>
       </div>
 
       <div className="group-block">
-        <p className="group-header">Training</p>
+        <p className="group-header">Rep-bereik</p>
         <div className="group">
-          <PickerRow label="Ervaring" value={profile.experience} options={LEVELS} onChange={(v) => save({ experience: v })} />
+          <RepRangeEditor profile={profile} onSave={save} renderRow={(goal, label, min, max, err) => (
+            <div key={goal} className="row">
+              <span className="row-main">
+                <span className="row-title">{label}</span>
+                {err && <span className="row-sub" style={{ color: 'var(--destructive)' }}>{err}</span>}
+              </span>
+              <span className="range-inputs">{min}<span className="secondary">–</span>{max}</span>
+            </div>
+          )} />
         </div>
       </div>
 
@@ -104,7 +108,7 @@ export default function Profile() {
               onBlur={() => (bio.trim() || null) !== (profile.bio ?? null) && save({ bio: bio.trim() || null })} />
           </label>
         </div>
-        <p className="group-footer">Wordt bewaard als je het veld verlaat. Je vrienden zien dit op je profiel.</p>
+
       </div>
 
       <div className="group-block">

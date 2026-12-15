@@ -2,9 +2,13 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { AuthProvider } from '@gym/shared/auth'
 import Layout from './components/Layout'
 import Login from './pages/Login'
-import Overview from './pages/Overview'
-import Body from './pages/Body'
+import Home from './pages/Home'
+import Muscles from './pages/Muscles'
+import MuscleDetail from './pages/MuscleDetail'
+import Exercises from './pages/Exercises'
+import ExerciseDetail from './pages/ExerciseDetail'
 import Growth from './pages/Growth'
+import Workouts from './pages/Workouts'
 import Settings from './pages/Settings'
 
 export default function App() {
@@ -14,9 +18,13 @@ export default function App() {
         <Routes>
           <Route path="/login" element={<Login />} />
           <Route element={<Layout />}>
-            <Route path="/" element={<Overview />} />
-            <Route path="/lichaam" element={<Body />} />
+            <Route path="/" element={<Home />} />
+            <Route path="/spieren" element={<Muscles />} />
+            <Route path="/spieren/:muscle" element={<MuscleDetail />} />
+            <Route path="/oefeningen" element={<Exercises />} />
+            <Route path="/oefeningen/:id" element={<ExerciseDetail />} />
             <Route path="/groei" element={<Growth />} />
+            <Route path="/workouts" element={<Workouts />} />
             <Route path="/instellingen" element={<Settings />} />
           </Route>
           <Route path="*" element={<Navigate to="/" replace />} />

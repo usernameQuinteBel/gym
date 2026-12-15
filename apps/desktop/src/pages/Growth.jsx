@@ -32,7 +32,6 @@ export default function Growth() {
       <header className="page-head">
         <div>
           <h1>Groei</h1>
-          <p>Verandering in geschatte 1RM: je beste sets uit het eerste derde van de periode tegenover het laatste derde.</p>
         </div>
         <Segmented label="Periode" value={days} onChange={setDays} options={PERIODS} />
       </header>
@@ -85,7 +84,6 @@ export default function Growth() {
           <section className="section">
             <div className="section-head"><h2>Werksets per week{muscle ? `, ${MUSCLES[muscle].toLowerCase()}` : ''}</h2></div>
             <div className="panel panel-pad"><BarChart data={bars} /></div>
-            <p className="muted" style={{ fontSize: 13 }}>Kies links een spiergroep om alleen die te zien. Secundaire spieren tellen voor de helft.</p>
           </section>
         </div>
       )}

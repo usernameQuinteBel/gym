@@ -328,3 +328,93 @@ button { font: inherit; color: inherit; }
 .facts dt, .facts dd { margin: 0; padding: 12px 0; border-bottom: 1px solid var(--line); }
 .facts dt { font-weight: 500; }
 .facts dd { color: var(--muted); }
+
+/* ===== 3D-model ===== */
+:root { --model-neutral: #D9D9DE; --model-focus: #33395C; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme='light']) { --model-neutral: #3A3A40; --model-focus: #EDEDEF; } }
+:root[data-theme='dark'] { --model-neutral: #3A3A40; --model-focus: #EDEDEF; }
+
+.viewer { position: relative; border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); overflow: hidden; }
+.viewer-canvas { position: absolute; inset: 0; }
+.viewer-canvas canvas { display: block; width: 100% !important; height: 100% !important; cursor: grab; touch-action: none; }
+.viewer-canvas canvas:active { cursor: grabbing; }
+.viewer-overlay { position: absolute; inset: 0; display: grid; place-items: center; color: var(--muted); }
+.viewer-hint { position: absolute; left: 0; right: 0; bottom: 16px; text-align: center; color: var(--muted); font-size: 13px; pointer-events: none; }
+.viewer-hint strong { color: var(--text); font-weight: 600; margin-right: 8px; }
+.viewer-legend { position: absolute; left: 16px; top: 16px; display: flex; flex-direction: column; gap: 6px; font-size: 12px; color: var(--muted); pointer-events: none; }
+.viewer-credit { font-size: 12px; color: var(--faint); }
+.viewer-credit a { text-decoration: underline; text-underline-offset: 2px; }
+
+/* ===== Home ===== */
+.home { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 32px; align-items: start; }
+.home .side-stack { position: sticky; top: 32px; }
+@media (max-width: 1100px) { .home { grid-template-columns: 1fr; } }
+.side-stack { display: flex; flex-direction: column; gap: 24px; }
+.tile { display: flex; flex-direction: column; gap: 8px; padding-bottom: 24px; border-bottom: 1px solid var(--line); }
+.tile:last-child { border-bottom: none; }
+.tile h2 { font-size: 13px; font-weight: 500; color: var(--muted); }
+.tile-big { font-size: 28px; font-weight: 600; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.tile-big small { font-size: 14px; font-weight: 500; color: var(--muted); margin-left: 4px; }
+.tile-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 16px; }
+.tile-grid div { display: flex; flex-direction: column; }
+.tile-grid b { font-size: 20px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.tile-grid span { font-size: 13px; color: var(--muted); }
+.tile a.link { font-size: 13px; }
+.chips { display: flex; flex-wrap: wrap; gap: 4px 12px; }
+.chips a { font-weight: 500; }
+.chips a:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+/* ===== Detail ===== */
+.detail { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; align-items: start; }
+@media (max-width: 1100px) { .detail { grid-template-columns: 1fr; } }
+.back { display: inline-flex; align-items: center; gap: 4px; color: var(--muted); font-weight: 500; }
+.back:hover { color: var(--text); }
+.stat-row { display: grid; grid-template-columns: repeat(3, 1fr); border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); }
+.stat-row > div { padding: 14px 16px; display: flex; flex-direction: column; gap: 2px; }
+.stat-row > div + div { border-left: 1px solid var(--line); }
+.stat-row span { font-size: 13px; color: var(--muted); }
+.stat-row b { font-size: 22px; font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+.stat-row b small { font-size: 13px; font-weight: 500; color: var(--muted); margin-left: 3px; }
+.tag { font-size: 12px; color: var(--muted); }
+
+/* Lijngrafiek */
+.chart .line { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.chart .dot { fill: var(--accent); stroke: var(--surface); stroke-width: 2; }
+.chart .cross { stroke: var(--faint); stroke-dasharray: 3 3; }
+.table tr.row-link { cursor: pointer; }
+.table tr.row-link:hover td { background: var(--hover); }
+.table tr.row-link td:first-child { border-radius: var(--r-sm) 0 0 var(--r-sm); }
+.table tr.row-link td:last-child { border-radius: 0 var(--r-sm) var(--r-sm) 0; }
+
+/* ===== Kalender ===== */
+.calendar { display: flex; flex-direction: column; gap: 12px; }
+.calendar-head { display: flex; align-items: center; justify-content: space-between; }
+.calendar-title { font-weight: 600; text-transform: capitalize; }
+.btn.icon { width: 32px; height: 32px; padding: 0; font-size: 18px; }
+.calendar-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+.calendar-dow { text-align: center; font-size: 12px; color: var(--faint); padding-bottom: 4px; }
+.calendar-day {
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--muted);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  cursor: default;
+}
+.calendar-day.trained { background: var(--accent); color: var(--on-accent); font-weight: 600; cursor: pointer; }
+.calendar-day.trained:hover { opacity: 0.85; }
+.calendar-day.today { box-shadow: inset 0 0 0 1.5px var(--text); color: var(--text); }
+.calendar-day.trained.today { box-shadow: 0 0 0 2px var(--bg), 0 0 0 3.5px var(--accent); }
+.calendar-day.picked { box-shadow: 0 0 0 2px var(--bg), 0 0 0 3.5px var(--text); }
+.calendar-list { list-style: none; margin: 0; padding: 12px 0 0; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 6px; font-size: 13px; }
+
+.viewer-name { position: absolute; left: 0; right: 0; bottom: 16px; text-align: center; font-weight: 600; pointer-events: none; }
+
+/* Rep-bereik */
+.range-inputs { display: inline-flex; align-items: center; gap: 6px; }
+.range-inputs input { width: 56px; height: 34px; border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--surface); color: var(--text); font: inherit; text-align: center; font-variant-numeric: tabular-nums; outline: none; }
+.range-inputs input:focus { border-color: var(--accent); }

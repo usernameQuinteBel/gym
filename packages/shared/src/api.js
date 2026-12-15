@@ -386,3 +386,25 @@ export function formatKg(n) {
   if (n === null || n === undefined) return ''
   return Number(n).toLocaleString('nl-BE', { maximumFractionDigits: 2 })
 }
+
+// ---------- Rep-bereiken per doel ----------
+export const DEFAULT_REP_RANGES = { strength: [3, 6], hypertrophy: [6, 12], endurance: [12, 20] }
+export const GOAL_LABELS = { strength: 'Kracht', hypertrophy: 'Spiermassa', endurance: 'Uithouding' }
+
+export function repRanges(profile) {
+  return { ...DEFAULT_REP_RANGES, ...(profile?.rep_ranges ?? {}) }
+}
+
+export function repRangeFor(profile, goal = profile?.goal ?? 'hypertrophy') {
+  return repRanges(profile)[goal] ?? DEFAULT_REP_RANGES.hypertrophy
+}
+
+// Controleert een bereik uit invulvelden; geeft [min, max] of een foutmelding
+export function parseRepRange(minText, maxText) {
+  const min = Number(String(minText).trim())
+  const max = Number(String(maxText).trim())
+  if (!Number.isInteger(min) || !Number.isInteger(max)) return { error: 'Gebruik gehele getallen.' }
+  if (min < 1 || max > 50) return { error: 'Kies tussen 1 en 50 reps.' }
+  if (min > max) return { error: 'Het minimum is groter dan het maximum.' }
+  return { range: [min, max] }
+}

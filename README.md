@@ -29,5 +29,8 @@ De SQL-scripts staan in `supabase/`, in volgorde uitgevoerd:
 2. `02_rls_seed.sql` – RLS-policies en gedeelde oefeningen
 3. `03_sessions.sql` – aanpassingen voor sessies loggen
 4. `04_exercise_media.sql` – uitleg, beelden en privé eigen oefeningen
+5. `05_rep_ranges.sql` – eigen rep-bereiken per doel
+
+3D-model: [BodyParts3D](https://dbarchive.biosciencedbc.jp/en/bodyparts3d/), © The Database Center for Life Science, CC BY 4.0. Vereenvoudigd en per spiergroep samengevoegd met `tools/build_muscles_glb.py`.
 
 Oefenbeelden: [Free Exercise DB](https://github.com/yuhonas/free-exercise-db) (public domain), zwart-wit gemaakt.
