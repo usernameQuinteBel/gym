@@ -9,6 +9,8 @@ import useNow from '../lib/useNow'
 import AppButton from '../components/AppButton'
 import ConfirmDialog from '../components/ConfirmDialog'
 import ExercisePicker from '../components/ExercisePicker'
+import ErrorBanner from '../components/Banner'
+import ExerciseThumb from '../components/ExerciseThumb'
 import { CheckIcon, PlusIcon, TrashIcon } from '../components/Icons'
 
 const TYPE_ORDER = ['normal', 'warmup', 'failure', 'drop']
@@ -212,7 +214,7 @@ export default function Session() {
   }
 
   if (!session) {
-    return error ? <p className="error">{error}</p> : <div className="center-screen"><div className="spinner" /></div>
+    return error ? <ErrorBanner>{error}</ErrorBanner> : <div className="center-screen"><div className="spinner" /></div>
   }
 
   const doneSets = logs.reduce((n, l) => n + l.sets.filter((s) => s.completed).length, 0)
@@ -220,30 +222,38 @@ export default function Session() {
 
   return (
     <>
-      <header className="session-head">
-        <div>
-          <h1 className="session-title">{session.name}</h1>
-          <p className="muted session-stats">
-            {formatDuration(now - new Date(session.started_at).getTime())} · {doneSets} sets · {formatKg(Math.round(volume))} kg
+      <header className="session-bar">
+        <div className="stack" style={{ gap: 2 }}>
+          <h1>{session.name}</h1>
+          <p className="session-stats">
+            <span>Duur <b>{formatDuration(now - new Date(session.started_at).getTime())}</b></span>
+            <span>Volume <b>{formatKg(Math.round(volume))} kg</b></span>
+            <span>Sets <b>{doneSets}</b></span>
           </p>
         </div>
-        <AppButton variant="primary" className="btn-compact" onClick={() => setConfirm('finish')}>Afronden</AppButton>
+        <button type="button" className="btn btn-primary btn-small" onClick={() => setConfirm('finish')}>Rond af</button>
       </header>
 
-      {error && <p className="error" role="alert">{error}</p>}
+      <ErrorBanner>{error}</ErrorBanner>
 
       {logs.map((log) => {
         let normalCount = 0
         return (
-          <section key={log.id} className="exercise-block">
-            <div className="exercise-head">
-              <h2>{log.exercises.name}</h2>
-              <button type="button" className="icon-btn" onClick={() => handleDeleteExercise(log)} aria-label={`${log.exercises.name} verwijderen`}>
+          <section key={log.id} className="ex-card">
+            <div className="ex-card-head">
+              <ExerciseThumb exercise={log.exercises} />
+              <span className="row-main" role="link" tabIndex={0}
+                onClick={() => navigate(`/exercises/${log.exercise_id}`)}
+                onKeyDown={(e) => e.key === 'Enter' && navigate(`/exercises/${log.exercise_id}`)}>
+                <span className="row-title">{log.exercises.name}</span>
+                <span className="row-sub">Rust {formatDuration(log.rest_seconds * 1000)}</span>
+              </span>
+              <button type="button" className="icon-btn muted" onClick={() => handleDeleteExercise(log)} aria-label={`${log.exercises.name} verwijderen`}>
                 <TrashIcon />
               </button>
             </div>
 
-            <div className="set-grid set-grid-head" aria-hidden="true">
+            <div className="set-grid set-head" aria-hidden="true">
               <span>Set</span><span>Vorige</span><span>kg</span><span>Reps</span><span />
             </div>
 
@@ -257,30 +267,28 @@ export default function Session() {
                     aria-label={`${TYPE_NAME[set.set_type]}, tik om te wisselen`}>
                     {label}
                   </button>
-                  <span className="prev">{p ? `${formatKg(p.weight_kg)} × ${p.reps}` : '—'}</span>
-                  <input className="input input-num" inputMode="decimal" aria-label="Gewicht in kg"
+                  <span className={'prev' + (p ? '' : ' none')}>{p ? `${formatKg(p.weight_kg)} kg × ${p.reps}` : '—'}</span>
+                  <input className="cell-input" inputMode="decimal" aria-label="Gewicht in kg"
                     placeholder={p ? formatKg(p.weight_kg) : '0'} value={set.w}
                     onChange={(e) => patchSet(log.id, set.id, { w: e.target.value })}
                     onBlur={() => saveField(log, set, 'weight_kg')} />
-                  <input className="input input-num" inputMode="numeric" aria-label="Aantal reps"
+                  <input className="cell-input" inputMode="numeric" aria-label="Aantal reps"
                     placeholder={p ? String(p.reps) : '0'} value={set.r}
                     onChange={(e) => patchSet(log.id, set.id, { r: e.target.value })}
                     onBlur={() => saveField(log, set, 'reps')} />
                   <button type="button" className={'check-btn' + (set.completed ? ' on' : '')} onClick={() => toggleDone(log, set, i)}
                     aria-pressed={set.completed} aria-label={set.completed ? 'Set niet meer afgevinkt' : 'Set afvinken'}>
-                    <CheckIcon />
+                    <CheckIcon size={18} />
                   </button>
                 </div>
               )
             })}
 
-            <div className="set-actions">
-              <button type="button" className="btn btn-ghost" onClick={() => handleAddSet(log)}>
-                <PlusIcon /> Set toevoegen
-              </button>
+            <div className="ex-card-foot">
+              <button type="button" className="text-btn" onClick={() => handleAddSet(log)}><PlusIcon size={18} /> Set</button>
               {log.sets.length > 1 && !log.sets[log.sets.length - 1].completed && (
-                <button type="button" className="btn btn-ghost" onClick={() => handleDeleteSet(log, log.sets[log.sets.length - 1])}>
-                  Laatste set weg
+                <button type="button" className="text-btn destructive" onClick={() => handleDeleteSet(log, log.sets[log.sets.length - 1])}>
+                  Verwijder laatste set
                 </button>
               )}
             </div>
@@ -288,19 +296,22 @@ export default function Session() {
         )
       })}
 
-      <div className="stack">
-        <AppButton variant="secondary" onClick={() => setPicker(true)}>Oefening toevoegen</AppButton>
-        <AppButton variant="danger" onClick={() => setConfirm('discard')}>Workout annuleren</AppButton>
-      </div>
+      <ul className="group">
+        <li><button type="button" className="row action" onClick={() => setPicker(true)}><PlusIcon /> Voeg oefening toe</button></li>
+        <li><button type="button" className="row destructive" onClick={() => setConfirm('discard')}>Annuleer workout</button></li>
+      </ul>
 
       {rest && (
         <div className="rest-bar" role="timer" aria-live="polite">
           <div className="rest-progress" style={{ width: `${(restLeft / (rest.total * 1000)) * 100}%` }} />
-          <span className="rest-label">{restLeft > 0 ? `Rust ${formatDuration(restLeft)}` : 'Klaar, volgende set'}</span>
+          <div className="rest-label">
+            <span>{restLeft > 0 ? 'Rust' : 'Klaar'}</span>
+            <strong>{restLeft > 0 ? formatDuration(restLeft) : 'Volgende set'}</strong>
+          </div>
           <div className="rest-actions">
-            <button type="button" onClick={() => setRest((r) => ({ ...r, end: r.end - 15000 }))}>−15</button>
-            <button type="button" onClick={() => setRest((r) => ({ ...r, end: r.end + 15000, total: r.total + 15 }))}>+15</button>
-            <button type="button" onClick={() => setRest(null)}>Stop</button>
+            <button type="button" onClick={() => setRest((r) => ({ ...r, end: r.end - 15000 }))} aria-label="15 seconden minder">−15</button>
+            <button type="button" onClick={() => setRest((r) => ({ ...r, end: r.end + 15000, total: r.total + 15 }))} aria-label="15 seconden meer">+15</button>
+            <button type="button" onClick={() => setRest(null)}>Sla over</button>
           </div>
         </div>
       )}
@@ -308,12 +319,13 @@ export default function Session() {
       <ExercisePicker open={picker} onClose={() => setPicker(false)} onPick={handleAddExercise} />
 
       <ConfirmDialog open={confirm === 'finish'} title="Workout afronden?" busy={busy}
-        text={doneSets ? 'Sets die je niet afvinkte, worden niet bewaard.' : 'Je hebt nog geen sets afgevinkt. Er wordt dan niets bewaard.'}
-        confirmLabel="Afronden" onConfirm={doneSets ? handleFinish : handleDiscard} onCancel={() => setConfirm(null)} />
+        text={doneSets ? 'Sets die je niet afvinkte, worden niet bewaard.' : 'Je hebt nog geen sets afgevinkt, dus er wordt niets bewaard.'}
+        confirmLabel={doneSets ? 'Rond workout af' : 'Stop zonder bewaren'} danger={!doneSets}
+        onConfirm={doneSets ? handleFinish : handleDiscard} onCancel={() => setConfirm(null)} />
 
       <ConfirmDialog open={confirm === 'discard'} title="Workout annuleren?" danger busy={busy}
         text="Alles van deze sessie wordt verwijderd."
-        confirmLabel="Annuleren en verwijderen" onConfirm={handleDiscard} onCancel={() => setConfirm(null)} />
+        confirmLabel="Verwijder workout" onConfirm={handleDiscard} onCancel={() => setConfirm(null)} />
     </>
   )
 }

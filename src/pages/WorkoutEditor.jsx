@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { useNavigate, useParams } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { getWorkout, saveWorkout, parseNumber } from '../lib/api'
-import AppButton from '../components/AppButton'
-import AppInput from '../components/AppInput'
 import ExercisePicker from '../components/ExercisePicker'
-import { ArrowDownIcon, ArrowUpIcon, ChevronLeftIcon, TrashIcon } from '../components/Icons'
+import ExerciseThumb from '../components/ExerciseThumb'
+import ErrorBanner from '../components/Banner'
+import NavBar from '../components/NavBar'
+import Switch from '../components/Switch'
+import { ArrowDownIcon, ArrowUpIcon, PlusIcon, TrashIcon } from '../components/Icons'
 
 let keySeq = 0
 const newKey = () => `k${++keySeq}`
@@ -17,10 +19,18 @@ function toItem(we) {
     target_sets: String(we.target_sets),
     rep_min: we.rep_min ? String(we.rep_min) : '',
     rep_max: we.rep_max ? String(we.rep_max) : '',
-    target_weight_kg: we.target_weight_kg != null ? String(we.target_weight_kg) : '',
+    target_weight_kg: we.target_weight_kg != null ? String(we.target_weight_kg).replace('.', ',') : '',
     rest_seconds: String(we.rest_seconds),
   }
 }
+
+const FIELDS = [
+  ['target_sets', 'Sets', 'numeric', '3'],
+  ['rep_min', 'Reps van', 'numeric', '8'],
+  ['rep_max', 'Reps tot', 'numeric', '12'],
+  ['target_weight_kg', 'Gewicht (kg)', 'decimal', 'Vrij'],
+  ['rest_seconds', 'Rust (sec)', 'numeric', '90'],
+]
 
 export default function WorkoutEditor() {
   const { id } = useParams()
@@ -38,11 +48,7 @@ export default function WorkoutEditor() {
   useEffect(() => {
     if (!isEdit) return
     getWorkout(id)
-      .then((w) => {
-        setName(w.name)
-        setIsPublic(w.is_public)
-        setItems(w.workout_exercises.map(toItem))
-      })
+      .then((w) => { setName(w.name); setIsPublic(w.is_public); setItems(w.workout_exercises.map(toItem)) })
       .catch((e) => setError(e.message))
       .finally(() => setLoading(false))
   }, [id, isEdit])
@@ -52,22 +58,19 @@ export default function WorkoutEditor() {
     setPicker(false)
   }
 
-  function update(key, field, value) {
-    setItems((list) => list.map((it) => (it.key === key ? { ...it, [field]: value } : it)))
-  }
+  const update = (key, field, value) => setItems((list) => list.map((it) => (it.key === key ? { ...it, [field]: value } : it)))
 
   function move(index, dir) {
     setItems((list) => {
       const next = [...list]
-      const target = index + dir
-      if (target < 0 || target >= next.length) return list
-      ;[next[index], next[target]] = [next[target], next[index]]
+      const t = index + dir
+      if (t < 0 || t >= next.length) return list
+      ;[next[index], next[t]] = [next[t], next[index]]
       return next
     })
   }
 
-  async function handleSave(e) {
-    e.preventDefault()
+  async function handleSave() {
     setError('')
     if (!name.trim()) return setError('Geef je routine een naam.')
     if (!items.length) return setError('Voeg minstens één oefening toe.')
@@ -78,7 +81,7 @@ export default function WorkoutEditor() {
       const min = parseNumber(it.rep_min)
       const max = parseNumber(it.rep_max)
       if (!sets || sets < 1 || !Number.isInteger(sets)) return setError(`${it.exercise.name}: aantal sets moet een geheel getal vanaf 1 zijn.`)
-      if (min && max && max < min) return setError(`${it.exercise.name}: de hoogste reps zijn kleiner dan de laagste.`)
+      if (min && max && max < min) return setError(`${it.exercise.name}: "reps tot" is kleiner dan "reps van".`)
       parsed.push({
         exercise: it.exercise,
         target_sets: sets,
@@ -99,56 +102,57 @@ export default function WorkoutEditor() {
     }
   }
 
-  if (loading) return <div className="center-screen"><div className="spinner" /></div>
-
   return (
-    <form className="stack-lg" onSubmit={handleSave}>
-      <Link to={isEdit ? `/workouts/${id}` : '/workouts'} className="back-link"><ChevronLeftIcon /> Terug</Link>
+    <>
+      <NavBar backLabel="Annuleer" back={isEdit ? `/workouts/${id}` : '/workouts'} title={isEdit ? 'Bewerk routine' : 'Nieuwe routine'}
+        right={<button type="button" className="text-btn strong" onClick={handleSave} disabled={saving || loading}>{saving ? 'Bewaren…' : 'Bewaar'}</button>} />
 
-      <header className="page-header">
-        <h1 className="title">{isEdit ? 'Routine bewerken' : 'Nieuwe routine'}</h1>
-      </header>
-
-      <AppInput label="Naam" id="w-name" value={name} maxLength={80} placeholder="Bv. Push, Benen, Upper A"
-        onChange={(e) => setName(e.target.value)} />
-
-      <div className="segmented" role="radiogroup" aria-label="Zichtbaarheid">
-        <button type="button" className={isPublic ? 'selected' : ''} onClick={() => setIsPublic(true)}>Vrienden zien hem</button>
-        <button type="button" className={!isPublic ? 'selected' : ''} onClick={() => setIsPublic(false)}>Alleen ik</button>
-      </div>
-
-      <section className="section">
-        <h2>Oefeningen</h2>
-        {!items.length && <p className="muted">Nog geen oefeningen toegevoegd.</p>}
-
-        {items.map((it, i) => (
-          <div key={it.key} className="editor-item">
-            <div className="editor-item-head">
-              <strong>{it.exercise.name}</strong>
-              <div className="row-actions">
-                <button type="button" className="icon-btn" onClick={() => move(i, -1)} disabled={i === 0} aria-label="Omhoog"><ArrowUpIcon /></button>
-                <button type="button" className="icon-btn" onClick={() => move(i, 1)} disabled={i === items.length - 1} aria-label="Omlaag"><ArrowDownIcon /></button>
-                <button type="button" className="icon-btn" onClick={() => setItems((l) => l.filter((x) => x.key !== it.key))} aria-label="Verwijderen"><TrashIcon /></button>
+      {loading ? <div className="center-screen"><div className="spinner" /></div> : (
+        <>
+          <div className="group-block" style={{ marginTop: 12 }}>
+            <div className="group">
+              <label className="row">
+                <span className="row-label">Naam</span>
+                <input className="row-input left" value={name} maxLength={80} placeholder="Bv. Push, Benen, Upper A"
+                  onChange={(e) => setName(e.target.value)} />
+              </label>
+              <div className="row">
+                <span className="row-main"><span className="row-title">Zichtbaar voor vrienden</span></span>
+                <Switch checked={isPublic} onChange={setIsPublic} label="Zichtbaar voor vrienden" />
               </div>
             </div>
-            <div className="editor-grid">
-              <AppInput label="Sets" id={`${it.key}-s`} inputMode="numeric" value={it.target_sets} onChange={(e) => update(it.key, 'target_sets', e.target.value)} />
-              <AppInput label="Reps van" id={`${it.key}-min`} inputMode="numeric" value={it.rep_min} onChange={(e) => update(it.key, 'rep_min', e.target.value)} />
-              <AppInput label="tot" id={`${it.key}-max`} inputMode="numeric" value={it.rep_max} onChange={(e) => update(it.key, 'rep_max', e.target.value)} />
-              <AppInput label="Gewicht (kg)" id={`${it.key}-kg`} inputMode="decimal" placeholder="—" value={it.target_weight_kg} onChange={(e) => update(it.key, 'target_weight_kg', e.target.value)} />
-              <AppInput label="Rust (sec)" id={`${it.key}-r`} inputMode="numeric" value={it.rest_seconds} onChange={(e) => update(it.key, 'rest_seconds', e.target.value)} />
-            </div>
+            <p className="group-footer">Vrienden kunnen een zichtbare routine bekijken en zelf starten.</p>
           </div>
-        ))}
 
-        <AppButton type="button" variant="secondary" onClick={() => setPicker(true)}>Oefening toevoegen</AppButton>
-      </section>
+          <ErrorBanner>{error}</ErrorBanner>
 
-      {error && <p className="error">{error}</p>}
+          {items.map((it, i) => (
+            <div key={it.key} className="group">
+              <div className="row">
+                <ExerciseThumb exercise={it.exercise} />
+                <span className="row-main"><span className="row-title headline">{it.exercise.name}</span></span>
+                <button type="button" className="icon-btn muted" onClick={() => move(i, -1)} disabled={i === 0} aria-label="Hoger zetten"><ArrowUpIcon /></button>
+                <button type="button" className="icon-btn muted" onClick={() => move(i, 1)} disabled={i === items.length - 1} aria-label="Lager zetten"><ArrowDownIcon /></button>
+                <button type="button" className="icon-btn" style={{ color: 'var(--destructive)' }} onClick={() => setItems((l) => l.filter((x) => x.key !== it.key))} aria-label="Verwijder uit routine"><TrashIcon /></button>
+              </div>
+              <div className="editor-fields">
+                {FIELDS.map(([field, label, mode, ph]) => (
+                  <label key={field} className="field">
+                    <span>{label}</span>
+                    <input inputMode={mode} value={it[field]} placeholder={ph} onChange={(e) => update(it.key, field, e.target.value)} />
+                  </label>
+                ))}
+              </div>
+            </div>
+          ))}
 
-      <AppButton type="submit" variant="primary" loading={saving}>Opslaan</AppButton>
+          <ul className="group">
+            <li><button type="button" className="row action" onClick={() => setPicker(true)}><PlusIcon /> Voeg oefening toe</button></li>
+          </ul>
+        </>
+      )}
 
       <ExercisePicker open={picker} onClose={() => setPicker(false)} onPick={addExercise} />
-    </form>
+    </>
   )
 }

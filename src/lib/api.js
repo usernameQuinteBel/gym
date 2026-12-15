@@ -32,23 +32,123 @@ function check({ data, error }) {
 }
 
 // ---------- Oefeningen ----------
+const EXERCISE_FIELDS = 'id, name, muscle_group, equipment, is_common, created_by, media_slug, image_path, instructions, secondary_muscles, level'
+
+// Gedeelde oefeningen + je eigen (privé) oefeningen. RLS laat andermans eigen oefeningen niet zien.
 export async function listExercises() {
+  return check(await supabase.from('exercises').select(EXERCISE_FIELDS).order('name'))
+}
+
+export async function getExercise(id) {
+  return check(await supabase.from('exercises').select(EXERCISE_FIELDS).eq('id', id).single())
+}
+
+export async function createExercise(userId, { name, muscle_group, equipment, instructions = [], image_path = null }) {
   return check(
     await supabase
       .from('exercises')
-      .select('id, name, muscle_group, equipment, is_common, created_by')
-      .order('name')
+      .insert({ name, muscle_group, equipment: equipment || null, instructions, image_path, created_by: userId, is_common: false })
+      .select(EXERCISE_FIELDS)
+      .single()
   )
 }
 
-export async function createExercise(userId, { name, muscle_group, equipment }) {
-  return check(
+export async function updateExercise(id, changes) {
+  return check(await supabase.from('exercises').update(changes).eq('id', id).select(EXERCISE_FIELDS).single())
+}
+
+export async function deleteExercise(id) {
+  const { error } = await supabase.from('exercises').delete().eq('id', id)
+  if (error?.code === '23503') throw new Error('Deze oefening zit nog in een routine of gelogde sessie. Haal ze daar eerst weg.')
+  if (error) throw error
+}
+
+// Beeld van een gedeelde oefening (public domain, uit free-exercise-db), frame 0 of 1
+export function exerciseImageUrl(ex, frame = 0) {
+  return ex?.media_slug ? `/exercises/${ex.media_slug}-${frame}.webp` : null
+}
+
+// Eigen foto: verkleinen naar max 1024 px webp en privé opslaan
+export async function uploadExerciseImage(userId, file) {
+  const bitmap = await createImageBitmap(file)
+  const scale = Math.min(1, 1024 / Math.max(bitmap.width, bitmap.height))
+  const canvas = document.createElement('canvas')
+  canvas.width = Math.round(bitmap.width * scale)
+  canvas.height = Math.round(bitmap.height * scale)
+  canvas.getContext('2d').drawImage(bitmap, 0, 0, canvas.width, canvas.height)
+  const blob = await new Promise((res) => canvas.toBlob(res, 'image/webp', 0.8))
+  const path = `${userId}/${crypto.randomUUID()}.webp`
+  const { error } = await supabase.storage.from('exercise-images').upload(path, blob, { contentType: 'image/webp' })
+  if (error) throw error
+  return path
+}
+
+const signedCache = new Map()
+export async function signedImageUrl(path) {
+  if (!path) return null
+  const hit = signedCache.get(path)
+  if (hit && hit.expires > Date.now()) return hit.url
+  const { data, error } = await supabase.storage.from('exercise-images').createSignedUrl(path, 3600)
+  if (error) throw error
+  signedCache.set(path, { url: data.signedUrl, expires: Date.now() + 50 * 60 * 1000 })
+  return data.signedUrl
+}
+
+// Geschiedenis van één oefening: alle afgeronde sessies, nieuwste eerst
+export async function getExerciseHistory(userId, exerciseId) {
+  const rows = check(
     await supabase
-      .from('exercises')
-      .insert({ name, muscle_group, equipment: equipment || null, created_by: userId, is_common: false })
-      .select('id, name, muscle_group, equipment, is_common, created_by')
-      .single()
+      .from('exercise_logs')
+      .select('id, workout_sessions!inner(id, name, started_at, finished_at, user_id), set_logs(set_number, set_type, weight_kg, reps, completed)')
+      .eq('exercise_id', exerciseId)
+      .eq('workout_sessions.user_id', userId)
+      .not('workout_sessions.finished_at', 'is', null)
   )
+  return rows
+    .map((r) => ({
+      sessionId: r.workout_sessions.id,
+      name: r.workout_sessions.name,
+      date: new Date(r.workout_sessions.started_at),
+      sets: r.set_logs.filter((x) => x.completed).sort((a, b) => a.set_number - b.set_number),
+    }))
+    .filter((h) => h.sets.length)
+    .sort((a, b) => b.date - a.date)
+}
+
+// Geschatte 1RM volgens Epley; boven 12 reps wordt de schatting onbetrouwbaar
+export function estimate1RM(weight, reps) {
+  const w = Number(weight) || 0
+  if (!w || !reps) return 0
+  if (reps === 1) return w
+  return w * (1 + Math.min(reps, 12) / 30)
+}
+
+export function exerciseStats(history) {
+  const perSession = [...history].reverse().map((h) => {
+    const work = h.sets.filter((x) => x.set_type !== 'warmup')
+    const sets = work.length ? work : h.sets
+    return {
+      date: h.date,
+      heaviest: Math.max(...sets.map((x) => Number(x.weight_kg) || 0)),
+      oneRM: Math.max(...sets.map((x) => estimate1RM(x.weight_kg, x.reps))),
+      volume: sets.reduce((v, x) => v + (Number(x.weight_kg) || 0) * (x.reps || 0), 0),
+      reps: sets.reduce((v, x) => v + (x.reps || 0), 0),
+    }
+  })
+  const all = history.flatMap((h) => h.sets.filter((x) => x.set_type !== 'warmup'))
+  const bestSet = all.reduce((best, x) => {
+    const score = estimate1RM(x.weight_kg, x.reps)
+    return score > (best?.score ?? 0) ? { ...x, score } : best
+  }, null)
+  return {
+    perSession,
+    sessions: history.length,
+    heaviest: Math.max(0, ...perSession.map((p) => p.heaviest)),
+    oneRM: Math.max(0, ...perSession.map((p) => p.oneRM)),
+    bestVolume: Math.max(0, ...perSession.map((p) => p.volume)),
+    totalReps: perSession.reduce((n, p) => n + p.reps, 0),
+    bestSet,
+  }
 }
 
 // ---------- Routines ----------

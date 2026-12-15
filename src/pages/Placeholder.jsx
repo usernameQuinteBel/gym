@@ -1,8 +1,8 @@
 export default function Placeholder({ title, text }) {
   return (
-    <header className="page-header">
-      <h1 className="title">{title}</h1>
-      <p className="muted">{text}</p>
+    <header className="page-head">
+      <h1 className="large-title">{title}</h1>
+      <p className="secondary">{text}</p>
     </header>
   )
 }

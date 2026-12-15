@@ -1,18 +1,16 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
-import { formatDuration, getActiveSession, listRecentSessions } from '../lib/api'
-import useNow from '../lib/useNow'
+import { formatDuration, formatKg, getActiveSession, listRecentSessions } from '../lib/api'
 import useStartWorkout from '../lib/useStartWorkout'
 import AppButton from '../components/AppButton'
-import { ChevronRightIcon } from '../components/Icons'
+import ErrorBanner from '../components/Banner'
 
-const dateFmt = new Intl.DateTimeFormat('nl-BE', { weekday: 'short', day: 'numeric', month: 'short' })
+const dateFmt = new Intl.DateTimeFormat('nl-BE', { weekday: 'long', day: 'numeric', month: 'long' })
 
 export default function Home() {
   const { user, profile } = useAuth()
   const { start, busy, error: startError } = useStartWorkout()
-  const now = useNow(30000)
   const [active, setActive] = useState(undefined)
   const [recent, setRecent] = useState(null)
   const [error, setError] = useState('')
@@ -26,54 +24,49 @@ export default function Home() {
 
   return (
     <>
-      <header className="page-header">
-        <h1 className="title">Hallo, {name}</h1>
-        {recent?.length === 0 && <p className="muted">Nog geen workouts gelogd.</p>}
+      <header className="page-head">
+        <p className="footnote">{dateFmt.format(new Date())}</p>
+        <h1 className="large-title">Hallo, {name}</h1>
       </header>
 
-      {active ? (
-        <div className="panel">
-          <div>
-            <h2>{active.name} loopt nog</h2>
-            <p className="muted">Gestart {formatDuration(now - new Date(active.started_at).getTime())} geleden</p>
-          </div>
-          <Link to={`/session/${active.id}`} className="btn btn-primary">Verdergaan</Link>
-        </div>
-      ) : (
+      {active === null && (
         <div className="stack">
-          <AppButton variant="primary" loading={busy} onClick={() => start()}>Lege workout starten</AppButton>
-          <Link to="/workouts" className="btn btn-secondary">Routine kiezen</Link>
+          <AppButton variant="primary" loading={busy} onClick={() => start()}>Start lege workout</AppButton>
+          <Link to="/workouts" className="btn btn-secondary">Kies een routine</Link>
         </div>
       )}
 
-      {(error || startError) && <p className="error">{error || startError}</p>}
+      <ErrorBanner>{error || startError}</ErrorBanner>
 
-      {!!recent?.length && (
-        <section className="section">
-          <h2>Recent</h2>
-          <ul className="list">
+      <div className="group-block">
+        <p className="group-header big">Recent</p>
+        {recent === null && !error && <div className="center-screen" style={{ minHeight: 80 }}><div className="spinner" /></div>}
+        {recent?.length === 0 && <p className="group-footer">Nog geen workouts. Je afgeronde sessies komen hier.</p>}
+        {!!recent?.length && (
+          <ul className="group">
             {recent.map((s) => {
               const sets = s.exercise_logs.reduce((n, l) => n + (l.set_logs?.[0]?.count ?? 0), 0)
-              const duration = new Date(s.finished_at) - new Date(s.started_at)
               return (
-                <li key={s.id} className="list-row static">
-                  <span>
-                    {s.name}
-                    <small className="muted">
-                      {dateFmt.format(new Date(s.started_at))} · {formatDuration(duration)} · {s.exercise_logs.length} oefeningen · {sets} sets
-                    </small>
-                  </span>
+                <li key={s.id}>
+                  <div className="row">
+                    <span className="row-main">
+                      <span className="row-title headline">{s.name}</span>
+                      <span className="row-sub">
+                        {dateFmt.format(new Date(s.started_at))} · {formatDuration(new Date(s.finished_at) - new Date(s.started_at))} · {s.exercise_logs.length} oef. · {formatKg(sets)} sets
+                      </span>
+                    </span>
+                  </div>
                 </li>
               )
             })}
           </ul>
-        </section>
-      )}
+        )}
+      </div>
 
-      <section className="section">
-        <h2>Vrienden</h2>
-        <p className="muted">Als je vrienden een workout afronden, zie je die hier.</p>
-      </section>
+      <div className="group-block">
+        <p className="group-header big">Vrienden</p>
+        <p className="group-footer">Als je vrienden een workout afronden, zie je die hier.</p>
+      </div>
     </>
   )
 }

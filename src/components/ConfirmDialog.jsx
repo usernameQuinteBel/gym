@@ -1,14 +1,8 @@
-import Sheet from './Sheet'
-import AppButton from './AppButton'
+import ActionSheet from './ActionSheet'
 
-export default function ConfirmDialog({ open, title, text, confirmLabel = 'Bevestigen', danger = false, busy = false, onConfirm, onCancel }) {
+export default function ConfirmDialog({ open, title, text, confirmLabel = 'Bevestig', danger = false, busy = false, onConfirm, onCancel }) {
   return (
-    <Sheet open={open} title={title} onClose={onCancel}>
-      {text && <p className="muted">{text}</p>}
-      <div className="stack">
-        <AppButton variant={danger ? 'danger-solid' : 'primary'} loading={busy} onClick={onConfirm}>{confirmLabel}</AppButton>
-        <AppButton variant="secondary" onClick={onCancel}>Annuleren</AppButton>
-      </div>
-    </Sheet>
+    <ActionSheet open={open} title={title} message={text} busy={busy} onCancel={onCancel}
+      actions={[{ label: confirmLabel, destructive: danger, primary: true, onClick: onConfirm }]} />
   )
 }

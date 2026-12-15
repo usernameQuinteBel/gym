@@ -1,8 +1,8 @@
 import { useState } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
-import AppInput from '../components/AppInput'
 import AppButton from '../components/AppButton'
+import ErrorBanner from '../components/Banner'
 
 export default function Login() {
   const { session, signIn } = useAuth()
@@ -30,25 +30,32 @@ export default function Login() {
 
   return (
     <div className="auth-screen">
-      <div className="auth-brand">
-        <h1 className="title">Gym</h1>
-        <p className="muted">Hou je trainingen bij en zie wat je vrienden doen.</p>
+      <div className="auth-head">
+        <img src="/icon.svg" alt="" className="auth-logo" />
+        <h1 className="large-title">Gym</h1>
+        <p className="secondary">Hou je trainingen bij en zie wat je vrienden doen.</p>
       </div>
 
-      <form className="auth-form" onSubmit={handleSubmit}>
-        <AppInput label="E-mail" id="email" type="email" autoComplete="email" inputMode="email"
-          value={email} onChange={(e) => setEmail(e.target.value)} required />
-        <AppInput label="Wachtwoord" id="password" type="password" autoComplete="current-password"
-          value={password} onChange={(e) => setPassword(e.target.value)} required />
+      <form className="stack-lg" onSubmit={handleSubmit}>
+        <div className="group">
+          <label className="row">
+            <span className="row-label">E-mail</span>
+            <input className="row-input left" type="email" autoComplete="email" inputMode="email" placeholder="naam@voorbeeld.be"
+              value={email} onChange={(e) => setEmail(e.target.value)} required />
+          </label>
+          <label className="row">
+            <span className="row-label">Wachtwoord</span>
+            <input className="row-input left" type="password" autoComplete="current-password" placeholder="Verplicht"
+              value={password} onChange={(e) => setPassword(e.target.value)} required />
+          </label>
+        </div>
 
-        {error && <p className="error">{error}</p>}
+        <ErrorBanner>{error}</ErrorBanner>
 
-        <AppButton type="submit" variant="primary" loading={busy}>Inloggen</AppButton>
+        <AppButton type="submit" variant="primary" loading={busy}>Log in</AppButton>
       </form>
 
-      <p className="auth-switch">
-        Nog geen account? <Link to="/register">Registreren</Link>
-      </p>
+      <p className="auth-switch">Nog geen account? <Link to="/register">Maak er een</Link></p>
     </div>
   )
 }

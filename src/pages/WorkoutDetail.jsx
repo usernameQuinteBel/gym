@@ -3,8 +3,18 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { deleteWorkout, getWorkout, formatKg, MUSCLES } from '../lib/api'
 import useStartWorkout from '../lib/useStartWorkout'
 import AppButton from '../components/AppButton'
+import ActionSheet from '../components/ActionSheet'
 import ConfirmDialog from '../components/ConfirmDialog'
-import { ChevronLeftIcon } from '../components/Icons'
+import ErrorBanner from '../components/Banner'
+import NavBar from '../components/NavBar'
+import ExerciseThumb from '../components/ExerciseThumb'
+import { ChevronRightIcon, EllipsisIcon } from '../components/Icons'
+
+function repsText(we) {
+  if (we.rep_min && we.rep_max && we.rep_min !== we.rep_max) return `${we.rep_min}–${we.rep_max} reps`
+  if (we.rep_min || we.rep_max) return `${we.rep_min || we.rep_max} reps`
+  return null
+}
 
 export default function WorkoutDetail() {
   const { id } = useParams()
@@ -12,6 +22,7 @@ export default function WorkoutDetail() {
   const { start, busy, error: startError } = useStartWorkout()
   const [workout, setWorkout] = useState(null)
   const [error, setError] = useState('')
+  const [menu, setMenu] = useState(false)
   const [confirmDelete, setConfirmDelete] = useState(false)
   const [deleting, setDeleting] = useState(false)
 
@@ -31,49 +42,53 @@ export default function WorkoutDetail() {
     }
   }
 
-  if (error) return <p className="error">{error}</p>
-  if (!workout) return <div className="center-screen"><div className="spinner" /></div>
-
   return (
     <>
-      <Link to="/workouts" className="back-link"><ChevronLeftIcon /> Workouts</Link>
+      <NavBar back="/workouts" backLabel="Workouts"
+        right={workout && <button type="button" className="icon-btn" onClick={() => setMenu(true)} aria-label="Meer acties"><EllipsisIcon /></button>} />
 
-      <header className="page-header">
-        <h1 className="title">{workout.name}</h1>
-        <p className="muted">
-          {workout.workout_exercises.length} oefeningen · {workout.is_public ? 'zichtbaar voor vrienden' : 'alleen voor jou'}
-        </p>
-      </header>
+      <ErrorBanner>{error}</ErrorBanner>
+      {!workout && !error && <div className="center-screen"><div className="spinner" /></div>}
 
-      <AppButton variant="primary" loading={busy} onClick={() => start(workout.id)}>Workout starten</AppButton>
-      {startError && <p className="error">{startError}</p>}
+      {workout && (
+        <>
+          <header className="page-head">
+            <h1 className="large-title">{workout.name}</h1>
+            <p className="secondary">
+              {workout.workout_exercises.length} oefeningen · {workout.is_public ? 'zichtbaar voor vrienden' : 'alleen voor jou'}
+            </p>
+          </header>
 
-      <section className="section">
-        <ul className="list">
-          {workout.workout_exercises.map((we) => (
-            <li key={we.id} className="list-row static">
-              <span>
-                {we.exercises.name}
-                <small className="muted">
-                  {we.target_sets} sets
-                  {we.rep_min && we.rep_max ? ` · ${we.rep_min}–${we.rep_max} reps` : we.rep_min || we.rep_max ? ` · ${we.rep_min || we.rep_max} reps` : ''}
-                  {we.target_weight_kg != null ? ` · ${formatKg(we.target_weight_kg)} kg` : ''}
-                  {` · ${MUSCLES[we.exercises.muscle_group]}`}
-                </small>
-              </span>
-            </li>
-          ))}
-        </ul>
-      </section>
+          <AppButton variant="primary" loading={busy} onClick={() => start(workout.id)}>Start workout</AppButton>
+          <ErrorBanner>{startError}</ErrorBanner>
 
-      <section className="section stack">
-        <Link to={`/workouts/${workout.id}/edit`} className="btn btn-secondary">Bewerken</Link>
-        <AppButton variant="danger" onClick={() => setConfirmDelete(true)}>Routine verwijderen</AppButton>
-      </section>
+          <ul className="group with-thumbs">
+            {workout.workout_exercises.map((we) => (
+              <li key={we.id}>
+                <Link to={`/exercises/${we.exercise_id}`} className="row">
+                  <ExerciseThumb exercise={we.exercises} />
+                  <span className="row-main">
+                    <span className="row-title">{we.exercises.name}</span>
+                    <span className="row-sub">
+                      {[`${we.target_sets} sets`, repsText(we), we.target_weight_kg != null ? `${formatKg(we.target_weight_kg)} kg` : null, MUSCLES[we.exercises.muscle_group]].filter(Boolean).join(' · ')}
+                    </span>
+                  </span>
+                  <ChevronRightIcon className="row-chevron" />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+
+      <ActionSheet open={menu} onCancel={() => setMenu(false)} actions={[
+        { label: 'Bewerk routine', onClick: () => navigate(`/workouts/${id}/edit`) },
+        { label: 'Verwijder routine', destructive: true, onClick: () => { setMenu(false); setConfirmDelete(true) } },
+      ]} />
 
       <ConfirmDialog open={confirmDelete} title="Routine verwijderen?" danger busy={deleting}
         text="Je gelogde sessies blijven bewaard. Alleen de routine zelf verdwijnt."
-        confirmLabel="Verwijderen" onConfirm={handleDelete} onCancel={() => setConfirmDelete(false)} />
+        confirmLabel="Verwijder routine" onConfirm={handleDelete} onCancel={() => setConfirmDelete(false)} />
     </>
   )
 }
