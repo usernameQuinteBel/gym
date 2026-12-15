@@ -9,6 +9,7 @@ import Toast from '../components/Toast'
 import Switch from '../components/Switch'
 import { DesktopIcon, ChevronRightIcon } from '../components/Icons'
 import { WINDOWS_DOWNLOAD } from '../lib/downloads'
+import { restTimerEnabled, setRestTimerEnabled } from '../lib/restTimer'
 
 const MINUTES = [10, 15, 20, 25, 30, 45, 60].map((m) => ({ value: m, label: `${m} min` }))
 
@@ -22,6 +23,7 @@ export default function Profile() {
   const { profile, user, updateProfile, signOut } = useAuth()
   const [bio, setBio] = useState('')
   const [drinkName, setDrinkName] = useState('')
+  const [restTimer, setRestTimer] = useState(restTimerEnabled)
   const [theme, setTheme] = useState(getThemePreference)
   const [toast, setToast] = useState('')
   const [error, setError] = useState('')
@@ -90,6 +92,16 @@ export default function Profile() {
           </label>
         </div>
 
+      </div>
+
+      <div className="group-block">
+        <p className="group-header">Workout</p>
+        <div className="group">
+          <label className="row">
+            <span className="row-main"><span className="row-title">Rusttimer na een set</span></span>
+            <Switch label="Rusttimer na een set" checked={restTimer} onChange={(v) => { setRestTimer(v); setRestTimerEnabled(v) }} />
+          </label>
+        </div>
       </div>
 
       <div className="group-block">

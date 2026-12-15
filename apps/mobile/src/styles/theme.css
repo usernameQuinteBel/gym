@@ -924,3 +924,23 @@ img.thumb, .media img { filter: grayscale(1) contrast(1.05); }
 .supp-check.on { background: var(--tint); box-shadow: none; }
 .supp-check svg { width: 16px; height: 16px; }
 .row-icon { width: 22px; height: 22px; flex-shrink: 0; color: var(--tint); }
+
+/* Veegrij: naar links vegen toont Verwijder */
+.swipe { position: relative; overflow: hidden; touch-action: pan-y; }
+.swipe-action { position: absolute; top: 0; right: 0; bottom: 0; display: flex; align-items: center; justify-content: center; border: 0; background: var(--destructive); color: #fff; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; }
+.swipe-content { position: relative; background: var(--cell); will-change: transform; }
+.swipe-content.animate { transition: transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.swipe.removing { animation: swipe-collapse 0.18s ease-in 0.05s forwards; }
+@keyframes swipe-collapse { to { max-height: 0; opacity: 0; } }
+.swipe { max-height: 80px; }
+
+/* ---------- Ruimte tussen teksten ---------- */
+.row-main { gap: 3px; }
+.row-sub { line-height: 1.35; }
+.page-head { gap: 8px; }
+.muscle-line { flex-direction: column; gap: 8px; margin-top: 4px; line-height: 1.45; }
+.muscle-line strong { font-weight: 500; }
+.meta-line { display: flex; flex-wrap: wrap; gap: 4px 16px; }
+.group-header { margin-bottom: 6px; }
+.group-footer { margin-top: 8px; line-height: 1.4; }
+.empty, .placeholder-text { line-height: 1.45; }

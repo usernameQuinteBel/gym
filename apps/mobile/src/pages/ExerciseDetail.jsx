@@ -77,9 +77,11 @@ export default function ExerciseDetail() {
                   {help.length > 0 && <span>ook {help.join(', ')}</span>}
                 </>
               })()}
-              {exercise.equipment && <span>{EQUIPMENT[exercise.equipment] ?? exercise.equipment}</span>}
-              {exercise.level && <span>{LEVEL[exercise.level]}</span>}
-              {!exercise.is_common && <span>Alleen jij</span>}
+              <span className="meta-line">
+                {exercise.equipment && <span>{EQUIPMENT[exercise.equipment] ?? exercise.equipment}</span>}
+                {exercise.level && <span>{LEVEL[exercise.level]}</span>}
+                {!exercise.is_common && <span>Alleen jij</span>}
+              </span>
             </p>
           </header>
 

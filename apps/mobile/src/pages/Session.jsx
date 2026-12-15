@@ -12,6 +12,8 @@ import ExercisePicker from '../components/ExercisePicker'
 import ErrorBanner from '../components/Banner'
 import ExerciseThumb from '../components/ExerciseThumb'
 import DrinkBar from '../components/DrinkBar'
+import SwipeRow from '../components/SwipeRow'
+import { restTimerEnabled } from '../lib/restTimer'
 import { CheckIcon, PlusIcon, TrashIcon } from '../components/Icons'
 
 const TYPE_ORDER = ['normal', 'warmup', 'failure', 'drop']
@@ -96,7 +98,7 @@ export default function Session() {
   }, [rest, restLeft])
 
   function startRest(seconds) {
-    if (!seconds) return
+    if (!seconds || !restTimerEnabled()) return
     vibrated.current = false
     setRest({ end: Date.now() + seconds * 1000, total: seconds })
   }
@@ -267,7 +269,8 @@ export default function Session() {
               const label = set.set_type === 'normal' ? normalCount : TYPE_LABEL[set.set_type]
               const p = previousFor(log, i)
               return (
-                <div key={set.id} className={'set-grid set-row' + (set.completed ? ' done' : '')}>
+                <SwipeRow key={set.id} onDelete={() => handleDeleteSet(log, set)}>
+                <div className={'set-grid set-row' + (set.completed ? ' done' : '')}>
                   <button type="button" className={`set-type t-${set.set_type}`} onClick={() => cycleType(log, set)}
                     aria-label={`${TYPE_NAME[set.set_type]}, tik om te wisselen`}>
                     {label}
@@ -286,16 +289,12 @@ export default function Session() {
                     <CheckIcon size={18} />
                   </button>
                 </div>
+                </SwipeRow>
               )
             })}
 
             <div className="ex-card-foot">
               <button type="button" className="text-btn" onClick={() => handleAddSet(log)}><PlusIcon size={18} /> Set</button>
-              {log.sets.length > 1 && !log.sets[log.sets.length - 1].completed && (
-                <button type="button" className="text-btn destructive" onClick={() => handleDeleteSet(log, log.sets[log.sets.length - 1])}>
-                  Verwijder laatste set
-                </button>
-              )}
             </div>
           </section>
         )
