@@ -1,0 +1,92 @@
+// Coach-chat: stuurt je vraag (en eventueel een voortgangsfoto) met je
+// trainingsdata naar Gemini. De API-sleutel staat als secret GEMINI_API_KEY
+// in Supabase en komt nooit in de app.
+import { createClient } from 'npm:@supabase/supabase-js@2'
+import { encodeBase64 } from 'jsr:@std/encoding@1/base64'
+
+const MODEL = Deno.env.get('GEMINI_MODEL') ?? 'gemini-flash-latest'
+const DAILY_LIMIT = 60
+
+const cors = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+  'Access-Control-Allow-Methods': 'POST, OPTIONS',
+}
+const json = (body: unknown, status = 200) =>
+  new Response(JSON.stringify(body), { status, headers: { ...cors, 'Content-Type': 'application/json' } })
+
+const SYSTEM = `Je bent een ervaren krachttrainingscoach in een fitness-app. Je antwoordt in het Nederlands (Belgisch), kort en concreet.
+Je krijgt de trainingsdata van de gebruiker: doel, rep-bereik, werksets per week per spier, krachtverandering en beste sets. Gebruik die cijfers in je antwoord in plaats van algemene tips.
+Bij een foto van het lichaam: benoem eerst wat goed ontwikkeld is, daarna de werkpunten, en koppel werkpunten aan spieren die in de data weinig sets krijgen. Geef dan 1 tot 3 concrete aanpassingen (oefening, sets per week).
+Wees eerlijk maar respectvol. Geen opmerkingen over lichaamsvet of gewicht tenzij de gebruiker ernaar vraagt. Geen medische diagnoses: bij pijn of blessures raad je aan een arts of kinesist te raadplegen.
+Als data ontbreekt, zeg dat en vraag wat je nodig hebt. Gebruik geen emoji.`
+
+Deno.serve(async (req) => {
+  if (req.method === 'OPTIONS') return new Response('ok', { headers: cors })
+  if (req.method !== 'POST') return json({ error: 'Alleen POST' }, 405)
+
+  const apiKey = Deno.env.get('GEMINI_API_KEY')
+  if (!apiKey) return json({ error: 'GEMINI_API_KEY ontbreekt in de Supabase-secrets.' }, 500)
+
+  const supabase = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_ANON_KEY')!, {
+    global: { headers: { Authorization: req.headers.get('Authorization') ?? '' } },
+  })
+  const { data: { user } } = await supabase.auth.getUser()
+  if (!user) return json({ error: 'Niet ingelogd' }, 401)
+
+  let body: { message?: string; image_path?: string | null; context?: string }
+  try { body = await req.json() } catch { return json({ error: 'Ongeldige aanvraag' }, 400) }
+  const message = (body.message ?? '').trim().slice(0, 2000)
+  const imagePath = body.image_path || null
+  const context = (body.context ?? '').slice(0, 6000)
+  if (!message && !imagePath) return json({ error: 'Leeg bericht' }, 400)
+  if (imagePath && !imagePath.startsWith(`${user.id}/`)) return json({ error: 'Foto hoort niet bij jou' }, 403)
+
+  // Daglimiet zodat de gratis Gemini-quota niet opraakt
+  const since = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString()
+  const { count } = await supabase.from('coach_messages').select('id', { count: 'exact', head: true })
+    .eq('user_id', user.id).eq('role', 'user').gte('created_at', since)
+  if ((count ?? 0) >= DAILY_LIMIT) return json({ error: `Je zit aan ${DAILY_LIMIT} vragen vandaag. Probeer morgen opnieuw.` }, 429)
+
+  // Eerdere berichten als geheugen (laatste 16)
+  const { data: history } = await supabase.from('coach_messages').select('role, content')
+    .eq('user_id', user.id).order('created_at', { ascending: false }).limit(16)
+
+  const parts: Record<string, unknown>[] = []
+  if (imagePath) {
+    const { data: file, error } = await supabase.storage.from('progress-photos').download(imagePath)
+    if (error || !file) return json({ error: 'Foto kon niet geladen worden' }, 400)
+    parts.push({ inline_data: { mime_type: file.type || 'image/jpeg', data: encodeBase64(new Uint8Array(await file.arrayBuffer())) } })
+  }
+  parts.push({ text: message || 'Wat zie je op deze foto? Wat is goed en wat zijn werkpunten?' })
+
+  const contents = [
+    ...(history ?? []).reverse().map((m) => ({ role: m.role === 'assistant' ? 'model' : 'user', parts: [{ text: m.content }] })),
+    { role: 'user', parts },
+  ]
+
+  const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
+    body: JSON.stringify({
+      system_instruction: { parts: [{ text: `${SYSTEM}\n\nTrainingsdata van vandaag:\n${context || 'geen data meegegeven'}` }] },
+      contents,
+      generationConfig: { maxOutputTokens: 1200 },
+    }),
+  })
+  const out = await res.json().catch(() => ({}))
+  if (!res.ok) {
+    const status = res.status === 429 ? 429 : 502
+    return json({ error: status === 429 ? 'Gemini-limiet bereikt, probeer zo meteen opnieuw.' : `Gemini gaf een fout: ${out?.error?.message ?? res.status}` }, status)
+  }
+  const reply = (out?.candidates?.[0]?.content?.parts ?? []).map((p: { text?: string }) => p.text ?? '').join('').trim()
+  if (!reply) return json({ error: 'Geen antwoord van Gemini (mogelijk geblokkeerd).' }, 502)
+
+  const { error: insErr } = await supabase.from('coach_messages').insert([
+    { user_id: user.id, role: 'user', content: message || 'Wat zie je op deze foto?', image_path: imagePath },
+    { user_id: user.id, role: 'assistant', content: reply.slice(0, 8000) },
+  ])
+  if (insErr) return json({ error: insErr.message }, 500)
+
+  return json({ reply })
+})

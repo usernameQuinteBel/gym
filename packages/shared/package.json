@@ -11,7 +11,8 @@
     "./stats": "./src/stats.js",
     "./muscles": "./src/muscles.js",
     "./goal": "./src/GoalEditor.jsx",
-    "./splits": "./src/splits.js"
+    "./splits": "./src/splits.js",
+    "./coach": "./src/coach.js"
   },
   "peerDependencies": {
     "react": "*",
