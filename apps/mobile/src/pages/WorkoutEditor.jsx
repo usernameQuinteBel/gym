@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { useAuth } from '@gym/shared/auth'
 import { getWorkout, saveWorkout, parseNumber, repRangeFor } from '@gym/shared'
@@ -8,7 +8,8 @@ import ExerciseInfoSheet from '../components/ExerciseInfoSheet'
 import ErrorBanner from '../components/Banner'
 import NavBar from '../components/NavBar'
 import Switch from '../components/Switch'
-import { ArrowDownIcon, ArrowUpIcon, PlusIcon, TrashIcon } from '../components/Icons'
+import { PlusIcon } from '../components/Icons'
+import Sheet from '../components/Sheet'
 
 let keySeq = 0
 const newKey = () => `k${++keySeq}`
@@ -25,14 +26,6 @@ function toItem(we) {
   }
 }
 
-const FIELDS = [
-  ['target_sets', 'Sets', 'numeric', '3'],
-  ['rep_min', 'Reps van', 'numeric', '8'],
-  ['rep_max', 'Reps tot', 'numeric', '12'],
-  ['target_weight_kg', 'Gewicht (kg)', 'decimal', 'Vrij'],
-  ['rest_seconds', 'Rust (sec)', 'numeric', '90'],
-]
-
 export default function WorkoutEditor() {
   const { id } = useParams()
   const isEdit = Boolean(id)
@@ -43,6 +36,9 @@ export default function WorkoutEditor() {
   const [items, setItems] = useState([])
   const [picker, setPicker] = useState(false)
   const [info, setInfo] = useState(null)
+  const [editKey, setEditKey] = useState(null)
+  const [drag, setDrag] = useState(null) // { key, from, y0, dy, h }
+  const listRef = useRef(null)
   const [loading, setLoading] = useState(isEdit)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
@@ -71,6 +67,23 @@ export default function WorkoutEditor() {
       ;[next[index], next[t]] = [next[t], next[index]]
       return next
     })
+  }
+
+  // Slepen aan de grip: de rij volgt je vinger, loslaten zet ze op de nieuwe plek
+  function startDrag(e, key, from) {
+    const h = e.currentTarget.closest('li')?.offsetHeight ?? 72
+    e.currentTarget.setPointerCapture?.(e.pointerId)
+    setDrag({ key, from, y0: e.clientY, dy: 0, h })
+  }
+  function moveDrag(e) {
+    if (!drag) return
+    setDrag((d) => d && { ...d, dy: e.clientY - d.y0 })
+  }
+  function endDrag() {
+    if (!drag) return
+    const to = Math.max(0, Math.min(items.length - 1, drag.from + Math.round(drag.dy / drag.h)))
+    if (to !== drag.from) setItems((list) => { const next = [...list]; const [it] = next.splice(drag.from, 1); next.splice(to, 0, it); return next })
+    setDrag(null)
   }
 
   async function handleSave() {
@@ -105,58 +118,119 @@ export default function WorkoutEditor() {
     }
   }
 
+  const editing = items.find((it) => it.key === editKey)
+  const editIndex = items.findIndex((it) => it.key === editKey)
+  const minutes = items.reduce((m, it) => m + (parseNumber(it.target_sets) ?? 3) * (1 + (parseNumber(it.rest_seconds) ?? 90) / 60), 0)
+
   return (
     <>
-      <NavBar backLabel="Annuleer" back={isEdit ? `/workouts/${id}` : '/workouts'} title={isEdit ? 'Bewerk routine' : 'Nieuwe routine'}
+      <NavBar backLabel="Annuleer" back={isEdit ? `/workouts/${id}` : '/workouts'} title={name || (isEdit ? 'Bewerk routine' : 'Nieuwe routine')}
         right={<button type="button" className="text-btn strong" onClick={handleSave} disabled={saving || loading}>{saving ? 'Bewaren…' : 'Bewaar'}</button>} />
 
       {loading ? <div className="center-screen"><div className="spinner" /></div> : (
         <>
-          <div className="group-block" style={{ marginTop: 12 }}>
-            <div className="group">
-              <label className="row">
-                <span className="row-label">Naam</span>
-                <input className="row-input left" value={name} maxLength={80} placeholder="Bv. Push, Benen, Upper A"
-                  onChange={(e) => setName(e.target.value)} />
-              </label>
-              <div className="row">
-                <span className="row-main"><span className="row-title">Zichtbaar voor vrienden</span></span>
-                <Switch checked={isPublic} onChange={setIsPublic} label="Zichtbaar voor vrienden" />
-              </div>
-            </div>
-            <p className="group-footer">Vrienden kunnen een zichtbare routine bekijken en zelf starten.</p>
+          <div className="group name-row" style={{ marginTop: 12 }}>
+            <label className="row">
+              <input className="row-input left strong" value={name} maxLength={80} placeholder="Naam, bv. Push"
+                onChange={(e) => setName(e.target.value)} aria-label="Naam van de routine" />
+              <span className="row-value small">Zichtbaar</span>
+              <Switch checked={isPublic} onChange={setIsPublic} label="Zichtbaar voor vrienden" />
+            </label>
           </div>
 
           <ErrorBanner>{error}</ErrorBanner>
 
-          {items.map((it, i) => (
-            <div key={it.key} className="group">
-              <div className="row">
-                <ExerciseThumb exercise={it.exercise} onClick={setInfo} />
-                <span className="row-main"><span className="row-title headline">{it.exercise.name}</span></span>
-                <button type="button" className="icon-btn muted" onClick={() => move(i, -1)} disabled={i === 0} aria-label="Hoger zetten"><ArrowUpIcon /></button>
-                <button type="button" className="icon-btn muted" onClick={() => move(i, 1)} disabled={i === items.length - 1} aria-label="Lager zetten"><ArrowDownIcon /></button>
-                <button type="button" className="icon-btn" style={{ color: 'var(--destructive)' }} onClick={() => setItems((l) => l.filter((x) => x.key !== it.key))} aria-label="Verwijder uit routine"><TrashIcon /></button>
-              </div>
-              <div className="editor-fields">
-                {FIELDS.map(([field, label, mode, ph]) => (
-                  <label key={field} className="field">
-                    <span>{label}</span>
-                    <input inputMode={mode} value={it[field]} placeholder={ph} onChange={(e) => update(it.key, field, e.target.value)} />
-                  </label>
+          {items.length > 0 && (
+            <div className="group-block">
+              <p className="group-header">{items.length} {items.length === 1 ? 'oefening' : 'oefeningen'}{minutes ? ` · ongeveer ${Math.round(minutes / 5) * 5} min` : ''}</p>
+              <ul className="group with-thumbs" ref={listRef}>
+                {items.map((it, i) => (
+                  <li key={it.key} className={'edit-row' + (drag?.key === it.key ? ' dragging' : '')}
+                    style={drag?.key === it.key ? { transform: `translateY(${drag.dy}px)` } : undefined}>
+                    <ExerciseThumb exercise={it.exercise} onClick={setInfo} />
+                    <button type="button" className="edit-main" onClick={() => setEditKey(it.key)}>
+                      <span className="row-title">{it.exercise.name}</span>
+                      <span className="edit-chips">
+                        <span className="tag">{it.target_sets || '3'} × {it.rep_min || '?'}{it.rep_max && it.rep_max !== it.rep_min ? `–${it.rep_max}` : ''}</span>
+                        <span className="tag">rust {it.rest_seconds || 90} s</span>
+                        {it.target_weight_kg && <span className="tag">{it.target_weight_kg} kg</span>}
+                      </span>
+                    </button>
+                    <span className="grip" aria-label="Versleep om te verplaatsen" role="button" tabIndex={0}
+                      onPointerDown={(e) => startDrag(e, it.key, i)} onPointerMove={moveDrag} onPointerUp={endDrag} onPointerCancel={endDrag}>
+                      <GripIcon />
+                    </span>
+                  </li>
                 ))}
-              </div>
+              </ul>
+              <p className="group-footer">Tik op een oefening om sets en reps aan te passen. Sleep aan de streepjes om de volgorde te wijzigen.</p>
             </div>
-          ))}
+          )}
 
           <ul className="group">
-            <li><button type="button" className="row action" onClick={() => setPicker(true)}><PlusIcon /> Voeg oefening toe</button></li>
+            <li>
+              <button type="button" className="row action" onClick={() => setPicker(true)}>
+                <PlusIcon /> Voeg oefening toe
+              </button>
+            </li>
           </ul>
         </>
       )}
 
       <ExercisePicker open={picker} onClose={() => setPicker(false)} onPick={addExercise} />
+
+      <Sheet open={!!editing} title={editing?.exercise.name ?? ''} onClose={() => setEditKey(null)}
+        left={<span />} right={<button type="button" className="text-btn strong" onClick={() => setEditKey(null)}>Klaar</button>}>
+        {editing && (
+          <>
+            <ul className="group">
+              {STEPPERS.map(([field, label, step, min, unit]) => (
+                <li key={field} className="row stepper-row">
+                  <span className="row-main row-title">{label}</span>
+                  <Stepper value={editing[field]} step={step} min={min} unit={unit}
+                    onChange={(v) => update(editing.key, field, v)} />
+                </li>
+              ))}
+              <li>
+                <label className="row">
+                  <span className="row-main row-title">Gewicht</span>
+                  <input className="row-input" inputMode="decimal" placeholder="Vrij" value={editing.target_weight_kg}
+                    onChange={(e) => update(editing.key, 'target_weight_kg', e.target.value)} />
+                  <span className="row-value">kg</span>
+                </label>
+              </li>
+            </ul>
+            <div className="sheet-actions">
+              <button type="button" className="pill" disabled={editIndex === 0} onClick={() => move(editIndex, -1)}>Hoger</button>
+              <button type="button" className="pill" disabled={editIndex === items.length - 1} onClick={() => move(editIndex, 1)}>Lager</button>
+              <button type="button" className="pill danger" onClick={() => { setItems((l) => l.filter((x) => x.key !== editing.key)); setEditKey(null) }}>Verwijder</button>
+            </div>
+          </>
+        )}
+      </Sheet>
       {info && <ExerciseInfoSheet exercise={info} onClose={() => setInfo(null)} />}
     </>
   )
 }
+
+const STEPPERS = [
+  ['target_sets', 'Sets', 1, 1, ''],
+  ['rep_min', 'Reps van', 1, 1, ''],
+  ['rep_max', 'Reps tot', 1, 1, ''],
+  ['rest_seconds', 'Rust', 15, 0, 's'],
+]
+
+function Stepper({ value, step, min, unit, onChange }) {
+  const n = parseNumber(value) ?? 0
+  const set = (v) => onChange(String(Math.max(min, v)))
+  return (
+    <span className="stepper">
+      <button type="button" onClick={() => set(n - step)} aria-label="Minder" disabled={n <= min}><MinusIcon /></button>
+      <span className="stepper-value">{value || '–'}{unit && value ? ` ${unit}` : ''}</span>
+      <button type="button" onClick={() => set(n + step)} aria-label="Meer"><PlusIcon /></button>
+    </span>
+  )
+}
+
+const MinusIcon = () => <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M5 12h14" /></svg>
+const GripIcon = () => <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M5 9h14M5 15h14" /></svg>

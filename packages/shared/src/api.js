@@ -364,7 +364,7 @@ export async function listRecentSessions(userId, limit = 5) {
   return check(
     await supabase
       .from('workout_sessions')
-      .select('id, name, started_at, finished_at, exercise_logs(id, set_logs(count))')
+      .select('id, name, workout_id, started_at, finished_at, exercise_logs(id, exercise_id, set_logs(count))')
       .eq('user_id', userId)
       .not('finished_at', 'is', null)
       .order('started_at', { ascending: false })

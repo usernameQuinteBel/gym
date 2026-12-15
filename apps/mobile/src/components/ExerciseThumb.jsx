@@ -21,7 +21,7 @@ export default function ExerciseThumb({ exercise, onClick }) {
 
   if (!onClick) return img
   return (
-    <button type="button" className="thumb-btn" onClick={(e) => { e.stopPropagation(); onClick(exercise) }}
+    <button type="button" className="thumb-btn" onClick={(e) => { e.preventDefault(); e.stopPropagation(); onClick(exercise) }}
       aria-label={`Uitleg over ${exercise?.name}`}>
       {img}
       <span className="thumb-info" aria-hidden="true">i</span>

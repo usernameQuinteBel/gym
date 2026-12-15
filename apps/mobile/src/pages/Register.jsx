@@ -37,7 +37,7 @@ export default function Register() {
     return (
       <div className="auth-screen">
         <div className="auth-head">
-          <h1 className="large-title">Check je mail</h1>
+          <h1 className="auth-title">Check je mail</h1>
           <p className="secondary">Ik stuurde een link naar <strong>{email}</strong>. Klik erop en log daarna in.</p>
         </div>
         <Link to="/login" className="btn btn-primary">Naar inloggen</Link>
@@ -48,31 +48,27 @@ export default function Register() {
   return (
     <div className="auth-screen">
       <div className="auth-head">
-        <h1 className="large-title">Account maken</h1>
+        <h1 className="auth-title">Account maken</h1>
         <p className="secondary">Je vrienden vinden je via je gebruikersnaam.</p>
       </div>
 
-      <form className="stack-lg" onSubmit={handleSubmit}>
-        <div className="group-block">
-          <div className="group">
-            <label className="row">
-              <span className="row-label">Gebruiker</span>
-              <input className="row-input left" autoComplete="username" autoCapitalize="none" placeholder="bv. quinte"
-                value={username} onChange={(e) => setUsername(e.target.value)} required />
-            </label>
-            <label className="row">
-              <span className="row-label">E-mail</span>
-              <input className="row-input left" type="email" autoComplete="email" inputMode="email" placeholder="naam@voorbeeld.be"
-                value={email} onChange={(e) => setEmail(e.target.value)} required />
-            </label>
-            <label className="row">
-              <span className="row-label">Wachtwoord</span>
-              <input className="row-input left" type="password" autoComplete="new-password" minLength={6} placeholder="Minstens 6 tekens"
-                value={password} onChange={(e) => setPassword(e.target.value)} required />
-            </label>
-          </div>
-          <p className="group-footer">Letters, cijfers, _ en . zijn toegelaten in je gebruikersnaam.</p>
-        </div>
+      <form className="auth-form" onSubmit={handleSubmit}>
+        <label className="field-block">
+          <span>Gebruikersnaam</span>
+          <input autoComplete="username" autoCapitalize="none" placeholder="bv. quinte"
+            value={username} onChange={(e) => setUsername(e.target.value)} required />
+          <small>Letters, cijfers, _ en . zijn toegelaten.</small>
+        </label>
+        <label className="field-block">
+          <span>E-mail</span>
+          <input type="email" autoComplete="email" inputMode="email" placeholder="naam@voorbeeld.be"
+            value={email} onChange={(e) => setEmail(e.target.value)} required />
+        </label>
+        <label className="field-block">
+          <span>Wachtwoord</span>
+          <input type="password" autoComplete="new-password" minLength={6} placeholder="Minstens 6 tekens"
+            value={password} onChange={(e) => setPassword(e.target.value)} required />
+        </label>
 
         <ErrorBanner>{error}</ErrorBanner>
 

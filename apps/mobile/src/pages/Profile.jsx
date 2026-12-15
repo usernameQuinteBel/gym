@@ -1,4 +1,6 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
+import { fetchTrainingData, recentRecords, startOfWeek, summarize, weeklySets } from '@gym/shared/stats'
+import { formatKg } from '@gym/shared'
 import { useAuth } from '@gym/shared/auth'
 import GoalEditor from '@gym/shared/goal'
 import { getThemePreference, setThemePreference } from '@gym/shared/theme'
@@ -27,6 +29,27 @@ export default function Profile() {
   const [toast, setToast] = useState('')
   const [error, setError] = useState('')
   const [confirmOut, setConfirmOut] = useState(false)
+  const [tab, setTab] = useState('activity')
+  const [sessions, setSessions] = useState(null)
+
+  useEffect(() => { fetchTrainingData(user.id, new Date(0)).then(setSessions).catch((e) => setError(e.message)) }, [user.id])
+
+  const stats = useMemo(() => {
+    if (!sessions) return null
+    const sum = summarize(sessions)
+    const weeks = weeklySets(sessions, null, 8)
+    // Weken op rij met minstens één workout (deze week telt mee zodra er een is)
+    const trained = new Set(sessions.map((x) => startOfWeek(x.start).getTime()))
+    const d = startOfWeek(new Date())
+    if (!trained.has(d.getTime())) d.setDate(d.getDate() - 7)
+    let streak = 0
+    while (trained.has(d.getTime())) { streak++; d.setDate(d.getDate() - 7) }
+    const monthStart = new Date(); monthStart.setDate(1); monthStart.setHours(0, 0, 0, 0)
+    const records = recentRecords(sessions, 20).filter((r) => r.date >= monthStart).slice(0, 5)
+    return { ...sum, weeks, streak, records }
+  }, [sessions])
+  const maxWeek = Math.max(1, ...(stats?.weeks ?? []).map((w) => w.sets))
+  const shortDate = new Intl.DateTimeFormat('nl-BE', { day: 'numeric', month: 'short' })
 
   useEffect(() => { setBio(profile?.bio ?? ''); setDrinkName(profile?.drink_name ?? 'Yanga') }, [profile])
 
@@ -49,110 +72,144 @@ export default function Profile() {
 
   return (
     <>
-      <header className="page-head">
-        <h1 className="large-title">Profiel</h1>
-      </header>
+      <section className="profile-card">
+        <span className="avatar big">{profile.username[0]?.toUpperCase()}</span>
+        <h1 className="profile-name">{profile.username}</h1>
+        {profile.bio && <p className="profile-bio">{profile.bio}</p>}
+        <div className="profile-stats">
+          <span><strong>{stats ? stats.workouts : '–'}</strong>workouts</span>
+          <span><strong>{stats ? (stats.volume >= 1000 ? `${formatKg(Math.round(stats.volume / 1000))} t` : `${formatKg(Math.round(stats.volume))} kg`) : '–'}</strong>volume</span>
+          <span><strong>{stats ? `${stats.streak} wk` : '–'}</strong>op rij</span>
+        </div>
+      </section>
 
-      <ul className="group">
-        <li>
-          <div className="row">
-            <span className="thumb placeholder" style={{ width: 56, height: 56, borderRadius: '50%', fontSize: 22 }}>{profile.username[0]?.toUpperCase()}</span>
-            <span className="row-main">
-              <span className="row-title title-2">{profile.username}</span>
-              <span className="row-sub">{user?.email}</span>
-            </span>
-          </div>
-        </li>
-      </ul>
+      <div className="segmented" role="tablist">
+        {[['activity', 'Activiteit'], ['settings', 'Instellingen']].map(([k, l]) => (
+          <button key={k} type="button" role="tab" aria-selected={tab === k} className={tab === k ? 'selected' : ''} onClick={() => setTab(k)}>{l}</button>
+        ))}
+      </div>
 
       <ErrorBanner>{error}</ErrorBanner>
 
-      <GoalEditor profile={profile} onSave={save} render={({ nameInput, minInput, maxInput, error: err }) => (
-        <div className="group-block">
-          <p className="group-header">Doel</p>
-          <div className="group">
-            <label className="row"><span className="row-label">Naam</span><span className="row-input-wrap">{nameInput}</span></label>
-            <div className="row">
-              <span className="row-main"><span className="row-title">Reps</span></span>
-              <span className="range-inputs">{minInput}<span className="secondary">–</span>{maxInput}</span>
+      {tab === 'activity' && (
+        <>
+          <div className="group-block">
+            <p className="group-header">Werksets per week</p>
+            <div className="week-chart">
+              {(stats?.weeks ?? Array.from({ length: 8 }, () => ({ sets: 0 }))).map((w, i, arr) => (
+                <span key={i} className={'bar' + (i === arr.length - 1 ? ' now' : '')} style={{ height: `${Math.max(4, (w.sets / maxWeek) * 100)}%` }} title={`${w.sets} sets`} />
+              ))}
             </div>
           </div>
-          {err && <p className="group-footer" style={{ color: 'var(--destructive)' }}>{err}</p>}
-        </div>
-      )} />
-
-      <div className="group-block">
-        <p className="group-header">Bio</p>
-        <div className="group">
-          <label className="row">
-            <textarea className="row-input left" rows={3} maxLength={300} value={bio} placeholder="Wat train je, sinds wanneer?"
-              onChange={(e) => setBio(e.target.value)}
-              onBlur={() => (bio.trim() || null) !== (profile.bio ?? null) && save({ bio: bio.trim() || null })} />
-          </label>
-        </div>
-
-      </div>
-
-      <div className="group-block">
-        <p className="group-header">Workout</p>
-        <div className="group">
-          <label className="row">
-            <span className="row-main"><span className="row-title">Rusttimer na een set</span></span>
-            <Switch label="Rusttimer na een set" checked={restTimer} onChange={(v) => { setRestTimer(v); setRestTimerEnabled(v) }} />
-          </label>
-        </div>
-      </div>
-
-      <div className="group-block">
-        <p className="group-header">Supplementen</p>
-        <div className="group">
-          <label className="row">
-            <span className="row-main"><span className="row-title">Supplementen bijhouden</span></span>
-            <Switch label="Supplementen bijhouden" checked={!!profile.supplements_enabled} onChange={(v) => save({ supplements_enabled: v })} />
-          </label>
-          {profile.supplements_enabled && (
-            <>
-              <label className="row">
-                <span className="row-main"><span className="row-title">Drank tijdens workout</span></span>
-                <Switch label="Drank tijdens workout" checked={!!profile.drink_enabled} onChange={(v) => save({ drink_enabled: v })} />
-              </label>
-              {profile.drink_enabled && (
-                <>
-                  <label className="row">
-                    <span className="row-label">Naam</span>
-                    <span className="row-input-wrap">
-                      <input value={drinkName} placeholder="Yanga" maxLength={30} onChange={(e) => setDrinkName(e.target.value)}
-                        onBlur={() => { const v = drinkName.trim() || 'Yanga'; setDrinkName(v); if (v !== profile.drink_name) save({ drink_name: v }) }} />
+          <div className="group-block">
+            <p className="group-header">Records deze maand</p>
+            {stats?.records.length ? (
+              <ul className="group">
+                {stats.records.map((r) => (
+                  <li key={r.exerciseId} className="row">
+                    <span className="row-main">
+                      <span className="row-title headline">{r.name}</span>
+                      <span className="row-sub">{formatKg(r.weight)} kg × {r.reps} · {shortDate.format(r.date)}</span>
                     </span>
-                  </label>
-                  <PickerRow label="Bijvullen om de" value={profile.drink_minutes ?? 20} options={MINUTES} onChange={(v) => save({ drink_minutes: v })} />
-                </>
-              )}
-              <label className="row">
-                <span className="row-main"><span className="row-title">Creatine</span></span>
-                <Switch label="Creatine" checked={!!profile.creatine_enabled} onChange={(v) => save({ creatine_enabled: v })} />
-              </label>
-              <label className="row">
-                <span className="row-main"><span className="row-title">Proteïnepoeder</span></span>
-                <Switch label="Proteïnepoeder" checked={!!profile.protein_enabled} onChange={(v) => save({ protein_enabled: v })} />
-              </label>
-            </>
-          )}
+                  </li>
+                ))}
+              </ul>
+            ) : <p className="group-footer">{stats ? 'Nog geen nieuwe records deze maand.' : ''}</p>}
+          </div>
+        </>
+      )}
+
+      {tab === 'settings' && (
+        <>
+        <GoalEditor profile={profile} onSave={save} render={({ nameInput, minInput, maxInput, error: err }) => (
+          <div className="group-block">
+            <p className="group-header">Doel</p>
+            <div className="group">
+              <label className="row"><span className="row-label">Naam</span><span className="row-input-wrap">{nameInput}</span></label>
+              <div className="row">
+                <span className="row-main"><span className="row-title">Reps</span></span>
+                <span className="range-inputs">{minInput}<span className="secondary">–</span>{maxInput}</span>
+              </div>
+            </div>
+            {err && <p className="group-footer" style={{ color: 'var(--destructive)' }}>{err}</p>}
+          </div>
+        )} />
+
+        <div className="group-block">
+          <p className="group-header">Bio</p>
+          <div className="group">
+            <label className="row">
+              <textarea className="row-input left" rows={3} maxLength={300} value={bio} placeholder="Wat train je, sinds wanneer?"
+                onChange={(e) => setBio(e.target.value)}
+                onBlur={() => (bio.trim() || null) !== (profile.bio ?? null) && save({ bio: bio.trim() || null })} />
+            </label>
+          </div>
+
         </div>
-      </div>
 
-      <div className="group-block">
-        <p className="group-header">App</p>
-        <div className="group">
-          <PickerRow label="Weergave" value={theme} options={THEMES} onChange={(v) => { setTheme(v); setThemePreference(v) }} />
+        <div className="group-block">
+          <p className="group-header">Workout</p>
+          <div className="group">
+            <label className="row">
+              <span className="row-main"><span className="row-title">Rusttimer na een set</span></span>
+              <Switch label="Rusttimer na een set" checked={restTimer} onChange={(v) => { setRestTimer(v); setRestTimerEnabled(v) }} />
+            </label>
+          </div>
         </div>
-      </div>
 
-      <DownloadCard />
+        <div className="group-block">
+          <p className="group-header">Supplementen</p>
+          <div className="group">
+            <label className="row">
+              <span className="row-main"><span className="row-title">Supplementen bijhouden</span></span>
+              <Switch label="Supplementen bijhouden" checked={!!profile.supplements_enabled} onChange={(v) => save({ supplements_enabled: v })} />
+            </label>
+            {profile.supplements_enabled && (
+              <>
+                <label className="row">
+                  <span className="row-main"><span className="row-title">Drank tijdens workout</span></span>
+                  <Switch label="Drank tijdens workout" checked={!!profile.drink_enabled} onChange={(v) => save({ drink_enabled: v })} />
+                </label>
+                {profile.drink_enabled && (
+                  <>
+                    <label className="row">
+                      <span className="row-label">Naam</span>
+                      <span className="row-input-wrap">
+                        <input value={drinkName} placeholder="Yanga" maxLength={30} onChange={(e) => setDrinkName(e.target.value)}
+                          onBlur={() => { const v = drinkName.trim() || 'Yanga'; setDrinkName(v); if (v !== profile.drink_name) save({ drink_name: v }) }} />
+                      </span>
+                    </label>
+                    <PickerRow label="Bijvullen om de" value={profile.drink_minutes ?? 20} options={MINUTES} onChange={(v) => save({ drink_minutes: v })} />
+                  </>
+                )}
+                <label className="row">
+                  <span className="row-main"><span className="row-title">Creatine</span></span>
+                  <Switch label="Creatine" checked={!!profile.creatine_enabled} onChange={(v) => save({ creatine_enabled: v })} />
+                </label>
+                <label className="row">
+                  <span className="row-main"><span className="row-title">Proteïnepoeder</span></span>
+                  <Switch label="Proteïnepoeder" checked={!!profile.protein_enabled} onChange={(v) => save({ protein_enabled: v })} />
+                </label>
+              </>
+            )}
+          </div>
+        </div>
 
-      <ul className="group">
-        <li><button type="button" className="row destructive" onClick={() => setConfirmOut(true)}>Log uit</button></li>
-      </ul>
+        <div className="group-block">
+          <p className="group-header">App</p>
+          <div className="group">
+            <PickerRow label="Weergave" value={theme} options={THEMES} onChange={(v) => { setTheme(v); setThemePreference(v) }} />
+          </div>
+        </div>
+
+        <DownloadCard />
+
+        <ul className="group">
+          <li><button type="button" className="row destructive" onClick={() => setConfirmOut(true)}>Log uit</button></li>
+        </ul>
+
+        </>
+      )}
 
       <ConfirmDialog open={confirmOut} title="Uitloggen?" danger confirmLabel="Log uit"
         onConfirm={signOut} onCancel={() => setConfirmOut(false)} />
