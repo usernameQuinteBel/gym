@@ -153,3 +153,6 @@ body {
 
 /* Routine-editor: rasterlijnen kloppen ook naast het laatste veld */
 .editor-fields::after { content: ''; border-top: 0.5px solid var(--separator); border-left: 0.5px solid var(--separator); }
+
+/* Oefeningfoto's in grijstinten, passend bij de rest */
+img.thumb, .media img { filter: grayscale(1); }
