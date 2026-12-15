@@ -4,7 +4,39 @@
 import { createClient } from 'npm:@supabase/supabase-js@2'
 import { encodeBase64 } from 'jsr:@std/encoding@1/base64'
 
-const MODEL = Deno.env.get('GEMINI_MODEL') ?? 'gemini-flash-latest'
+// Modellen in volgorde; bij een limiet (429) of onbekend model (404) proberen we het volgende.
+// Met het secret GEMINI_MODEL zet je een eigen model vooraan.
+const MODELS = [
+  ...(Deno.env.get('GEMINI_MODEL') ? [Deno.env.get('GEMINI_MODEL')!] : []),
+  'gemini-3.6-flash',
+  'gemini-3.8-flash',
+  'gemini-3.5-flash-lite',
+  'gemini-3.1-flash-lite',
+  'gemini-flash-latest',
+]
+
+async function gemini(apiKey: string, payload: unknown) {
+  let last = { status: 500, body: {} as any, model: '' }
+  for (const model of MODELS) {
+    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
+      body: JSON.stringify(payload),
+    })
+    const body = await res.json().catch(() => ({}))
+    if (res.ok) return { ok: true, status: 200, body, model }
+    console.error(`Gemini ${model} ${res.status}: ${body?.error?.message ?? ''}`)
+    last = { status: res.status, body, model }
+    if (res.status !== 429 && res.status !== 404 && res.status !== 503) break
+  }
+  return { ok: false, ...last }
+}
+
+function geminiError(r: { status: number; body: any; model: string }) {
+  const msg = r.body?.error?.message ?? `status ${r.status}`
+  if (r.status === 429) return { error: `Gemini-limiet bereikt (${r.model}): ${msg}`, status: 429 }
+  return { error: `Gemini gaf een fout (${r.model}): ${msg}`, status: 502 }
+}
 const DAILY_LIMIT = 60
 
 const cors = {
@@ -55,24 +87,20 @@ Deno.serve(async (req) => {
       prev ? `Vorige beoordeling (${prev.date ?? 'eerder'}):\nGoed: ${prev.good ?? '-'}\nWerkpunten: ${prev.improve ?? '-'}\nVergelijk waar dat zinvol is.` : '',
       'Is er geen lichaam te zien, zeg dat dan in beide velden.',
     ].filter(Boolean).join('\n\n')
-    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
-      body: JSON.stringify({
-        system_instruction: { parts: [{ text: `${SYSTEM}\n\nTrainingsdata:\n${context || 'geen data meegegeven'}` }] },
-        contents: [{ role: 'user', parts: [
-          { inline_data: { mime_type: file.type || 'image/jpeg', data: encodeBase64(new Uint8Array(await file.arrayBuffer())) } },
-          { text: prompt },
-        ] }],
-        generationConfig: {
-          maxOutputTokens: 800,
-          responseMimeType: 'application/json',
-          responseSchema: { type: 'OBJECT', properties: { good: { type: 'STRING' }, improve: { type: 'STRING' } }, required: ['good', 'improve'] },
-        },
-      }),
+    const r = await gemini(apiKey, {
+      system_instruction: { parts: [{ text: `${SYSTEM}\n\nTrainingsdata:\n${context || 'geen data meegegeven'}` }] },
+      contents: [{ role: 'user', parts: [
+        { inline_data: { mime_type: file.type || 'image/jpeg', data: encodeBase64(new Uint8Array(await file.arrayBuffer())) } },
+        { text: prompt },
+      ] }],
+      generationConfig: {
+        maxOutputTokens: 800,
+        responseMimeType: 'application/json',
+        responseSchema: { type: 'OBJECT', properties: { good: { type: 'STRING' }, improve: { type: 'STRING' } }, required: ['good', 'improve'] },
+      },
     })
-    const o = await r.json().catch(() => ({}))
-    if (!r.ok) return json({ error: r.status === 429 ? 'Gemini-limiet bereikt, probeer zo meteen opnieuw.' : `Gemini gaf een fout: ${o?.error?.message ?? r.status}` }, r.status === 429 ? 429 : 502)
+    if (!r.ok) { const e = geminiError(r); return json({ error: e.error }, e.status) }
+    const o = r.body
     try {
       const out = JSON.parse((o?.candidates?.[0]?.content?.parts ?? []).map((p: { text?: string }) => p.text ?? '').join(''))
       return json({ good: String(out.good ?? '').slice(0, 1000), improve: String(out.improve ?? '').slice(0, 1000) })
@@ -111,21 +139,17 @@ Deno.serve(async (req) => {
   if (askErr) return json({ error: askErr.message }, 500)
   const undo = () => supabase.from('coach_messages').delete().eq('id', asked.id)
 
-  const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
-    body: JSON.stringify({
-      system_instruction: { parts: [{ text: `${SYSTEM}\n\nTrainingsdata van vandaag:\n${context || 'geen data meegegeven'}` }] },
-      contents,
-      generationConfig: { maxOutputTokens: 1200 },
-    }),
+  const r = await gemini(apiKey, {
+    system_instruction: { parts: [{ text: `${SYSTEM}\n\nTrainingsdata van vandaag:\n${context || 'geen data meegegeven'}` }] },
+    contents,
+    generationConfig: { maxOutputTokens: 1200 },
   })
-  const out = await res.json().catch(() => ({}))
-  if (!res.ok) {
+  if (!r.ok) {
     await undo()
-    const status = res.status === 429 ? 429 : 502
-    return json({ error: status === 429 ? 'Gemini-limiet bereikt, probeer zo meteen opnieuw.' : `Gemini gaf een fout: ${out?.error?.message ?? res.status}` }, status)
+    const e = geminiError(r)
+    return json({ error: e.error }, e.status)
   }
+  const out = r.body
   const reply = (out?.candidates?.[0]?.content?.parts ?? []).map((p: { text?: string }) => p.text ?? '').join('').trim()
   if (!reply) {
     await undo()
