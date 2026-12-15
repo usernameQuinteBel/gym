@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { useAuth } from '@gym/shared/auth'
+import { MUSCLE_NAMES, muscleWeights } from '@gym/shared/muscles'
 import { EQUIPMENT, MUSCLES, deleteExercise, exerciseStats, formatKg, getExercise, getExerciseHistory } from '@gym/shared'
 import NavBar from '../components/NavBar'
 import ErrorBanner from '../components/Banner'
@@ -67,8 +68,15 @@ export default function ExerciseDetail() {
           <header className="page-head">
             <h1 className="large-title" style={{ fontSize: 28 }}>{exercise.name}</h1>
             <p className="muscle-line">
-              <span><strong>{MUSCLES[exercise.muscle_group]}</strong></span>
-              {exercise.secondary_muscles?.length > 0 && <span>ook {exercise.secondary_muscles.map((x) => MUSCLES[x]?.toLowerCase()).join(', ')}</span>}
+              {(() => {
+                const w = Object.entries(muscleWeights(exercise)).sort((a, b) => b[1] - a[1])
+                const main = w.filter(([, v]) => v >= 0.5).map(([m]) => MUSCLE_NAMES[m])
+                const help = w.filter(([, v]) => v < 0.5).map(([m]) => MUSCLE_NAMES[m]?.toLowerCase())
+                return <>
+                  <span><strong>{main.join(', ') || MUSCLES[exercise.muscle_group]}</strong></span>
+                  {help.length > 0 && <span>ook {help.join(', ')}</span>}
+                </>
+              })()}
               {exercise.equipment && <span>{EQUIPMENT[exercise.equipment] ?? exercise.equipment}</span>}
               {exercise.level && <span>{LEVEL[exercise.level]}</span>}
               {!exercise.is_common && <span>Alleen jij</span>}

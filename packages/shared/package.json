@@ -9,7 +9,8 @@
     "./auth": "./src/AuthContext.jsx",
     "./theme": "./src/theme.js",
     "./stats": "./src/stats.js",
-    "./rep-ranges": "./src/RepRangeEditor.jsx"
+    "./muscles": "./src/muscles.js",
+    "./goal": "./src/GoalEditor.jsx"
   },
   "peerDependencies": {
     "react": "*",

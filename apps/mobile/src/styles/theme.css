@@ -900,3 +900,10 @@ textarea.row-input { resize: none; min-height: 88px; line-height: 1.4; }
   outline: none;
 }
 .range-inputs input:focus { box-shadow: inset 0 0 0 2px var(--tint); }
+
+.row-input-wrap { flex: 1; display: flex; }
+.row-input-wrap input { flex: 1; min-width: 0; border: none; outline: none; background: transparent; color: var(--label); font: inherit; padding: 0; }
+.row-input-wrap input::placeholder { color: var(--label-3); }
+/* Oefenbeelden altijd zwart-wit, ook die van de online database */
+img.thumb, .media img { filter: grayscale(1) contrast(1.05); }
+.media { background: #fff; }

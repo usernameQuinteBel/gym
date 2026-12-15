@@ -1,5 +1,5 @@
 import json, trimesh, numpy as np, fast_simplification, os, sys
-m=json.load(open('/tmp/bpmap.json'))
+m=json.load(open('/tmp/bpmap2.json'))
 base='assets/BodyParts3D_data/stl/'
 target=float(sys.argv[1]) if len(sys.argv)>1 else 0.12
 scene=trimesh.Scene(); total=0; raw=0

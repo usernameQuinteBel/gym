@@ -12,6 +12,8 @@ export const MUSCLES = {
   glutes: 'Bilspieren',
   calves: 'Kuiten',
   abs: 'Buik',
+  adductors: 'Adductoren',
+  neck: 'Nek',
   full_body: 'Volledig lichaam',
   cardio: 'Cardio',
 }
@@ -32,7 +34,7 @@ function check({ data, error }) {
 }
 
 // ---------- Oefeningen ----------
-const EXERCISE_FIELDS = 'id, name, muscle_group, equipment, is_common, created_by, media_slug, image_path, instructions, secondary_muscles, level'
+const EXERCISE_FIELDS = 'id, name, muscle_group, equipment, is_common, created_by, media_slug, media_local, image_path, instructions, secondary_muscles, level, exercise_muscles(muscle_id, role, share)'
 
 // Gedeelde oefeningen + je eigen (privé) oefeningen. RLS laat andermans eigen oefeningen niet zien.
 export async function listExercises() {
@@ -63,9 +65,13 @@ export async function deleteExercise(id) {
   if (error) throw error
 }
 
-// Beeld van een gedeelde oefening (public domain, uit free-exercise-db), frame 0 of 1
+// Beeld van een gedeelde oefening (Free Exercise DB, public domain), frame 0 of 1.
+// De 42 basisoefeningen staan lokaal in zwart-wit; de rest komt via jsDelivr
+// en wordt in de app met CSS zwart-wit getoond.
 export function exerciseImageUrl(ex, frame = 0) {
-  return ex?.media_slug ? `/exercises/${ex.media_slug}-${frame}.webp` : null
+  if (!ex?.media_slug) return null
+  if (ex.media_local) return `/exercises/${ex.media_slug}-${frame}.webp`
+  return `https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/${encodeURIComponent(ex.media_slug)}/${frame}.jpg`
 }
 
 // Eigen foto: verkleinen naar max 1024 px webp en privé opslaan
@@ -168,7 +174,7 @@ export async function getWorkout(id) {
       .from('workouts')
       .select(`id, name, notes, is_public, user_id,
         workout_exercises(id, position, target_sets, rep_min, rep_max, target_weight_kg, rest_seconds, exercise_id,
-          exercises(id, name, muscle_group, equipment))`)
+          exercises(id, name, muscle_group, equipment, media_slug, media_local, image_path))`)
       .eq('id', id)
       .single()
   )
@@ -263,7 +269,7 @@ export async function getSession(id) {
       .from('workout_sessions')
       .select(`id, name, started_at, finished_at, user_id, workout_id,
         exercise_logs(id, position, rest_seconds, exercise_id,
-          exercises(id, name, muscle_group, equipment),
+          exercises(id, name, muscle_group, equipment, media_slug, media_local, image_path),
           set_logs(id, set_number, set_type, weight_kg, reps, rpe, completed))`)
       .eq('id', id)
       .single()
@@ -312,7 +318,7 @@ export async function addExerciseLog(sessionId, exerciseId, position, restSecond
     await supabase
       .from('exercise_logs')
       .insert({ session_id: sessionId, exercise_id: exerciseId, position, rest_seconds: restSeconds })
-      .select('id, position, rest_seconds, exercise_id, exercises(id, name, muscle_group, equipment)')
+      .select('id, position, rest_seconds, exercise_id, exercises(id, name, muscle_group, equipment, media_slug, media_local, image_path)')
       .single()
   )
   const set = await addSet(log.id, 1)
@@ -387,16 +393,9 @@ export function formatKg(n) {
   return Number(n).toLocaleString('nl-BE', { maximumFractionDigits: 2 })
 }
 
-// ---------- Rep-bereiken per doel ----------
-export const DEFAULT_REP_RANGES = { strength: [3, 6], hypertrophy: [6, 12], endurance: [12, 20] }
-export const GOAL_LABELS = { strength: 'Kracht', hypertrophy: 'Spiermassa', endurance: 'Uithouding' }
-
-export function repRanges(profile) {
-  return { ...DEFAULT_REP_RANGES, ...(profile?.rep_ranges ?? {}) }
-}
-
-export function repRangeFor(profile, goal = profile?.goal ?? 'hypertrophy') {
-  return repRanges(profile)[goal] ?? DEFAULT_REP_RANGES.hypertrophy
+// ---------- Doel ----------
+export function repRangeFor(profile) {
+  return [profile?.goal_rep_min ?? 6, profile?.goal_rep_max ?? 12]
 }
 
 // Controleert een bereik uit invulvelden; geeft [min, max] of een foutmelding

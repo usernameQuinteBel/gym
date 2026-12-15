@@ -418,3 +418,22 @@ button { font: inherit; color: inherit; }
 .range-inputs { display: inline-flex; align-items: center; gap: 6px; }
 .range-inputs input { width: 56px; height: 34px; border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--surface); color: var(--text); font: inherit; text-align: center; font-variant-numeric: tabular-nums; outline: none; }
 .range-inputs input:focus { border-color: var(--accent); }
+
+.legend-title { color: var(--text); font-weight: 500; margin-bottom: 2px; }
+/* Oefenbeelden altijd zwart-wit */
+.ex-img { filter: grayscale(1) contrast(1.05); background: #fff; }
+.antagonists { display: flex; flex-direction: column; }
+.antagonist { display: grid; grid-template-columns: 1fr 120px 1fr; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.antagonist:first-child { border-top: 1px solid var(--line); }
+.antagonist .label { text-align: center; color: var(--muted); font-size: 13px; }
+.side { display: flex; align-items: center; gap: 8px; font-variant-numeric: tabular-nums; }
+.side.left { flex-direction: row-reverse; }
+.side .bar { height: 8px; border-radius: 4px; background: var(--accent); }
+.side.right .bar { background: var(--lvl-3); }
+.side .val { min-width: 32px; font-weight: 600; }
+.side.left .val { text-align: right; }
+.side .nm { color: var(--muted); font-size: 13px; white-space: nowrap; }
+.group-title td { padding-top: 20px; font-weight: 600; color: var(--text); border-bottom: 1px solid var(--line); }
+
+.text-input input { width: 260px; height: 34px; padding: 0 10px; border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--surface); color: var(--text); font: inherit; outline: none; }
+.text-input input:focus { border-color: var(--accent); }

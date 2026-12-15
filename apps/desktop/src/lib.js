@@ -29,6 +29,7 @@ export const RANGES = [
 
 // Niveau 0–5 per spiergroep op basis van sets per week
 export function levelsFor(load, weeks) {
+  // load: per fijne spier { sets }
   const out = {}
   for (const [m, l] of Object.entries(load)) {
     const v = l.sets / weeks

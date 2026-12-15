@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { useAuth } from '@gym/shared/auth'
+import { MUSCLE_NAMES, muscleWeights } from '@gym/shared/muscles'
 import { MUSCLES, estimate1RM, exerciseImageUrl, exerciseStats, getExercise, getExerciseHistory } from '@gym/shared'
 import { dateFmt, fmt } from '../lib'
 import LineChart from '../components/LineChart'
@@ -37,7 +38,7 @@ export default function ExerciseDetail() {
         <header className="page-head">
           <div>
             <h1>{ex.name}</h1>
-            <p>{[MUSCLES[ex.muscle_group], ...(ex.secondary_muscles ?? []).map((m) => MUSCLES[m]?.toLowerCase())].join(', ')}</p>
+            <p>{Object.entries(muscleWeights(ex)).sort((a, b) => b[1] - a[1]).map(([m]) => MUSCLE_NAMES[m]).filter(Boolean).join(', ') || MUSCLES[ex.muscle_group]}</p>
           </div>
         </header>
       )}
@@ -58,8 +59,8 @@ export default function ExerciseDetail() {
               <section className="section">
                 <div className="section-head"><h2>Uitvoering</h2></div>
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
-                  <img src={exerciseImageUrl(ex, 0)} alt="Beginpositie" style={{ width: '100%', borderRadius: 8 }} onError={(e) => { e.currentTarget.style.display = 'none' }} />
-                  <img src={exerciseImageUrl(ex, 1)} alt="Eindpositie" style={{ width: '100%', borderRadius: 8 }} onError={(e) => { e.currentTarget.style.display = 'none' }} />
+                  <img src={exerciseImageUrl(ex, 0)} alt="Beginpositie" className="ex-img" style={{ width: '100%', borderRadius: 8 }} onError={(e) => { e.currentTarget.style.display = 'none' }} />
+                  <img src={exerciseImageUrl(ex, 1)} alt="Eindpositie" className="ex-img" style={{ width: '100%', borderRadius: 8 }} onError={(e) => { e.currentTarget.style.display = 'none' }} />
                 </div>
                 {!!ex.instructions?.length && <ol style={{ margin: 0, paddingLeft: 20, color: 'var(--muted)' }}>{ex.instructions.map((s, i) => <li key={i} style={{ padding: '4px 0' }}>{s}</li>)}</ol>}
               </section>

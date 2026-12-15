@@ -1,19 +1,12 @@
 import { useEffect, useState } from 'react'
 import { useAuth } from '@gym/shared/auth'
-import RepRangeEditor from '@gym/shared/rep-ranges'
-import { repRanges } from '@gym/shared'
+import GoalEditor from '@gym/shared/goal'
 import { getThemePreference, setThemePreference } from '@gym/shared/theme'
 import PickerRow from '../components/Picker'
 import ConfirmDialog from '../components/ConfirmDialog'
 import ErrorBanner from '../components/Banner'
 import Toast from '../components/Toast'
-import { CheckIcon } from '../components/Icons'
 
-const GOALS = [
-  { value: 'strength', label: 'Kracht' },
-  { value: 'hypertrophy', label: 'Spiermassa' },
-  { value: 'endurance', label: 'Uithouding' },
-]
 const THEMES = [
   { value: 'system', label: 'Zoals toestel' },
   { value: 'light', label: 'Licht' },
@@ -67,37 +60,19 @@ export default function Profile() {
 
       <ErrorBanner>{error}</ErrorBanner>
 
-      <div className="group-block">
-        <p className="group-header">Doel</p>
-        <div className="choice-grid" role="radiogroup" aria-label="Doel">
-          {GOALS.map((g) => (
-            <button key={g.value} type="button" role="radio" aria-checked={profile.goal === g.value}
-              className={'choice' + (profile.goal === g.value ? ' selected' : '')}
-              onClick={() => profile.goal !== g.value && save({ goal: g.value })}>
-              <CheckIcon className="choice-check" />
-              <span className="stack" style={{ gap: 2 }}>
-                <strong>{g.label}</strong>
-                <small>{repRanges(profile)[g.value].join('–')} reps</small>
-              </span>
-            </button>
-          ))}
-        </div>
-      </div>
-
-      <div className="group-block">
-        <p className="group-header">Rep-bereik</p>
-        <div className="group">
-          <RepRangeEditor profile={profile} onSave={save} renderRow={(goal, label, min, max, err) => (
-            <div key={goal} className="row">
-              <span className="row-main">
-                <span className="row-title">{label}</span>
-                {err && <span className="row-sub" style={{ color: 'var(--destructive)' }}>{err}</span>}
-              </span>
-              <span className="range-inputs">{min}<span className="secondary">–</span>{max}</span>
+      <GoalEditor profile={profile} onSave={save} render={({ nameInput, minInput, maxInput, error: err }) => (
+        <div className="group-block">
+          <p className="group-header">Doel</p>
+          <div className="group">
+            <label className="row"><span className="row-label">Naam</span><span className="row-input-wrap">{nameInput}</span></label>
+            <div className="row">
+              <span className="row-main"><span className="row-title">Reps</span></span>
+              <span className="range-inputs">{minInput}<span className="secondary">–</span>{maxInput}</span>
             </div>
-          )} />
+          </div>
+          {err && <p className="group-footer" style={{ color: 'var(--destructive)' }}>{err}</p>}
         </div>
-      </div>
+      )} />
 
       <div className="group-block">
         <p className="group-header">Bio</p>

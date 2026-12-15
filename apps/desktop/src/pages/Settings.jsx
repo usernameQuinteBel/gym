@@ -1,8 +1,7 @@
 import { useState } from 'react'
 import { useAuth } from '@gym/shared/auth'
-import { GOAL_LABELS } from '@gym/shared'
 import { getThemePreference, setThemePreference } from '@gym/shared/theme'
-import RepRangeEditor from '@gym/shared/rep-ranges'
+import GoalEditor from '@gym/shared/goal'
 import Segmented from '../components/Segmented'
 
 export default function Settings() {
@@ -23,26 +22,15 @@ export default function Settings() {
 
       <section className="section">
         <div className="section-head"><h2>Doel</h2></div>
-        <div>
-          <Segmented label="Doel" value={profile.goal} onChange={(v) => save({ goal: v }).catch(() => {})}
-            options={Object.entries(GOAL_LABELS).map(([value, label]) => ({ value, label }))} />
-        </div>
-      </section>
-
-      <section className="section">
-        <div className="section-head"><h2>Rep-bereik</h2></div>
-        <ul className="rows">
-          <RepRangeEditor profile={profile} onSave={save} renderRow={(goal, label, min, max, err) => (
-            <li key={goal}>
-              <span className="grow">
-                <span className="title">{label}</span>
-                {err && <span className="error" style={{ marginLeft: 12 }}>{err}</span>}
-              </span>
-              <span className="range-inputs">{min}<span className="muted">–</span>{max}</span>
-            </li>
-          )} />
-        </ul>
-        {error && <p className="error">{error}</p>}
+        <GoalEditor profile={profile} onSave={save} render={({ nameInput, minInput, maxInput, error: err }) => (
+          <>
+            <ul className="rows">
+              <li><span className="grow title">Naam</span><span className="text-input">{nameInput}</span></li>
+              <li><span className="grow title">Reps</span><span className="range-inputs">{minInput}<span className="muted">–</span>{maxInput}</span></li>
+            </ul>
+            {err && <p className="error">{err}</p>}
+          </>
+        )} />
       </section>
 
       <section className="section">

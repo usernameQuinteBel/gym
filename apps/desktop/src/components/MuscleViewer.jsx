@@ -3,7 +3,7 @@ import * as THREE from 'three'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js'
-import { MUSCLES } from '@gym/shared'
+import { MUSCLE_NAMES, MUSCLE_GROUP_OF } from '@gym/shared/muscles'
 
 // 3D-spiermodel: geometrie uit BodyParts3D (© The Database Center for Life
 // Science, CC BY 4.0), vereenvoudigd en samengevoegd per spiergroep.
@@ -166,7 +166,7 @@ export default function MuscleViewer({ levels = {}, focus = null, onSelect, heig
         const name = m.userData.muscle
         const isHover = s.hover === name && !focus
         if (focus) {
-          const on = name === focus
+          const on = name === focus || MUSCLE_GROUP_OF[name] === focus
           m.material.color.copy(on ? accent : neutral)
           m.material.opacity = on ? 1 : 0.22
           m.material.depthWrite = on
@@ -189,14 +189,29 @@ export default function MuscleViewer({ levels = {}, focus = null, onSelect, heig
       if (!s.meshes?.length) return
       s.controls.autoRotate = autoRotate && !focus
       const box = new THREE.Box3()
-      const targets = focus ? s.meshes.filter((m) => m.userData.muscle === focus) : s.meshes
-      targets.forEach((m) => box.expandByObject(m))
+      const targets = focus ? s.meshes.filter((m) => m.userData.muscle === focus || MUSCLE_GROUP_OF[m.userData.muscle] === focus) : s.meshes
+      const v = new THREE.Vector3()
+      for (const m of targets) {
+        m.updateWorldMatrix(true, false)
+        const pos = m.geometry.attributes.position
+        for (let i = 0; i < pos.count; i += 3) {
+          v.fromBufferAttribute(pos, i).applyMatrix4(m.matrixWorld)
+          // Bij een spier alleen de rechterhelft van het lichaam (x > 0) in beeld
+          if (!focus || v.x > 0) box.expandByPoint(v)
+        }
+      }
+      if (box.isEmpty()) targets.forEach((m) => box.expandByObject(m))
       const center = box.getCenter(new THREE.Vector3())
       const size = box.getSize(new THREE.Vector3()).length()
-      const dist = Math.max(focus ? size * 1.6 : size * 1.75, 600)
-      // Achterkantspieren van achteren bekijken
-      const back = ['back', 'glutes', 'hamstrings', 'triceps', 'calves'].includes(focus)
-      const dir = new THREE.Vector3(focus ? (back ? -0.25 : 0.25) : 0, 0.08, back ? -1 : 1).normalize()
+      const dist = Math.max(focus ? size * 1.9 : size * 1.75, focus ? 420 : 600)
+      const BACK = ['back', 'glutes', 'hamstrings', 'triceps', 'calves', 'delt_rear', 'traps_upper', 'traps_mid', 'traps_lower', 'lats', 'rhomboids', 'teres_major', 'infraspinatus', 'erectors', 'triceps_long', 'triceps_lateral', 'triceps_medial', 'glute_max', 'biceps_femoris', 'semitendinosus', 'semimembranosus', 'gastrocnemius', 'soleus', 'forearm_extensors']
+      const SIDE = ['delt_side', 'obliques', 'vastus_lateralis', 'glute_med', 'serratus', 'brachioradialis']
+      const dir = !focus
+        ? new THREE.Vector3(0, 0.08, 1)
+        : SIDE.includes(focus) ? new THREE.Vector3(1, 0.1, 0.25)
+        : BACK.includes(focus) ? new THREE.Vector3(0.35, 0.1, -1)
+        : new THREE.Vector3(0.35, 0.1, 1)
+      dir.normalize()
       const pos = center.clone().add(dir.multiplyScalar(dist))
       if (instant) {
         s.camera.position.copy(pos)
@@ -224,7 +239,7 @@ export default function MuscleViewer({ levels = {}, focus = null, onSelect, heig
       <div ref={mountRef} className="viewer-canvas" />
       {!ready && !error && <div className="viewer-overlay"><div className="spinner" /></div>}
       {error && <div className="viewer-overlay error">Model kon niet laden: {error}</div>}
-      {!focus && hover && <p className="viewer-name" aria-live="polite">{MUSCLES[hover]}</p>}
+      {!focus && hover && <p className="viewer-name" aria-live="polite">{MUSCLE_NAMES[hover]}</p>}
     </div>
   )
 }

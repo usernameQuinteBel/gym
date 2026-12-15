@@ -2,9 +2,10 @@
 // zodat cijfers overal gelijk zijn.
 import { supabase } from './supabase.js'
 import { estimate1RM } from './api.js'
+import { MUSCLE_LIST, muscleWeights } from './muscles.js'
 
 // Spiergroepen die op de lichaamskaart staan (cardio en full_body niet)
-export const MAP_MUSCLES = ['chest', 'shoulders', 'biceps', 'triceps', 'forearms', 'abs', 'back', 'glutes', 'quads', 'hamstrings', 'calves']
+export const MAP_MUSCLES = ['chest', 'shoulders', 'biceps', 'triceps', 'forearms', 'abs', 'back', 'glutes', 'quads', 'adductors', 'hamstrings', 'calves', 'neck']
 
 const DAY = 24 * 60 * 60 * 1000
 
@@ -13,7 +14,7 @@ export async function fetchTrainingData(userId, since) {
   const { data, error } = await supabase
     .from('workout_sessions')
     .select(`id, name, started_at, finished_at,
-      exercise_logs(exercise_id, exercises(id, name, muscle_group, secondary_muscles),
+      exercise_logs(exercise_id, exercises(id, name, muscle_group, secondary_muscles, exercise_muscles(muscle_id, role, share)),
         set_logs(set_type, weight_kg, reps, completed))`)
     .eq('user_id', userId)
     .not('finished_at', 'is', null)
@@ -187,4 +188,96 @@ export function balance(load) {
     { label: 'Voor- en achterkant been', a: 'Quadriceps', b: 'Hamstrings en bilspieren', av: s(['quads']), bv: s(['hamstrings', 'glutes']) },
     { label: 'Boven- en onderlichaam', a: 'Boven', b: 'Onder', av: s(['chest', 'shoulders', 'biceps', 'triceps', 'back', 'forearms']), bv: s(['quads', 'hamstrings', 'glutes', 'calves']) },
   ]
+}
+
+
+// ---------- Fijne spieren ----------
+
+// Sets en volume per fijne spier. Gewicht per set: zie muscleWeights.
+export function fineLoad(sessions) {
+  const load = Object.fromEntries(MUSCLE_LIST.map((m) => [m.id, { sets: 0, volume: 0, exercises: new Map() }]))
+  for (const s of sessions) {
+    for (const log of s.exercise_logs) {
+      const sets = workSets(log)
+      if (!sets.length) continue
+      const vol = sets.reduce((v, x) => v + (Number(x.weight_kg) || 0) * (x.reps || 0), 0)
+      for (const [m, w] of Object.entries(muscleWeights(log.exercises))) {
+        if (!load[m]) continue
+        load[m].sets += sets.length * w
+        load[m].volume += vol * w
+        load[m].exercises.set(log.exercise_id, (load[m].exercises.get(log.exercise_id) ?? 0) + sets.length * w)
+      }
+    }
+  }
+  return load
+}
+
+export function weeklyFineSets(sessions, muscleId, weeks = 12) {
+  const first = startOfWeek(new Date(Date.now() - (weeks - 1) * 7 * DAY))
+  const buckets = Array.from({ length: weeks }, (_, i) => {
+    const d = new Date(first)
+    d.setDate(d.getDate() + i * 7)
+    return { week: d, sets: 0 }
+  })
+  for (const s of sessions) {
+    const i = Math.round((startOfWeek(s.start) - first) / (7 * DAY))
+    if (i < 0 || i >= weeks) continue
+    for (const log of s.exercise_logs) {
+      const w = muscleWeights(log.exercises)[muscleId]
+      if (w) buckets[i].sets += workSets(log).length * w
+    }
+  }
+  return buckets
+}
+
+// Krachtverandering per fijne spier: oefeningen waar de spier een hoofdrol speelt (gewicht ≥ 0,5)
+export function fineStrengthChange(sessions) {
+  if (sessions.length < 2) return {}
+  const t0 = sessions[0].start.getTime()
+  const t1 = sessions[sessions.length - 1].start.getTime()
+  const span = t1 - t0
+  if (span < 7 * DAY) return {}
+  const early = t0 + span / 3
+  const late = t1 - span / 3
+  const byEx = new Map()
+  for (const s of sessions) {
+    const t = s.start.getTime()
+    const phase = t <= early ? 'early' : t >= late ? 'late' : null
+    if (!phase) continue
+    for (const log of s.exercise_logs) {
+      const best = Math.max(0, ...workSets(log).map((x) => estimate1RM(x.weight_kg, x.reps)))
+      if (!best) continue
+      const e = byEx.get(log.exercise_id) ?? { name: log.exercises.name, weights: muscleWeights(log.exercises), early: 0, late: 0 }
+      e[phase] = Math.max(e[phase], best)
+      byEx.set(log.exercise_id, e)
+    }
+  }
+  const out = {}
+  for (const e of byEx.values()) {
+    if (!e.early || !e.late) continue
+    const pct = ((e.late - e.early) / e.early) * 100
+    for (const [m, w] of Object.entries(e.weights)) {
+      if (w < 0.5) continue
+      const r = (out[m] ??= { total: 0, n: 0, exercises: [] })
+      r.total += pct
+      r.n++
+      r.exercises.push({ name: e.name, pct, early: e.early, late: e.late })
+    }
+  }
+  for (const m of Object.keys(out)) out[m].pct = out[m].total / out[m].n
+  return out
+}
+
+// Tegenover elkaar liggende spieren, in sets per week
+export const ANTAGONISTS = [
+  { label: 'Borst en rug', a: { name: 'Borst', ids: ['pec_upper', 'pec_mid', 'pec_lower'] }, b: { name: 'Rug', ids: ['lats', 'rhomboids', 'traps_mid'] } },
+  { label: 'Deltaspier', a: { name: 'Voorste', ids: ['delt_front'] }, b: { name: 'Achterste', ids: ['delt_rear'] } },
+  { label: 'Bovenarm', a: { name: 'Biceps', ids: ['biceps_brachii', 'brachialis'] }, b: { name: 'Triceps', ids: ['triceps_long', 'triceps_lateral', 'triceps_medial'] } },
+  { label: 'Bovenbeen', a: { name: 'Quadriceps', ids: ['rectus_femoris', 'vastus_lateralis', 'vastus_medialis'] }, b: { name: 'Hamstrings', ids: ['biceps_femoris', 'semitendinosus', 'semimembranosus'] } },
+  { label: 'Romp', a: { name: 'Buik', ids: ['rectus_abdominis', 'obliques'] }, b: { name: 'Rugstrekkers', ids: ['erectors'] } },
+]
+
+// Gemiddelde sets per week over de spieren van één kant
+export function sideValue(load, ids, weeks) {
+  return ids.reduce((n, id) => n + (load[id]?.sets ?? 0), 0) / ids.length / weeks
 }
