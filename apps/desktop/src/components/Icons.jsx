@@ -7,3 +7,5 @@ export const DumbbellIcon = () => <svg {...base}><path d="M6.5 7v10M3.5 9.5v5M17
 export const HistoryIcon = () => <svg {...base}><path d="M3.5 12a8.5 8.5 0 1 0 2.5-6" /><path d="M3.5 4v4h4" /><path d="M12 7.5V12l3 2" /></svg>
 export const ChevronLeftIcon = () => <svg {...base} width={16} height={16}><path d="m15 5-7 7 7 7" /></svg>
 export const SchemaIcon = () => <svg {...base}><rect x="3.5" y="4.5" width="17" height="16" rx="2" /><path d="M3.5 9.5h17M8 3v3M16 3v3M8 13.5h3M8 17h6" /></svg>
+export const PhotoIcon = () => <svg {...base}><rect x="3.5" y="5.5" width="17" height="14" rx="2" /><circle cx="12" cy="12.5" r="3.5" /><path d="M8.5 5.5 10 3.5h4l1.5 2" /></svg>
+export const ChatIcon = () => <svg {...base}><path d="M20.5 12a7.5 7.5 0 0 1-11 6.6L4 20l1.4-4.6A7.5 7.5 0 1 1 20.5 12Z" /></svg>

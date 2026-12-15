@@ -10,6 +10,8 @@ import ExerciseDetail from './pages/ExerciseDetail'
 import Growth from './pages/Growth'
 import Workouts from './pages/Workouts'
 import Schema from './pages/Schema'
+import Photos from './pages/Photos'
+import Coach from './pages/Coach'
 import Settings from './pages/Settings'
 
 export default function App() {
@@ -26,6 +28,8 @@ export default function App() {
             <Route path="/oefeningen/:id" element={<ExerciseDetail />} />
             <Route path="/groei" element={<Growth />} />
             <Route path="/schema" element={<Schema />} />
+            <Route path="/fotos" element={<Photos />} />
+            <Route path="/coach" element={<Coach />} />
             <Route path="/workouts" element={<Workouts />} />
             <Route path="/instellingen" element={<Settings />} />
           </Route>

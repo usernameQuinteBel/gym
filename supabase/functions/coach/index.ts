@@ -65,6 +65,13 @@ Deno.serve(async (req) => {
     { role: 'user', parts },
   ]
 
+  // Vraag eerst bewaren, zodat ze vóór het antwoord staat
+  const { data: asked, error: askErr } = await supabase.from('coach_messages')
+    .insert({ user_id: user.id, role: 'user', content: message || 'Wat zie je op deze foto?', image_path: imagePath })
+    .select('id').single()
+  if (askErr) return json({ error: askErr.message }, 500)
+  const undo = () => supabase.from('coach_messages').delete().eq('id', asked.id)
+
   const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
@@ -76,16 +83,18 @@ Deno.serve(async (req) => {
   })
   const out = await res.json().catch(() => ({}))
   if (!res.ok) {
+    await undo()
     const status = res.status === 429 ? 429 : 502
     return json({ error: status === 429 ? 'Gemini-limiet bereikt, probeer zo meteen opnieuw.' : `Gemini gaf een fout: ${out?.error?.message ?? res.status}` }, status)
   }
   const reply = (out?.candidates?.[0]?.content?.parts ?? []).map((p: { text?: string }) => p.text ?? '').join('').trim()
-  if (!reply) return json({ error: 'Geen antwoord van Gemini (mogelijk geblokkeerd).' }, 502)
+  if (!reply) {
+    await undo()
+    return json({ error: 'Geen antwoord van Gemini (mogelijk geblokkeerd).' }, 502)
+  }
 
-  const { error: insErr } = await supabase.from('coach_messages').insert([
-    { user_id: user.id, role: 'user', content: message || 'Wat zie je op deze foto?', image_path: imagePath },
-    { user_id: user.id, role: 'assistant', content: reply.slice(0, 8000) },
-  ])
+  const { error: insErr } = await supabase.from('coach_messages')
+    .insert({ user_id: user.id, role: 'assistant', content: reply.slice(0, 8000) })
   if (insErr) return json({ error: insErr.message }, 500)
 
   return json({ reply })
