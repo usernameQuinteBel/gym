@@ -4,8 +4,10 @@ import App from './App'
 import './styles/app.css'
 import './styles/glass.css'
 
+import { setupNativeWindow } from './native'
+
 // In de Windows-app (Tauri) is het venster doorschijnend: bureaublad schemert door
-if ('__TAURI_INTERNALS__' in window) document.documentElement.classList.add('native')
+setupNativeWindow()
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>

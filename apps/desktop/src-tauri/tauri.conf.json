@@ -19,14 +19,34 @@
         "minHeight": 680,
         "center": true,
         "transparent": true,
-        "windowEffects": { "effects": ["acrylic"] }
+        "windowEffects": {
+          "effects": [
+            "acrylic"
+          ],
+          "color": [
+            246,
+            246,
+            248,
+            40
+          ]
+        }
       }
     ],
-    "security": { "csp": null }
+    "security": {
+      "csp": null
+    }
   },
   "bundle": {
     "active": true,
-    "targets": ["nsis"],
-    "icon": ["icons/32x32.png", "icons/128x128.png", "icons/128x128@2x.png", "icons/icon.ico", "icons/icon.png"]
+    "targets": [
+      "nsis"
+    ],
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.ico",
+      "icons/icon.png"
+    ]
   }
 }
