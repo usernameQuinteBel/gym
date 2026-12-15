@@ -7,8 +7,7 @@ import ConfirmDialog from '../components/ConfirmDialog'
 import ErrorBanner from '../components/Banner'
 import Toast from '../components/Toast'
 import Switch from '../components/Switch'
-import { DesktopIcon, ChevronRightIcon } from '../components/Icons'
-import { WINDOWS_DOWNLOAD } from '../lib/downloads'
+import DownloadCard from '../components/DownloadCard'
 import { restTimerEnabled, setRestTimerEnabled } from '../lib/restTimer'
 
 const MINUTES = [10, 15, 20, 25, 30, 45, 60].map((m) => ({ value: m, label: `${m} min` }))
@@ -146,16 +145,10 @@ export default function Profile() {
         <p className="group-header">App</p>
         <div className="group">
           <PickerRow label="Weergave" value={theme} options={THEMES} onChange={(v) => { setTheme(v); setThemePreference(v) }} />
-          <a className="row" href={WINDOWS_DOWNLOAD} download>
-            <DesktopIcon className="row-icon" />
-            <span className="row-main">
-              <span className="row-title">Pc-app voor Windows</span>
-              <span className="row-sub">Statistieken, 3D-spieren en coach</span>
-            </span>
-            <ChevronRightIcon className="row-chevron" />
-          </a>
         </div>
       </div>
+
+      <DownloadCard />
 
       <ul className="group">
         <li><button type="button" className="row destructive" onClick={() => setConfirmOut(true)}>Log uit</button></li>

@@ -3,7 +3,7 @@ import { Link, Navigate, useNavigate } from 'react-router-dom'
 import { useAuth } from '@gym/shared/auth'
 import AppButton from '../components/AppButton'
 import ErrorBanner from '../components/Banner'
-import { WINDOWS_DOWNLOAD } from '../lib/downloads'
+import DownloadCard from '../components/DownloadCard'
 
 export default function Login() {
   const { session, signIn } = useAuth()
@@ -57,7 +57,7 @@ export default function Login() {
       </form>
 
       <p className="auth-switch">Nog geen account? <Link to="/register">Maak er een</Link></p>
-      <p className="auth-switch"><a href={WINDOWS_DOWNLOAD} download>Download de pc-app voor Windows</a></p>
+      <DownloadCard />
     </div>
   )
 }

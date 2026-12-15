@@ -944,3 +944,12 @@ img.thumb, .media img { filter: grayscale(1) contrast(1.05); }
 .group-header { margin-bottom: 6px; }
 .group-footer { margin-top: 8px; line-height: 1.4; }
 .empty, .placeholder-text { line-height: 1.45; }
+
+/* Downloadkaart pc-app */
+.download-card { display: grid; grid-template-columns: auto 1fr; grid-template-areas: 'icon text' 'btn btn'; gap: 14px 14px; align-items: center; margin: 24px 0; padding: 16px; border-radius: var(--r-group); background: var(--cell); box-shadow: inset 0 0 0 1px var(--separator); }
+.download-icon { grid-area: icon; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 12px; background: var(--tint); color: var(--on-tint, #fff); }
+.download-text { grid-area: text; display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.download-text strong { font-size: 17px; font-weight: 600; color: var(--label); }
+.download-text span { font-size: 14px; line-height: 1.35; color: var(--label-2); }
+.download-btn { grid-area: btn; display: flex; align-items: center; justify-content: center; height: 44px; border-radius: 12px; background: var(--tint); color: var(--on-tint, #fff); font-size: 16px; font-weight: 600; text-decoration: none; }
+.download-btn:active { opacity: 0.8; }
