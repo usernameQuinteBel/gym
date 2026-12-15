@@ -2,6 +2,12 @@
   command = "npm run build:mobile"
   publish = "apps/mobile/dist"
 
+# Publieke Supabase-gegevens (beveiligd via RLS), nodig tijdens de build
+[build.environment]
+  NODE_VERSION = "22"
+  VITE_SUPABASE_URL = "https://xpkynswqnxibbdgtowbw.supabase.co"
+  VITE_SUPABASE_PUBLISHABLE_KEY = "sb_publishable_aPyqR18YfXjb1Z2B3e5uLg_TE8-ra15"
+
 # SPA: alle routes naar index.html (React Router)
 [[redirects]]
   from = "/*"
