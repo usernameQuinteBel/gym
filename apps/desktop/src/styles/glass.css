@@ -1,0 +1,227 @@
+/* =========================================================
+   Glaslaag: zachte gekleurde achtergrond, panelen van mat glas
+   (blur + doorschijnend wit), witte randen en zachte schaduw.
+   Licht: hemelsblauw en wit. Donker: diep nachtblauw.
+   Eén accent (blauw), cijfers en tabellen op bijna dekkend glas
+   zodat kleine tekst leesbaar blijft.
+   ========================================================= */
+
+:root {
+  --bg: #E8EFFA;
+  --text: #121A2B;
+  --muted: #4E5A70;
+  --faint: #7D889C;
+  --accent: #2F62E8;
+  --on-accent: #FFFFFF;
+  --line: rgba(18, 26, 43, 0.09);
+  --hover: rgba(255, 255, 255, 0.55);
+  --active: rgba(255, 255, 255, 0.8);
+  --surface: rgba(255, 255, 255, 0.62);
+  --glass: rgba(255, 255, 255, 0.5);
+  --glass-strong: rgba(255, 255, 255, 0.72);
+  --glass-border: rgba(255, 255, 255, 0.85);
+  --glass-shadow: 0 10px 40px rgba(37, 72, 140, 0.12), 0 1px 2px rgba(37, 72, 140, 0.06);
+  --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  --blob-1: #9EC2FF;
+  --blob-2: #C9D8FF;
+  --blob-3: #B8E4F5;
+
+  --lvl-0: #DCE5F4;
+  --lvl-1: #BCD0F3;
+  --lvl-2: #8FB0EE;
+  --lvl-3: #5C88E4;
+  --lvl-4: #3463D6;
+  --lvl-5: #1C3F9E;
+  --model-neutral: #E3E9F3;
+  --model-focus: #2F62E8;
+  --model-glow: #10244F;
+
+  --r: 16px;
+  --r-sm: 10px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --bg: #0A1020;
+    --text: #EAF0FB;
+    --muted: #A2AEC4;
+    --faint: #6E7A92;
+    --accent: #7AA5FF;
+    --on-accent: #0A1020;
+    --line: rgba(255, 255, 255, 0.08);
+    --hover: rgba(255, 255, 255, 0.07);
+    --active: rgba(255, 255, 255, 0.12);
+    --surface: rgba(22, 30, 50, 0.7);
+    --glass: rgba(255, 255, 255, 0.055);
+    --glass-strong: rgba(20, 28, 48, 0.78);
+    --glass-border: rgba(255, 255, 255, 0.12);
+    --glass-shadow: 0 10px 40px rgba(0, 0, 0, 0.45);
+    --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    --blob-1: #1F3F9A;
+    --blob-2: #2B2A7A;
+    --blob-3: #0E4A6B;
+    --lvl-0: #1C2740;
+    --lvl-1: #23386A;
+    --lvl-2: #2E5199;
+    --lvl-3: #4272CC;
+    --lvl-4: #6C9BF2;
+    --lvl-5: #B6CEFF;
+    --model-neutral: #263049;
+    --model-focus: #E6EEFF;
+    --model-glow: #3B5BA8;
+  }
+}
+:root[data-theme='dark'] {
+  --bg: #0A1020;
+  --text: #EAF0FB;
+  --muted: #A2AEC4;
+  --faint: #6E7A92;
+  --accent: #7AA5FF;
+  --on-accent: #0A1020;
+  --line: rgba(255, 255, 255, 0.08);
+  --hover: rgba(255, 255, 255, 0.07);
+  --active: rgba(255, 255, 255, 0.12);
+  --surface: rgba(22, 30, 50, 0.7);
+  --glass: rgba(255, 255, 255, 0.055);
+  --glass-strong: rgba(20, 28, 48, 0.78);
+  --glass-border: rgba(255, 255, 255, 0.12);
+  --glass-shadow: 0 10px 40px rgba(0, 0, 0, 0.45);
+  --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  --blob-1: #1F3F9A;
+  --blob-2: #2B2A7A;
+  --blob-3: #0E4A6B;
+  --lvl-0: #1C2740;
+  --lvl-1: #23386A;
+  --lvl-2: #2E5199;
+  --lvl-3: #4272CC;
+  --lvl-4: #6C9BF2;
+  --lvl-5: #B6CEFF;
+  --model-neutral: #263049;
+  --model-focus: #E6EEFF;
+  --model-glow: #3B5BA8;
+}
+
+/* ---------- Achtergrond ---------- */
+body {
+  background:
+    radial-gradient(42vw 42vw at 8% 12%, var(--blob-1), transparent 70%),
+    radial-gradient(38vw 38vw at 92% 8%, var(--blob-2), transparent 70%),
+    radial-gradient(46vw 46vw at 70% 96%, var(--blob-3), transparent 70%),
+    var(--bg);
+  background-attachment: fixed;
+}
+
+/* ---------- Glas ---------- */
+.sidebar,
+.viewer,
+.section,
+.page > .table,
+.muscle-group,
+.day,
+.template,
+.photo-new,
+.composer,
+.kpis,
+.calendar,
+.photo-card img,
+.photo-large,
+.msg.assistant {
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(22px) saturate(160%);
+  backdrop-filter: blur(22px) saturate(160%);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow), var(--glass-highlight);
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .sidebar, .viewer, .section, .page > .table, .muscle-group, .day, .template, .photo-new, .composer, .kpis, .calendar, .msg.assistant {
+    background: var(--glass-strong);
+  }
+}
+
+/* Zwevende zijbalk */
+.shell { grid-template-columns: calc(var(--sidebar) + 16px) 1fr; }
+.sidebar {
+  top: 12px;
+  height: calc(100vh - 24px);
+  margin: 12px 0 12px 12px;
+  border-radius: 22px;
+}
+.nav a { border-radius: 12px; }
+.nav a.active { background: var(--active); box-shadow: var(--glass-highlight), 0 1px 3px rgba(18, 26, 43, 0.08); color: var(--text); }
+.nav a.active svg { color: var(--accent); }
+
+/* Kaarten */
+.section { padding: 20px 22px; border-radius: 20px; }
+.section .section { padding: 0; background: none; border: 0; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
+.page > .table { border-collapse: separate; border-spacing: 0; padding: 10px 20px 4px; border-radius: 20px; }
+.page > .table tr:last-child td { border-bottom: 0; }
+.viewer { border-radius: 22px; }
+.muscle-group { padding: 12px 10px 8px; border-radius: 18px; }
+.muscle-group h2 { padding: 0 8px 4px; }
+.day, .template, .photo-new, .composer { border-radius: 20px; }
+.kpis { border-radius: 20px; }
+.kpi + .kpi { border-left-color: var(--line); }
+.calendar { padding: 18px; border-radius: 20px; }
+.photo-card img, .photo-card .img-wait { border-radius: 18px; }
+.photo-large { border-radius: 22px; }
+.msg.assistant { padding: 12px 16px; border-radius: 18px 18px 18px 6px; }
+.msg.user { border-radius: 18px 18px 6px 18px; box-shadow: 0 6px 20px rgba(47, 98, 232, 0.25); }
+.msg-img { border-radius: 12px; }
+
+/* Bediening */
+.btn {
+  border-radius: 12px;
+  background: var(--glass-strong);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-highlight), 0 1px 2px rgba(18, 26, 43, 0.06);
+}
+.btn:hover { background: var(--active); }
+.btn-primary { background: var(--accent); border-color: transparent; color: var(--on-accent); box-shadow: 0 6px 18px rgba(47, 98, 232, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.25); }
+.btn-primary:hover { background: var(--accent); filter: brightness(1.06); opacity: 1; }
+.btn-plain { background: transparent; border-color: transparent; box-shadow: none; }
+.btn-plain:hover { background: var(--hover); }
+.btn-danger { box-shadow: none; }
+
+.input, .text-input input, .range-inputs input, .day-item-sets input {
+  border-radius: 12px;
+  background: var(--glass-strong);
+  border: 1px solid var(--glass-border);
+  box-shadow: inset 0 1px 2px rgba(18, 26, 43, 0.06);
+}
+.day-item-sets input { border-radius: 8px; }
+
+.segmented { border-radius: 14px; padding: 3px; background: var(--glass); border: 1px solid var(--glass-border); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); }
+.segmented button { border-radius: 11px; }
+.segmented button.selected { background: var(--glass-strong); box-shadow: var(--glass-highlight), 0 2px 8px rgba(18, 26, 43, 0.1); }
+
+.meter { background: var(--lvl-0); }
+.meter i { background: var(--accent); }
+
+.viewer-tip, .ex-search-list, .photo-pop {
+  background: var(--glass-strong);
+  -webkit-backdrop-filter: blur(24px) saturate(170%);
+  backdrop-filter: blur(24px) saturate(170%);
+  border: 1px solid var(--glass-border);
+  border-radius: 14px;
+  box-shadow: var(--glass-shadow);
+}
+
+.muscle-row, .template, .photo-card { transition: background-color 0.15s, transform 0.15s; }
+.muscle-row:hover, .muscle-row.active { background: var(--active); }
+.template:hover { border-color: var(--glass-border); transform: translateY(-1px); background: var(--glass-strong); }
+
+.calendar-day.trained { box-shadow: 0 3px 10px rgba(47, 98, 232, 0.3); }
+
+.avatar { background: var(--accent); color: var(--on-accent); }
+
+/* Tekst op glas iets steviger */
+h1 { letter-spacing: -0.02em; }
+.split-name:hover, .split-name:focus, .day-name:focus { border-bottom-color: var(--glass-border); }
+
+/* Spierenoverzicht: namen niet afkappen */
+.muscles-layout { grid-template-columns: 290px minmax(0, 1fr); gap: 24px; }
+.muscle-groups { column-gap: 16px; }
+.muscle-group { padding: 10px 6px 6px; margin-bottom: 14px; }
+.muscle-row { grid-template-columns: minmax(0, 1fr) 30px 26px; gap: 6px; padding: 4px 8px; }
+.muscle-row .meter { width: 30px; }

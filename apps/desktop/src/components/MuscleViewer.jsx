@@ -19,6 +19,9 @@ function loadModel() {
   return modelPromise
 }
 
+// Spieren die (deels) onder andere liggen: bij aanwijzen wordt de rest doorzichtig
+const DEEP = new Set(['rhomboids', 'serratus', 'teres_major', 'infraspinatus', 'brachialis', 'vastus_intermedius', 'soleus', 'glute_med', 'traps_mid', 'adductors', 'semimembranosus', 'forearm_extensors', 'triceps_medial', 'erectors'])
+
 const cssVar = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim()
 
 // levels: { muscle: 0..5 }, focus: spiergroep om in te zoomen (detailpagina)
@@ -199,9 +202,10 @@ export default function MuscleViewer({ levels = {}, focus = null, onSelect, onHo
           continue
         }
         const base = name === 'other' ? neutral.clone() : lvl[levels[name] ?? 0].clone()
-        m.material.opacity = 1
-        m.material.depthWrite = true
-        m.renderOrder = 0
+        const xray = active && DEEP.has(active) && name !== active
+        m.material.opacity = xray ? 0.28 : 1
+        m.material.depthWrite = !xray
+        m.renderOrder = name === active ? 2 : 0
         if (!active) {
           m.material.color.copy(base)
           m.material.emissive.copy(black)

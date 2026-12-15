@@ -34,13 +34,52 @@ Deno.serve(async (req) => {
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) return json({ error: 'Niet ingelogd' }, 401)
 
-  let body: { message?: string; image_path?: string | null; context?: string }
+  let body: { message?: string; image_path?: string | null; context?: string; mode?: string; note?: string; previous?: { good?: string; improve?: string; date?: string } }
   try { body = await req.json() } catch { return json({ error: 'Ongeldige aanvraag' }, 400) }
   const message = (body.message ?? '').trim().slice(0, 2000)
   const imagePath = body.image_path || null
   const context = (body.context ?? '').slice(0, 6000)
   if (!message && !imagePath) return json({ error: 'Leeg bericht' }, 400)
   if (imagePath && !imagePath.startsWith(`${user.id}/`)) return json({ error: 'Foto hoort niet bij jou' }, 403)
+
+  if (body.mode === 'assess') {
+    if (!imagePath) return json({ error: 'Geen foto' }, 400)
+    const { data: file, error } = await supabase.storage.from('progress-photos').download(imagePath)
+    if (error || !file) return json({ error: 'Foto kon niet geladen worden' }, 400)
+    const note = (body.note ?? '').slice(0, 1000)
+    const prev = body.previous
+    const prompt = [
+      'Beoordeel deze voortgangsfoto. Geef de goede punten en de werkpunten, elk als 2 tot 4 korte punten van één zin, gescheiden door een nieuwe regel en beginnend met "- ".',
+      'Koppel werkpunten waar mogelijk aan spieren die in de trainingsdata weinig sets krijgen.',
+      note ? `Notitie van de gebruiker: ${note}` : '',
+      prev ? `Vorige beoordeling (${prev.date ?? 'eerder'}):\nGoed: ${prev.good ?? '-'}\nWerkpunten: ${prev.improve ?? '-'}\nVergelijk waar dat zinvol is.` : '',
+      'Is er geen lichaam te zien, zeg dat dan in beide velden.',
+    ].filter(Boolean).join('\n\n')
+    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
+      body: JSON.stringify({
+        system_instruction: { parts: [{ text: `${SYSTEM}\n\nTrainingsdata:\n${context || 'geen data meegegeven'}` }] },
+        contents: [{ role: 'user', parts: [
+          { inline_data: { mime_type: file.type || 'image/jpeg', data: encodeBase64(new Uint8Array(await file.arrayBuffer())) } },
+          { text: prompt },
+        ] }],
+        generationConfig: {
+          maxOutputTokens: 800,
+          responseMimeType: 'application/json',
+          responseSchema: { type: 'OBJECT', properties: { good: { type: 'STRING' }, improve: { type: 'STRING' } }, required: ['good', 'improve'] },
+        },
+      }),
+    })
+    const o = await r.json().catch(() => ({}))
+    if (!r.ok) return json({ error: r.status === 429 ? 'Gemini-limiet bereikt, probeer zo meteen opnieuw.' : `Gemini gaf een fout: ${o?.error?.message ?? r.status}` }, r.status === 429 ? 429 : 502)
+    try {
+      const out = JSON.parse((o?.candidates?.[0]?.content?.parts ?? []).map((p: { text?: string }) => p.text ?? '').join(''))
+      return json({ good: String(out.good ?? '').slice(0, 1000), improve: String(out.improve ?? '').slice(0, 1000) })
+    } catch {
+      return json({ error: 'Gemini gaf geen bruikbare beoordeling.' }, 502)
+    }
+  }
 
   // Daglimiet zodat de gratis Gemini-quota niet opraakt
   const since = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString()

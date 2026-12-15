@@ -135,6 +135,17 @@ export async function askCoach({ message, imagePath = null, context = '' }) {
   return data
 }
 
+// Laat Gemini een voortgangsfoto beoordelen: { good, improve }
+export async function assessPhoto({ imagePath, note = '', context = '', previous = null }) {
+  const { data, error } = await supabase.functions.invoke('coach', { body: { mode: 'assess', image_path: imagePath, note, context, previous } })
+  if (error) {
+    let msg = error.message
+    try { msg = (await error.context.json()).error ?? msg } catch { /* geen json */ }
+    throw new Error(msg)
+  }
+  return data
+}
+
 export async function clearCoachMessages(userId) {
   check(await supabase.from('coach_messages').delete().eq('user_id', userId))
 }

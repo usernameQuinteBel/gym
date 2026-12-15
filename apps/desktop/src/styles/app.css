@@ -536,3 +536,9 @@ textarea.input { height: auto; padding: 8px 10px; resize: vertical; line-height:
 .photo-pop-new { grid-column: 1 / -1; height: 32px; border: 1px dashed var(--line) !important; border-radius: 4px; color: var(--muted); font-size: 13px; }
 .photo-pop-new:hover { color: var(--text); }
 .img-wait.photo-large { aspect-ratio: 3 / 4; max-width: 520px; }
+
+.date-line { margin: 0; display: flex; gap: 12px; align-items: baseline; font-size: 14px; }
+.link-btn { border: 0; background: none; padding: 0; color: var(--muted); font: inherit; font-size: 13px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.link-btn:hover { color: var(--text); }
+.skeleton { background: linear-gradient(90deg, var(--active), var(--hover), var(--active)); background-size: 200% 100%; animation: shimmer 1.2s linear infinite; }
+@keyframes shimmer { to { background-position: -200% 0; } }
