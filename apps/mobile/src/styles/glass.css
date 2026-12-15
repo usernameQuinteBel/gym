@@ -161,10 +161,11 @@ img.thumb, .media img { filter: grayscale(1); }
 .auth-screen { padding-top: calc(var(--safe-top) + 96px); gap: 36px; }
 .auth-title { margin: 0; font: 700 40px/1.1 var(--font-display); letter-spacing: -0.03em; }
 .auth-head .secondary { font-size: 17px; line-height: 1.4; color: var(--label-2); margin: 0; max-width: 320px; }
-.auth-form { display: flex; flex-direction: column; gap: 18px; }
+.auth-form { display: flex; flex-direction: column; gap: 20px; }
+.field-block small { margin-top: -2px; line-height: 1.4; }
 .field-block { display: flex; flex-direction: column; gap: 8px; }
-.field-block > span:first-child { padding-left: 12px; font-size: 13px; font-weight: 500; color: var(--label-2); }
-.field-block small { padding-left: 12px; font-size: 13px; color: var(--label-2); }
+.field-block > span:first-child { padding-left: 16px; font-size: 13px; font-weight: 500; color: var(--label-2); }
+.field-block small { padding-left: 16px; font-size: 13px; color: var(--label-2); }
 .field-block input, .field-wrap {
   height: 52px; width: 100%; box-sizing: border-box; padding: 0 16px;
   border-radius: 14px; border: 1px solid var(--glass-border); background: var(--cell);

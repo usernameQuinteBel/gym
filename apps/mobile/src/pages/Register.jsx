@@ -55,7 +55,7 @@ export default function Register() {
       <form className="auth-form" onSubmit={handleSubmit}>
         <label className="field-block">
           <span>Gebruikersnaam</span>
-          <input autoComplete="username" autoCapitalize="none" placeholder="bv. quinte"
+          <input autoComplete="username" autoCapitalize="none" placeholder="bv. user"
             value={username} onChange={(e) => setUsername(e.target.value)} required />
           <small>Letters, cijfers, _ en . zijn toegelaten.</small>
         </label>
