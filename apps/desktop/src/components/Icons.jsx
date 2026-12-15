@@ -9,3 +9,18 @@ export const ChevronLeftIcon = () => <svg {...base} width={16} height={16}><path
 export const SchemaIcon = () => <svg {...base}><rect x="3.5" y="4.5" width="17" height="16" rx="2" /><path d="M3.5 9.5h17M8 3v3M16 3v3M8 13.5h3M8 17h6" /></svg>
 export const PhotoIcon = () => <svg {...base}><rect x="3.5" y="5.5" width="17" height="14" rx="2" /><circle cx="12" cy="12.5" r="3.5" /><path d="M8.5 5.5 10 3.5h4l1.5 2" /></svg>
 export const ChatIcon = () => <svg {...base}><path d="M20.5 12a7.5 7.5 0 0 1-11 6.6L4 20l1.4-4.6A7.5 7.5 0 1 1 20.5 12Z" /></svg>
+// Logo: volgt het thema van de app (licht/donker), niet alleen dat van het systeem
+export const Logo = ({ size = 28 }) => (
+  <svg viewBox="0 0 64 64" width={size} height={size} aria-hidden="true" className="logo">
+    <defs>
+      <linearGradient id="logo-ring" gradientUnits="userSpaceOnUse" x1="10" y1="54" x2="54" y2="10">
+        <stop offset="0" style={{ stopColor: 'var(--logo-1)' }} />
+        <stop offset=".55" style={{ stopColor: 'var(--logo-2)' }} />
+        <stop offset="1" style={{ stopColor: 'var(--logo-3)' }} />
+      </linearGradient>
+    </defs>
+    <rect width="64" height="64" rx="15" style={{ fill: 'var(--logo-bg)' }} />
+    <circle cx="32" cy="32" r="19" fill="none" strokeWidth="8" style={{ stroke: 'var(--logo-track)' }} />
+    <path d="M32.00 13.00A19 19 0 1 1 13.65 27.08" fill="none" stroke="url(#logo-ring)" strokeWidth="8" strokeLinecap="round" />
+  </svg>
+)

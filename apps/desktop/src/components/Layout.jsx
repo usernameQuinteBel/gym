@@ -1,6 +1,6 @@
 import { NavLink, Navigate, Outlet } from 'react-router-dom'
 import { useAuth } from '@gym/shared/auth'
-import { BodyIcon, ChatIcon, PhotoIcon, DumbbellIcon, GrowthIcon, HistoryIcon, OverviewIcon, SchemaIcon, SettingsIcon } from './Icons'
+import { Logo, BodyIcon, ChatIcon, PhotoIcon, DumbbellIcon, GrowthIcon, HistoryIcon, OverviewIcon, SchemaIcon, SettingsIcon } from './Icons'
 
 const NAV = [
   { to: '/', label: 'Home', Icon: OverviewIcon, end: true },
@@ -21,7 +21,7 @@ export default function Layout() {
   return (
     <div className="shell">
       <aside className="sidebar">
-        <div className="brand"><img src="/icon.svg" alt="" /> Gym</div>
+        <div className="brand"><Logo /> Gym</div>
         <nav className="nav" aria-label="Hoofdmenu">
           {NAV.map(({ to, label, Icon, end }) => (
             <NavLink key={to} to={to} end={end} className={({ isActive }) => (isActive ? 'active' : '')}>

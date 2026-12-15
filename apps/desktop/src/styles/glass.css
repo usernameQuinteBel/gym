@@ -37,6 +37,11 @@
 
   --r: 16px;
   --r-sm: 10px;
+  --logo-bg: #FFFFFF;
+  --logo-track: rgba(22, 22, 26, 0.08);
+  --logo-1: #16161A;
+  --logo-2: #5C5C64;
+  --logo-3: #B4B4BB;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -69,6 +74,7 @@
     --model-neutral: #2A2A2E;
     --model-focus: #FFFFFF;
     --model-glow: #555559;
+    --logo-bg: #0A0A0B; --logo-track: rgba(255, 255, 255, 0.1); --logo-1: #FFFFFF; --logo-2: #B2B2B9; --logo-3: #55555C;
   }
 }
 :root[data-theme='dark'] {
@@ -100,6 +106,7 @@
   --model-neutral: #2A2A2E;
   --model-focus: #FFFFFF;
   --model-glow: #555559;
+  --logo-bg: #0A0A0B; --logo-track: rgba(255, 255, 255, 0.1); --logo-1: #FFFFFF; --logo-2: #B2B2B9; --logo-3: #55555C;
 }
 
 /* ---------- Achtergrond ---------- */
@@ -226,3 +233,5 @@ h1 { letter-spacing: -0.02em; }
 .muscle-group { padding: 10px 6px 6px; margin-bottom: 14px; }
 .muscle-row { grid-template-columns: minmax(0, 1fr) 30px 26px; gap: 6px; padding: 4px 8px; }
 .muscle-row .meter { width: 30px; }
+
+.logo { display: block; border-radius: 8px; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12), 0 0 0 1px var(--line); }

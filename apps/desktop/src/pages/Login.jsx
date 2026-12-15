@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Navigate, useNavigate } from 'react-router-dom'
 import { useAuth } from '@gym/shared/auth'
+import { Logo } from '../components/Icons'
 
 export default function Login() {
   const { session, signIn } = useAuth()
@@ -29,7 +30,7 @@ export default function Login() {
   return (
     <div className="auth">
       <div className="auth-box">
-        <img src="/icon.svg" alt="" />
+        <Logo size={40} />
         <div>
           <h1>Log in</h1>
           <p className="muted">Met hetzelfde account als op je gsm.</p>
