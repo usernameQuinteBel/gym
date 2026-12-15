@@ -7,6 +7,9 @@ import {
   listCoachMessages, listProgressPhotos, uploadProgressPhoto,
 } from '@gym/shared/coach'
 import { useTraining } from '../lib'
+import { MUSCLES } from '@gym/shared'
+import { muscleLoad, strengthChange } from '@gym/shared/stats'
+import { getActiveSplit } from '@gym/shared/splits'
 import { SignedImg } from './Photos'
 
 const dateFmt = new Intl.DateTimeFormat('nl-BE', { day: 'numeric', month: 'short', year: 'numeric' })
@@ -36,6 +39,22 @@ export default function Coach() {
   }, [messages, sending])
 
   const context = useMemo(() => (sessions ? coachContext(sessions, profile) : ''), [sessions, profile])
+  const [split, setSplit] = useState(null)
+  useEffect(() => { getActiveSplit(user.id).then((sp) => setSplit(sp?.name ?? null)).catch(() => {}) }, [user.id])
+
+  // Wat de coach meekrijgt, kort samengevat
+  const seen = useMemo(() => {
+    if (!sessions) return null
+    const recent = sessions.filter((x) => x.start >= new Date(Date.now() - 30 * 86400000))
+    const change = strengthChange(sessions.filter((x) => x.start >= new Date(Date.now() - 84 * 86400000)))
+    const strong = Object.entries(change).sort((a, b) => b[1].pct - a[1].pct).slice(0, 2).map(([m]) => MUSCLES[m])
+    const load = muscleLoad(recent)
+    const weak = ['chest', 'back', 'shoulders', 'biceps', 'triceps', 'quads', 'hamstrings', 'glutes', 'calves', 'abs']
+      .sort((a, b) => load[a].sets - load[b].sets).slice(0, 2).map((m) => MUSCLES[m])
+    return { workouts: recent.length, strong: strong.join(', '), weak: weak.join(', ') }
+  }, [sessions])
+  const today = new Date().toDateString()
+  const askedToday = (messages ?? []).filter((m) => m.role === 'user' && (!m.created_at || new Date(m.created_at).toDateString() === today)).length
 
   async function send(e) {
     e?.preventDefault()
@@ -83,6 +102,8 @@ export default function Coach() {
         )}
       </header>
 
+      <div className="coach-layout">
+      <section className="chat-card">
       <div className="chat" ref={listRef}>
         {!messages && !error && <div className="loading"><div className="spinner" /></div>}
         {messages?.map((m) => (
@@ -131,6 +152,25 @@ export default function Coach() {
           <button type="submit" className="btn btn-primary" disabled={sending || (!text.trim() && !photo)}>Verstuur</button>
         </div>
       </form>
+      </section>
+
+      <aside className="side-stack coach-side">
+        <section className="section card-tight">
+          <h2>Wat de coach ziet</h2>
+          <dl className="facts-list">
+            <div><dt>Split</dt><dd>{split ?? 'geen'}</dd></div>
+            <div><dt>Workouts, 30 dagen</dt><dd>{seen ? seen.workouts : '–'}</dd></div>
+            <div><dt>Sterkst</dt><dd>{seen?.strong || '–'}</dd></div>
+            <div><dt>Minst getraind</dt><dd>{seen?.weak || '–'}</dd></div>
+            <div><dt>Laatste foto</dt><dd>{photos[0] ? dateFmt.format(new Date(`${photos[0].taken_on}T12:00:00`)) : 'geen'}</dd></div>
+          </dl>
+        </section>
+        <section className="section card-tight">
+          <h2>Vragen vandaag</h2>
+          <span className="kpi-value">{askedToday} van 60</span>
+        </section>
+      </aside>
+      </div>
     </div>
   )
 }

@@ -1,59 +1,143 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useAuth } from '@gym/shared/auth'
 import { getThemePreference, setThemePreference } from '@gym/shared/theme'
+import { clearCoachMessages } from '@gym/shared/coach'
 import GoalEditor from '@gym/shared/goal'
 import Segmented from '../components/Segmented'
 
+const CATS = [
+  ['weergave', 'Weergave', 'Licht, donker of zoals Windows.'],
+  ['workout', 'Workout', 'Je doel en het aantal herhalingen waar voorstellen op mikken.'],
+  ['supplementen', 'Supplementen', 'Vinkjes op Home en een herinnering tijdens je workout.'],
+  ['coach', 'Coach', 'De AI-coach gebruikt je trainingen en foto’s.'],
+  ['account', 'Account', 'Je gegevens en afmelden.'],
+]
+const MINUTES = [10, 15, 20, 25, 30, 45, 60]
+
+function Switch({ checked, onChange, label }) {
+  return (
+    <button type="button" role="switch" aria-checked={checked} aria-label={label} className={'switch' + (checked ? ' on' : '')} onClick={() => onChange(!checked)}>
+      <span />
+    </button>
+  )
+}
+
 export default function Settings() {
   const { profile, user, signOut, updateProfile } = useAuth()
+  const [cat, setCat] = useState('weergave')
   const [theme, setTheme] = useState(getThemePreference)
+  const [drink, setDrink] = useState('')
   const [error, setError] = useState('')
+  const [cleared, setCleared] = useState(false)
+
+  useEffect(() => { setDrink(profile?.drink_name ?? 'Yanga') }, [profile?.drink_name])
 
   async function save(changes) {
     setError('')
     try { await updateProfile(changes) } catch (e) { setError(e.message); throw e }
   }
+  const set = (changes) => save(changes).catch(() => {})
 
   if (!profile) return <div className="loading"><div className="spinner" /></div>
+  const [, title, sub] = CATS.find(([k]) => k === cat)
+  const row = (label, hint, control, key = label) => (
+    <div className="set-row" key={key}>
+      <div><strong>{label}</strong>{hint && <span className="muted small">{hint}</span>}</div>
+      {control}
+    </div>
+  )
 
   return (
-    <div className="page page-narrow">
+    <div className="page">
       <header className="page-head"><h1>Instellingen</h1></header>
+      {error && <p className="error">{error}</p>}
 
-      <section className="section">
-        <div className="section-head"><h2>Doel</h2></div>
-        <GoalEditor profile={profile} onSave={save} render={({ nameInput, minInput, maxInput, error: err }) => (
-          <>
-            <ul className="rows">
-              <li><span className="grow title">Naam</span><span className="text-input">{nameInput}</span></li>
-              <li><span className="grow title">Reps</span><span className="range-inputs">{minInput}<span className="muted">–</span>{maxInput}</span></li>
-            </ul>
-            {err && <p className="error">{err}</p>}
-          </>
-        )} />
-      </section>
+      <div className="settings-layout">
+        <nav className="section cats" aria-label="Categorieën">
+          {CATS.map(([k, l]) => (
+            <button key={k} type="button" className={'cat-item' + (cat === k ? ' selected' : '')} onClick={() => setCat(k)}>{l}</button>
+          ))}
+        </nav>
 
-      <section className="section">
-        <div className="section-head"><h2>Weergave</h2></div>
-        <div>
-          <Segmented label="Thema" value={theme} onChange={(v) => { setTheme(v); setThemePreference(v) }}
-            options={[{ value: 'system', label: 'Systeem' }, { value: 'light', label: 'Licht' }, { value: 'dark', label: 'Donker' }]} />
-        </div>
-      </section>
+        <section className="section settings-panel" key={cat}>
+          <div><h2 className="panel-title">{title}</h2><p className="muted small">{sub}</p></div>
 
-      <section className="section">
-        <div className="section-head"><h2>Account</h2></div>
-        <ul className="rows">
-          <li><span className="grow title">Gebruikersnaam</span><span className="value">{profile.username}</span></li>
-          <li><span className="grow title">E-mail</span><span className="value">{user?.email}</span></li>
-        </ul>
-        <div><button className="btn" onClick={signOut}>Log uit</button></div>
-      </section>
+          {cat === 'weergave' && row('Thema', null,
+            <Segmented label="Thema" value={theme} onChange={(v) => { setTheme(v); setThemePreference(v) }}
+              options={[{ value: 'system', label: 'Systeem' }, { value: 'light', label: 'Licht' }, { value: 'dark', label: 'Donker' }]} />)}
 
-      <p className="viewer-credit">
-        3D-model: <a href="https://dbarchive.biosciencedbc.jp/en/bodyparts3d/" target="_blank" rel="noreferrer">BodyParts3D</a>, © The Database Center for Life Science, CC BY 4.0, vereenvoudigd en per spiergroep samengevoegd.
-        Oefenbeelden: <a href="https://github.com/yuhonas/free-exercise-db" target="_blank" rel="noreferrer">Free Exercise DB</a>, public domain.
-      </p>
+          {cat === 'workout' && (
+            <GoalEditor profile={profile} onSave={save} render={({ nameInput, minInput, maxInput, error: err }) => (
+              <>
+                {row('Doel', 'Bv. kracht en spiermassa', <span className="text-input">{nameInput}</span>)}
+                {row('Herhalingen', 'Bereik voor voorstellen', <span className="range-inputs">{minInput}<span className="muted">–</span>{maxInput}</span>)}
+                {err && <p className="error">{err}</p>}
+              </>
+            )} />
+          )}
+
+          {cat === 'supplementen' && (
+            <>
+              {row('Supplementen bijhouden', null, <Switch label="Supplementen bijhouden" checked={!!profile.supplements_enabled} onChange={(v) => set({ supplements_enabled: v })} />)}
+              {profile.supplements_enabled && (
+                <>
+                  {row('Drank tijdens workout', profile.drink_name ?? 'Yanga', <Switch label="Drank tijdens workout" checked={!!profile.drink_enabled} onChange={(v) => set({ drink_enabled: v })} />)}
+                  {profile.drink_enabled && row('Naam drank', null,
+                    <input className="input small-input" value={drink} maxLength={30} onChange={(e) => setDrink(e.target.value)}
+                      onBlur={() => { const v = drink.trim() || 'Yanga'; setDrink(v); if (v !== profile.drink_name) set({ drink_name: v }) }} />)}
+                  {profile.drink_enabled && row('Bijvullen om de', null,
+                    <select className="input small-input" value={profile.drink_minutes ?? 20} onChange={(e) => set({ drink_minutes: Number(e.target.value) })}>
+                      {MINUTES.map((m) => <option key={m} value={m}>{m} minuten</option>)}
+                    </select>)}
+                  {row('Creatine', 'Dagelijks vinkje', <Switch label="Creatine" checked={!!profile.creatine_enabled} onChange={(v) => set({ creatine_enabled: v })} />)}
+                  {row('Proteïne', 'Dagelijks vinkje', <Switch label="Proteïne" checked={!!profile.protein_enabled} onChange={(v) => set({ protein_enabled: v })} />)}
+                </>
+              )}
+            </>
+          )}
+
+          {cat === 'coach' && (
+            <>
+              {row('Vragen per dag', 'Gemini, gratis tot deze grens', <strong>60</strong>)}
+              {row('Gesprek wissen', 'Alle berichten met de coach verwijderen',
+                <button type="button" className="btn" disabled={cleared} onClick={async () => { await clearCoachMessages(user.id); setCleared(true) }}>{cleared ? 'Gewist' : 'Wis gesprek'}</button>)}
+            </>
+          )}
+
+          {cat === 'account' && (
+            <>
+              {row('Gebruikersnaam', null, <span className="muted">{profile.username}</span>)}
+              {row('E-mail', null, <span className="muted">{user?.email}</span>)}
+              {row('Afmelden', null, <button type="button" className="btn" onClick={signOut}>Log uit</button>)}
+              <p className="viewer-credit">
+                3D-model: <a href="https://dbarchive.biosciencedbc.jp/en/bodyparts3d/" target="_blank" rel="noreferrer">BodyParts3D</a>, © The Database Center for Life Science, CC BY 4.0, vereenvoudigd en per spiergroep samengevoegd.
+                Oefenbeelden: <a href="https://github.com/yuhonas/free-exercise-db" target="_blank" rel="noreferrer">Free Exercise DB</a>, public domain.
+              </p>
+            </>
+          )}
+        </section>
+
+        {(cat === 'supplementen' || cat === 'weergave') && (
+          <aside className="section preview" key={'p' + cat}>
+            <span className="kpi-label">Zo ziet het eruit</span>
+            {cat === 'supplementen' ? (
+              <>
+                {profile.drink_enabled && <div className="preview-drink"><strong>{profile.drink_name ?? 'Yanga'}</strong><span className="muted small">bijvullen over {Math.min(4, profile.drink_minutes ?? 20)} min</span></div>}
+                <div className="preview-chips">
+                  {profile.creatine_enabled && <span className="chip on">Creatine genomen</span>}
+                  {profile.protein_enabled && <span className="chip">Proteïne</span>}
+                  {!profile.supplements_enabled && <span className="muted small">Staat uit</span>}
+                </div>
+              </>
+            ) : (
+              <div className="preview-themes">
+                <span className="swatch light"><i /><i /></span>
+                <span className="swatch dark"><i /><i /></span>
+              </div>
+            )}
+          </aside>
+        )}
+      </div>
     </div>
   )
 }

@@ -45,7 +45,7 @@ export function exerciseSummary(sessions) {
     for (const log of s.exercise_logs) {
       const work = log.sets.filter((x) => x.set_type !== 'warmup')
       if (!work.length) continue
-      const e = map.get(log.exercise_id) ?? { id: log.exercise_id, name: log.exercises.name, muscle: log.exercises.muscle_group, secondary: log.exercises.secondary_muscles ?? [], sessions: 0, sets: 0, best: 0, bestSet: null, last: null, first1RM: null, last1RM: null }
+      const e = map.get(log.exercise_id) ?? { id: log.exercise_id, exercise: log.exercises, name: log.exercises.name, muscle: log.exercises.muscle_group, secondary: log.exercises.secondary_muscles ?? [], sessions: 0, sets: 0, best: 0, bestSet: null, last: null, first1RM: null, last1RM: null }
       e.sessions++
       e.sets += work.length
       let top = 0

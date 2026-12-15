@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { MUSCLES } from '@gym/shared'
-import { MAP_MUSCLES, strengthChange, weeklySets } from '@gym/shared/stats'
-import { fmt, useTraining } from '../lib'
+import { MAP_MUSCLES, recentRecords, strengthChange, weeklySets } from '@gym/shared/stats'
+import { dateFmt, exerciseSummary, fmt, useTraining } from '../lib'
 import BarChart from '../components/BarChart'
 import Segmented from '../components/Segmented'
 
@@ -20,7 +20,10 @@ export default function Growth() {
     if (!sessions) return null
     const change = strengthChange(sessions)
     const rows = MAP_MUSCLES.filter((m) => change[m]).map((m) => ({ m, ...change[m] })).sort((a, b) => b.pct - a.pct)
-    return { rows, maxAbs: Math.max(5, ...rows.map((r) => Math.abs(r.pct))) }
+    const records = recentRecords(sessions, 6)
+    const gains = exerciseSummary(sessions).filter((e) => e.first1RM && e.last1RM && e.sessions > 1)
+      .map((e) => ({ ...e, pct: (e.last1RM / e.first1RM - 1) * 100 })).sort((a, b) => b.pct - a.pct).slice(0, 6)
+    return { rows, records, gains, maxAbs: Math.max(5, ...rows.map((r) => Math.abs(r.pct))) }
   }, [sessions])
 
   const weeks = Math.round(days / 7)
@@ -40,7 +43,7 @@ export default function Growth() {
       {!data && !error && <div className="loading"><div className="spinner" /></div>}
 
       {data && (
-        <div className="grid-2">
+        <div className="grid-2 growth-grid">
           <section className="section">
             <div className="section-head"><h2>Kracht per spiergroep</h2>{muscle && <button className="btn btn-plain" onClick={() => setMuscle(null)}>Toon alles</button>}</div>
             {data.rows.length ? (
@@ -83,7 +86,29 @@ export default function Growth() {
 
           <section className="section">
             <div className="section-head"><h2>Werksets per week{muscle ? `, ${MUSCLES[muscle].toLowerCase()}` : ''}</h2></div>
-            <div className="panel panel-pad"><BarChart data={bars} /></div>
+            <BarChart data={bars} />
+          </section>
+
+          <section className="section">
+            <div className="section-head"><h2>Records</h2></div>
+            {data.records.length ? (
+              <ul className="plain-list">
+                {data.records.map((r) => (
+                  <li key={r.exerciseId} className="fact-row"><strong>{r.name}</strong><span className="muted">{fmt(r.weight, 1)} kg × {r.reps}</span><span className="faint">{dateFmt.format(r.date)}</span></li>
+                ))}
+              </ul>
+            ) : <p className="empty">Nog geen records in deze periode.</p>}
+          </section>
+
+          <section className="section">
+            <div className="section-head"><h2>Meeste groei, 1RM</h2></div>
+            {data.gains.length ? (
+              <ul className="plain-list">
+                {data.gains.map((e) => (
+                  <li key={e.id} className="fact-row"><strong>{e.name}</strong><span className="muted">{fmt(e.first1RM, 1)} → {fmt(e.last1RM, 1)} kg</span><strong>{e.pct > 0 ? '+' : ''}{fmt(e.pct, 1)}%</strong></li>
+                ))}
+              </ul>
+            ) : <p className="empty">Te weinig gegevens.</p>}
           </section>
         </div>
       )}

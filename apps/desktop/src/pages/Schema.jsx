@@ -4,6 +4,7 @@ import { MUSCLES, listExercises, repRangeFor } from '@gym/shared'
 import { fineLoad, fineStrengthChange } from '@gym/shared/stats'
 import { SPLIT_TEMPLATES, getActiveSplit, muscleNeeds, reasonFor, saveSplit, suggestExercises } from '@gym/shared/splits'
 import { useTraining } from '../lib'
+import ExImg from '../components/ExImg'
 
 const GROUPS = ['chest', 'back', 'shoulders', 'biceps', 'triceps', 'forearms', 'abs', 'glutes', 'quads', 'hamstrings', 'adductors', 'calves', 'neck']
 const WEEKS = 90 / 7
@@ -84,14 +85,60 @@ export default function Schema() {
 
   const error = state.error || trainError
 
+  // Weekplanning: welke dag van de split op welke weekdag valt (per split bewaard op deze pc)
+  const weekKey = `schemaWeek:${draft?.id ?? 'nieuw'}`
+  const [week, setWeek] = useState(null)
+  useEffect(() => {
+    if (!draft) return
+    let saved = null
+    try { saved = JSON.parse(localStorage.getItem(weekKey)) } catch { /* leeg */ }
+    const keys = draft.days.map((d) => d.key)
+    if (Array.isArray(saved) && saved.length === 7) setWeek(saved.map((i) => (i == null || i >= keys.length ? null : i)))
+    else {
+      const n = draft.days.length
+      const train = n <= 3 ? n * 2 : Math.min(6, n)
+      setWeek(Array.from({ length: 7 }, (_, i) => (i < train && n ? i % n : null)))
+    }
+  }, [weekKey, draft?.days.length]) // eslint-disable-line react-hooks/exhaustive-deps
+  const setDayAt = (w, v) => setWeek((wk) => {
+    const next = wk.map((x, i) => (i === w ? v : x))
+    try { localStorage.setItem(weekKey, JSON.stringify(next)) } catch { /* geen opslag */ }
+    return next
+  })
+
+  const [openKey, setOpenKey] = useState(null)
+  const [focusIdx, setFocusIdx] = useState(0)
+  const openDay = draft?.days.find((d) => d.key === openKey)
+  const focusDay = draft?.days[focusIdx] ?? draft?.days[0]
+  const suggestions = useMemo(() => (ready && focusDay ? suggestFor(focusDay).slice(0, 5) : []), [ready, focusDay]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Werksets per spiergroep in een week met dit schema
+  const volume = useMemo(() => {
+    if (!draft || !week) return []
+    const groups = [['Borst', ['chest']], ['Rug', ['back']], ['Schouders', ['shoulders']], ['Armen', ['biceps', 'triceps', 'forearms']], ['Benen', ['quads', 'hamstrings', 'glutes', 'calves', 'adductors']], ['Buik', ['abs']]]
+    const sets = Object.fromEntries(groups.map(([l]) => [l, 0]))
+    for (const i of week) {
+      if (i == null) continue
+      for (const it of draft.days[i]?.items ?? []) {
+        const g = groups.find(([, m]) => m.includes(it.exercise.muscle_group))
+        if (g) sets[g[0]] += Number(it.target_sets) || 0
+      }
+    }
+    return groups.map(([l]) => ({ l, v: sets[l] }))
+  }, [draft, week])
+  const trainDays = week?.filter((x) => x != null).length ?? 0
+
   return (
     <div className="page">
       <header className="page-head page-head-row">
-        <h1>Schema</h1>
+        <div className="title-line">
+          <h1>Schema</h1>
+          {draft && !choosing && <span className="muted">{draft.name} · {trainDays} {trainDays === 1 ? 'dag' : 'dagen'} per week</span>}
+        </div>
         {draft && !choosing && (
           <div className="head-actions">
             <button type="button" className="btn btn-plain" onClick={() => setChoosing(true)}>Andere split</button>
-            <button type="button" className="btn" onClick={() => edit((d) => ({ ...d, days: [...d.days, { key: newKey(), name: `Dag ${d.days.length + 1}`, muscles: [], items: [] }] }))}>Dag toevoegen</button>
+            <button type="button" className="btn" onClick={() => { const k = newKey(); edit((d) => ({ ...d, days: [...d.days, { key: k, name: `Dag ${d.days.length + 1}`, muscles: [], items: [] }] })); setOpenKey(k) }}>Dag toevoegen</button>
             <button type="button" className="btn btn-primary" onClick={save} disabled={state.saving || state.saved || !draft.days.length}>
               {state.saving ? 'Opslaan…' : state.saved ? 'Opgeslagen' : 'Opslaan'}
             </button>
@@ -120,40 +167,115 @@ export default function Schema() {
         </section>
       )}
 
-      {ready && draft && !choosing && (
-        <>
-          <input className="split-name" value={draft.name} maxLength={40} aria-label="Naam van de split"
-            onChange={(e) => edit((d) => ({ ...d, name: e.target.value }))} />
-          <div className="split-days">
-            {draft.days.map((day, i) => (
-              <Day
-                key={day.key}
-                day={day}
-                index={i}
-                total={draft.days.length}
-                needs={needs}
-                exercises={exercises}
-                onChange={(fn) => editDay(day.key, fn)}
-                onSuggest={() => editDay(day.key, (d) => ({ ...d, items: [...d.items, ...suggestFor(d)] }))}
-                onAdd={(ex) => editDay(day.key, (d) => ({ ...d, items: [...d.items, item(ex, false)] }))}
-                onMove={(dir) => edit((d) => {
-                  const days = [...d.days]
-                  const [x] = days.splice(i, 1)
-                  days.splice(i + dir, 0, x)
-                  return { ...d, days }
-                })}
-                onRemove={() => {
-                  if (day.id) setRemoved((r) => [...r, day.id])
-                  edit((d) => ({ ...d, days: d.days.filter((x) => x.key !== day.key) }))
-                }}
-              />
-            ))}
+      {ready && draft && week && !choosing && (
+        <div className="schema-layout">
+          <div className="schema-main">
+            <div className="week-grid">
+              {WEEKDAYS.map((wd, w) => {
+                const idx = week[w]
+                const day = idx == null ? null : draft.days[idx]
+                return (
+                  <div key={wd} className={'week-col section' + (idx != null && idx === focusIdx ? ' selected' : '') + (day ? '' : ' rest')}
+                    onClick={() => { if (day) { setFocusIdx(idx); setOpenKey(day.key) } }}>
+                    <span className="kpi-label">{wd}</span>
+                    <select className="day-pick" value={idx ?? ''} onClick={(e) => e.stopPropagation()} onChange={(e) => setDayAt(w, e.target.value === '' ? null : Number(e.target.value))} aria-label={`Dag op ${wd}`}>
+                      {draft.days.map((d, i) => <option key={d.key} value={i}>{d.name}</option>)}
+                      <option value="">Rust</option>
+                    </select>
+                    {day && (
+                      <ul className="week-items">
+                        {day.items.map((it) => (
+                          <li key={it.key} title={it.exercise.name}><ExImg exercise={it.exercise} size="100%" radius={10} className="week-img" /><span>{it.exercise.name}</span></li>
+                        ))}
+                        {!day.items.length && <li className="faint small">Nog leeg</li>}
+                      </ul>
+                    )}
+                  </div>
+                )
+              })}
+            </div>
+            <section className="section volume-card">
+              <h2>Werksets per spiergroep met dit schema</h2>
+              <div className="volume-row">
+                {volume.map(({ l, v }) => (
+                  <div key={l}>
+                    <span className="kpi-label">{l}</span>
+                    <span className="kpi-value">{v}</span>
+                    <span className="meter"><i style={{ width: `${Math.min(1, v / 20) * 100}%` }} /></span>
+                    <span className="muted small">{v < 10 ? 'te weinig' : v > 22 ? 'veel' : 'goed'}</span>
+                  </div>
+                ))}
+              </div>
+            </section>
           </div>
-        </>
+
+          <aside className="section sugg-panel">
+            <div>
+              <h2>Voorgesteld voor {focusDay?.name}</h2>
+              <p className="muted small">Op basis van je zwakke punten</p>
+            </div>
+            <div className="day-tabs">
+              {draft.days.map((d, i) => <button key={d.key} type="button" className={'chip' + (i === focusIdx ? ' on' : '')} onClick={() => setFocusIdx(i)}>{d.name}</button>)}
+            </div>
+            {!focusDay?.muscles.length && <p className="muted small">Kies eerst spiergroepen voor deze dag.</p>}
+            <ul className="plain-list">
+              {suggestions.map((sg) => (
+                <li key={sg.exercise.id}>
+                  <button type="button" className="sugg" onClick={() => editDay(focusDay.key, (d) => ({ ...d, items: [...d.items, { ...sg, key: newKey() }] }))}>
+                    <ExImg exercise={sg.exercise} size={48} />
+                    <span className="sugg-text"><strong>{sg.exercise.name}</strong><span className="muted small">{reasonFor(sg.muscle, needs)}</span></span>
+                    <span className="sugg-add" aria-hidden="true">+</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+            <button type="button" className="btn btn-wide" onClick={() => focusDay && setOpenKey(focusDay.key)}>{focusDay?.name} bewerken</button>
+          </aside>
+        </div>
+      )}
+
+      {openDay && (
+        <div className="drawer-backdrop" onClick={() => setOpenKey(null)}>
+          <div className="drawer" onClick={(e) => e.stopPropagation()} role="dialog" aria-label={openDay.name}>
+            <div className="drawer-head">
+              <input className="split-name" value={draft.name} maxLength={40} aria-label="Naam van de split" onChange={(e) => edit((d) => ({ ...d, name: e.target.value }))} />
+              <button type="button" className="btn btn-plain" onClick={() => setOpenKey(null)}>Klaar</button>
+            </div>
+            {(() => {
+              const i = draft.days.findIndex((d) => d.key === openDay.key)
+              return (
+                <Day
+                  key={openDay.key}
+                  day={openDay}
+                  index={i}
+                  total={draft.days.length}
+                  needs={needs}
+                  exercises={exercises}
+                  onChange={(fn) => editDay(openDay.key, fn)}
+                  onSuggest={() => editDay(openDay.key, (d) => ({ ...d, items: [...d.items, ...suggestFor(d)] }))}
+                  onAdd={(ex) => editDay(openDay.key, (d) => ({ ...d, items: [...d.items, item(ex, false)] }))}
+                  onMove={(dir) => edit((d) => {
+                    const days = [...d.days]
+                    const [x] = days.splice(i, 1)
+                    days.splice(i + dir, 0, x)
+                    return { ...d, days }
+                  })}
+                  onRemove={() => {
+                    if (openDay.id) setRemoved((r) => [...r, openDay.id])
+                    edit((d) => ({ ...d, days: d.days.filter((x) => x.key !== openDay.key) }))
+                    setOpenKey(null)
+                  }}
+                />
+              )
+            })()}
+          </div>
+        </div>
       )}
     </div>
   )
 }
+
+const WEEKDAYS = ['Maandag', 'Dinsdag', 'Woensdag', 'Donderdag', 'Vrijdag', 'Zaterdag', 'Zondag']
 
 function Day({ day, index, total, needs, exercises, onChange, onSuggest, onAdd, onMove, onRemove }) {
   const [editMuscles, setEditMuscles] = useState(!day.muscles.length)

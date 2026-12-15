@@ -1,0 +1,96 @@
+/* =========================================================
+   Beweging en hovers: overal dezelfde snelheid en dezelfde reactie.
+   - Klikbare kaarten komen 2px omhoog met een iets diepere schaduw.
+   - Rijen en lijstitems krijgen een zachte glasachtergrond.
+   - Knoppen worden iets lichter en veren in bij klikken.
+   - Markeringen (zijbalk, gesegmenteerde knoppen) glijden naar hun plek.
+   ========================================================= */
+
+:root {
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --t-fast: 160ms;
+  --t: 260ms;
+  --hover-shadow: 0 16px 44px rgba(0, 0, 0, 0.1), 0 2px 6px rgba(0, 0, 0, 0.05);
+  --focus-ring: 0 0 0 3px rgba(0, 0, 0, 0.08);
+}
+:root[data-theme='dark'] { --hover-shadow: 0 16px 44px rgba(0, 0, 0, 0.6); --focus-ring: 0 0 0 3px rgba(255, 255, 255, 0.12); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme='light']) { --hover-shadow: 0 16px 44px rgba(0, 0, 0, 0.6); --focus-ring: 0 0 0 3px rgba(255, 255, 255, 0.12); } }
+
+/* ---------- Zijbalk ---------- */
+.sidebar { isolation: isolate; }
+.nav-pill, .nav-hover {
+  position: absolute; top: 0; z-index: 0; border-radius: 12px; pointer-events: none;
+  transition: transform var(--t) var(--ease), height var(--t) var(--ease), width var(--t) var(--ease), opacity var(--t-fast) ease;
+}
+.nav-pill { background: var(--active); box-shadow: var(--glass-highlight), 0 1px 3px rgba(0, 0, 0, 0.08); }
+.nav-hover { background: var(--hover); opacity: 0; }
+.nav-hover.on { opacity: 1; }
+.brand, .nav, .user-line { position: relative; z-index: 1; }
+.nav a, .nav a:hover, .nav a.active { background: transparent; box-shadow: none; }
+.nav a { transition: color var(--t-fast) ease; }
+.nav a svg { transition: transform var(--t) var(--ease), color var(--t-fast) ease; }
+.nav a:hover { color: var(--text); }
+.nav a:hover svg { transform: translateX(2px); }
+.nav a.active { color: var(--text); font-weight: 600; }
+
+/* ---------- Gesegmenteerde knop ---------- */
+.segmented { position: relative; isolation: isolate; }
+.segmented-pill {
+  position: absolute; top: 3px; bottom: 3px; left: 0; z-index: -1; border-radius: 11px;
+  background: var(--glass-strong); box-shadow: var(--glass-highlight), 0 2px 8px rgba(0, 0, 0, 0.1);
+  transition: transform var(--t) var(--ease), width var(--t) var(--ease);
+}
+.segmented button, .segmented button.selected { background: transparent; box-shadow: none; transition: color var(--t-fast) ease; }
+.segmented button.selected { color: var(--text); font-weight: 600; }
+
+/* ---------- Pagina's ---------- */
+.page-enter { animation: page-in 320ms var(--ease) both; }
+.page > * { animation: rise 420ms var(--ease) both; }
+.page > *:nth-child(2) { animation-delay: 40ms; }
+.page > *:nth-child(3) { animation-delay: 80ms; }
+.page > *:nth-child(4) { animation-delay: 120ms; }
+.page > *:nth-child(n + 5) { animation-delay: 160ms; }
+@keyframes page-in { from { opacity: 0; } }
+@keyframes rise { from { opacity: 0; transform: translateY(10px); } }
+@keyframes pop { from { opacity: 0; transform: scale(0.97) translateY(4px); } }
+
+/* ---------- Klikbare kaarten ---------- */
+.hoverable, .template, .card-link, .ex-card, .week-col, .photo-thumb, .sugg, .cat-item {
+  transition: transform var(--t) var(--ease), box-shadow var(--t) var(--ease), background-color var(--t-fast) ease, border-color var(--t-fast) ease;
+  cursor: pointer;
+}
+.hoverable:hover, .template:hover, .card-link:hover, .ex-card:hover, .week-col:hover, .photo-thumb:hover, .sugg:hover {
+  transform: translateY(-2px); box-shadow: var(--hover-shadow), var(--glass-highlight); background: var(--glass-strong);
+}
+.hoverable:active, .template:active, .card-link:active, .ex-card:active, .week-col:active, .photo-thumb:active, .sugg:active { transform: translateY(0) scale(0.99); }
+
+/* ---------- Rijen ---------- */
+.row-link, .muscle-row, .growth-row, .list-item, .cat-item { transition: background-color var(--t-fast) ease, color var(--t-fast) ease; }
+.table tbody tr.row-link:hover td { background: var(--hover); }
+.row-link:hover, .growth-row:hover, .list-item:hover, .cat-item:hover { background: var(--hover); }
+.list-item.selected, .cat-item.selected, .growth-row.selected { background: var(--active); box-shadow: var(--glass-highlight), 0 1px 3px rgba(0, 0, 0, 0.06); }
+
+/* ---------- Knoppen en velden ---------- */
+.btn { transition: background-color var(--t-fast) ease, transform var(--t-fast) var(--ease), box-shadow var(--t) var(--ease), filter var(--t-fast) ease, opacity var(--t-fast) ease; }
+.btn:hover:not(:disabled) { transform: translateY(-1px); }
+.btn-primary:hover:not(:disabled) { filter: brightness(1.15); box-shadow: var(--hover-shadow); }
+.btn:active:not(:disabled) { transform: translateY(0) scale(0.97); }
+.input, .text-input input, .range-inputs input, .day-item-sets input, textarea { transition: border-color var(--t-fast) ease, box-shadow var(--t-fast) ease, background-color var(--t-fast) ease; }
+.input:focus, .text-input input:focus, .range-inputs input:focus, .day-item-sets input:focus, textarea:focus { outline: none; border-color: var(--accent); box-shadow: var(--focus-ring); }
+.input:hover:not(:focus) { background: var(--active); }
+
+/* Popovers en tooltips verschijnen met dezelfde zachte sprong */
+.viewer-tip, .ex-search-list, .photo-pop, .drawer { animation: pop var(--t) var(--ease) both; }
+
+/* ---------- Scrollbalk: dun en alleen zichtbaar bij gebruik ---------- */
+* { scrollbar-width: thin; scrollbar-color: transparent transparent; }
+*:hover { scrollbar-color: var(--lvl-0) transparent; }
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: transparent; border-radius: 8px; border: 2px solid transparent; background-clip: content-box; }
+*:hover::-webkit-scrollbar-thumb { background-color: var(--lvl-0); }
+::-webkit-scrollbar-thumb:hover { background-color: var(--lvl-2) !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 1ms !important; animation-delay: 0ms !important; transition-duration: 1ms !important; }
+}

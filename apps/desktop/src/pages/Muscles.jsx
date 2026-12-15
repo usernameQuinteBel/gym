@@ -38,7 +38,7 @@ export default function Muscles() {
     <div className="page">
       <header className="page-head page-head-row">
         <h1>Spieren</h1>
-        <Segmented label="Periode" value={days} onChange={setDays} options={RANGES.map((r) => ({ value: r.days, label: r.label }))} />
+        <Segmented label="Periode" value={days} onChange={setDays} options={RANGES.filter((r) => r.days <= 30).map((r) => ({ value: r.days, label: r.label }))} />
       </header>
 
       {error && <p className="error">{error}</p>}

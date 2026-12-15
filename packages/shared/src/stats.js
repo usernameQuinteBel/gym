@@ -14,7 +14,7 @@ export async function fetchTrainingData(userId, since) {
   const { data, error } = await supabase
     .from('workout_sessions')
     .select(`id, name, started_at, finished_at,
-      exercise_logs(exercise_id, exercises(id, name, muscle_group, secondary_muscles, exercise_muscles(muscle_id, role, share)),
+      exercise_logs(exercise_id, exercises(id, name, muscle_group, equipment, media_slug, category, staple, secondary_muscles, exercise_muscles(muscle_id, role, share)),
         set_logs(set_type, weight_kg, reps, completed))`)
     .eq('user_id', userId)
     .not('finished_at', 'is', null)
