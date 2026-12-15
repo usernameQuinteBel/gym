@@ -68,10 +68,12 @@ export async function deleteExercise(id) {
 // Beeld van een gedeelde oefening (Free Exercise DB, public domain), frame 0 of 1.
 // De 42 basisoefeningen staan lokaal in zwart-wit; de rest komt via jsDelivr
 // en wordt in de app met CSS zwart-wit getoond.
+// Beelden van Free Exercise DB staan als webp op de site zelf (/exercises).
+// De pc-app laadt ze van gym.quintedev.be (VITE_MEDIA_BASE).
+const MEDIA_BASE = import.meta.env?.VITE_MEDIA_BASE ?? ''
 export function exerciseImageUrl(ex, frame = 0) {
   if (!ex?.media_slug) return null
-  if (ex.media_local) return `/exercises/${ex.media_slug}-${frame}.webp`
-  return `https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/${encodeURIComponent(ex.media_slug)}/${frame}.jpg`
+  return `${MEDIA_BASE}/exercises/${ex.media_slug}-${frame}.webp`
 }
 
 // Eigen foto: verkleinen naar max 1024 px webp en privé opslaan

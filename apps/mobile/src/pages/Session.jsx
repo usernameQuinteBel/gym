@@ -11,6 +11,7 @@ import ConfirmDialog from '../components/ConfirmDialog'
 import ExercisePicker from '../components/ExercisePicker'
 import ErrorBanner from '../components/Banner'
 import ExerciseThumb from '../components/ExerciseThumb'
+import ExerciseInfoSheet from '../components/ExerciseInfoSheet'
 import DrinkBar from '../components/DrinkBar'
 import SwipeRow from '../components/SwipeRow'
 import { restTimerEnabled } from '../lib/restTimer'
@@ -35,6 +36,7 @@ export default function Session() {
   const now = useNow(1000)
 
   const [session, setSession] = useState(null)
+  const [info, setInfo] = useState(null)
   const [logs, setLogs] = useState([])
   const [prev, setPrev] = useState({})
   const [picker, setPicker] = useState(false)
@@ -248,7 +250,7 @@ export default function Session() {
         return (
           <section key={log.id} className="ex-card">
             <div className="ex-card-head">
-              <ExerciseThumb exercise={log.exercises} />
+              <ExerciseThumb exercise={log.exercises} onClick={setInfo} />
               <span className="row-main" role="link" tabIndex={0}
                 onClick={() => navigate(`/exercises/${log.exercise_id}`)}
                 onKeyDown={(e) => e.key === 'Enter' && navigate(`/exercises/${log.exercise_id}`)}>
@@ -330,6 +332,7 @@ export default function Session() {
       <ConfirmDialog open={confirm === 'discard'} title="Workout annuleren?" danger busy={busy}
         text="Alles van deze sessie wordt verwijderd."
         confirmLabel="Verwijder workout" onConfirm={handleDiscard} onCancel={() => setConfirm(null)} />
+      {info && <ExerciseInfoSheet exercise={info} onClose={() => setInfo(null)} />}
     </>
   )
 }

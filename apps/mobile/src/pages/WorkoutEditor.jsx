@@ -4,6 +4,7 @@ import { useAuth } from '@gym/shared/auth'
 import { getWorkout, saveWorkout, parseNumber, repRangeFor } from '@gym/shared'
 import ExercisePicker from '../components/ExercisePicker'
 import ExerciseThumb from '../components/ExerciseThumb'
+import ExerciseInfoSheet from '../components/ExerciseInfoSheet'
 import ErrorBanner from '../components/Banner'
 import NavBar from '../components/NavBar'
 import Switch from '../components/Switch'
@@ -41,6 +42,7 @@ export default function WorkoutEditor() {
   const [isPublic, setIsPublic] = useState(true)
   const [items, setItems] = useState([])
   const [picker, setPicker] = useState(false)
+  const [info, setInfo] = useState(null)
   const [loading, setLoading] = useState(isEdit)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
@@ -130,7 +132,7 @@ export default function WorkoutEditor() {
           {items.map((it, i) => (
             <div key={it.key} className="group">
               <div className="row">
-                <ExerciseThumb exercise={it.exercise} />
+                <ExerciseThumb exercise={it.exercise} onClick={setInfo} />
                 <span className="row-main"><span className="row-title headline">{it.exercise.name}</span></span>
                 <button type="button" className="icon-btn muted" onClick={() => move(i, -1)} disabled={i === 0} aria-label="Hoger zetten"><ArrowUpIcon /></button>
                 <button type="button" className="icon-btn muted" onClick={() => move(i, 1)} disabled={i === items.length - 1} aria-label="Lager zetten"><ArrowDownIcon /></button>
@@ -154,6 +156,7 @@ export default function WorkoutEditor() {
       )}
 
       <ExercisePicker open={picker} onClose={() => setPicker(false)} onPick={addExercise} />
+      {info && <ExerciseInfoSheet exercise={info} onClose={() => setInfo(null)} />}
     </>
   )
 }

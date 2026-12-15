@@ -66,7 +66,7 @@ export default function SwipeRow({ children, onDelete, label = 'Verwijder' }) {
       onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}
       onClickCapture={(e) => { if (moved.current) { e.stopPropagation(); e.preventDefault(); moved.current = false } }}>
       <button type="button" className="swipe-action" tabIndex={x ? 0 : -1} aria-hidden={!x}
-        style={{ width: Math.max(ACTION, -x) }} onClick={() => remove()}>
+        style={{ width: Math.max(ACTION, -x), visibility: x ? 'visible' : 'hidden' }} onClick={() => remove()}>
         {label}
       </button>
       <div className={`swipe-content${dragging ? '' : ' animate'}`} style={{ transform: `translateX(${x}px)` }}>

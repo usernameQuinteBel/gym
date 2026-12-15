@@ -1,4 +1,8 @@
 import { useEffect } from 'react'
+import { createPortal } from 'react-dom'
+
+// Open sheets, de bovenste laatst: Escape sluit alleen die
+const stack = []
 
 // iOS-sheet: schuift van onder in, met grijper, titel en knoppen links/rechts
 export default function Sheet({ open, title, onClose, left, right, compact = false, children }) {
@@ -6,9 +10,12 @@ export default function Sheet({ open, title, onClose, left, right, compact = fal
     if (!open) return
     const prev = document.body.style.overflow
     document.body.style.overflow = 'hidden'
-    const onKey = (e) => e.key === 'Escape' && onClose?.()
+    const token = {}
+    stack.push(token)
+    const onKey = (e) => e.key === 'Escape' && stack[stack.length - 1] === token && onClose?.()
     window.addEventListener('keydown', onKey)
     return () => {
+      stack.splice(stack.indexOf(token), 1)
       document.body.style.overflow = prev
       window.removeEventListener('keydown', onKey)
     }
@@ -16,7 +23,7 @@ export default function Sheet({ open, title, onClose, left, right, compact = fal
 
   if (!open) return null
 
-  return (
+  return createPortal(
     <div className="sheet-backdrop" onClick={onClose}>
       <div className={'sheet' + (compact ? ' compact' : '')} role="dialog" aria-modal="true" aria-label={title}
         onClick={(e) => e.stopPropagation()}>
@@ -28,6 +35,7 @@ export default function Sheet({ open, title, onClose, left, right, compact = fal
         </div>
         <div className="sheet-body">{children}</div>
       </div>
-    </div>
+    </div>,
+    document.body,
   )
 }

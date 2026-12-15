@@ -1,0 +1,155 @@
+/* =========================================================
+   Glaslaag voor de site: dezelfde stijl als de pc-app.
+   Mat, doorschijnend glas op een neutraal grijze achtergrond.
+   Licht: wit glas. Donker: zwart glas. Geen kleur, alleen grijstinten.
+   ========================================================= */
+
+:root {
+  --bg: #EDEDF0;
+  --cell: rgba(255, 255, 255, 0.58);
+  --cell-2: rgba(255, 255, 255, 0.55);
+  --label: #16161A;
+  --label-2: #5C5C64;
+  --label-3: #8A8A92;
+  --separator: rgba(0, 0, 0, 0.08);
+  --fill: rgba(0, 0, 0, 0.05);
+  --highlight: rgba(255, 255, 255, 0.9);
+  --tint: #1C1C20;
+  --on-tint: #FFFFFF;
+  --tint-soft: rgba(28, 28, 32, 0.08);
+  --success: #1C1C20;
+  --bar: rgba(246, 246, 248, 0.62);
+  --glass-border: rgba(255, 255, 255, 0.9);
+  --glass-shadow: 0 8px 30px rgba(0, 0, 0, 0.06), 0 1px 2px rgba(0, 0, 0, 0.04);
+  --blur: blur(22px) saturate(160%);
+  --blob-1: #FFFFFF;
+  --blob-2: #D9D9DE;
+  --blob-3: #E6E6EA;
+  --r-group: 16px;
+  --r-btn: 14px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --bg: #050505;
+    --cell: rgba(255, 255, 255, 0.055);
+    --cell-2: rgba(255, 255, 255, 0.07);
+    --label: #F2F2F4;
+    --label-2: #A3A3AA;
+    --label-3: #6E6E75;
+    --separator: rgba(255, 255, 255, 0.08);
+    --fill: rgba(255, 255, 255, 0.08);
+    --highlight: rgba(255, 255, 255, 0.1);
+    --tint: #F2F2F4;
+    --on-tint: #0A0A0B;
+    --tint-soft: rgba(255, 255, 255, 0.1);
+    --success: #F2F2F4;
+    --bar: rgba(12, 12, 14, 0.6);
+    --glass-border: rgba(255, 255, 255, 0.09);
+    --glass-shadow: 0 8px 30px rgba(0, 0, 0, 0.5);
+    --blob-1: #2A2A2E;
+    --blob-2: #141416;
+    --blob-3: #1E1E21;
+  }
+}
+:root[data-theme='dark'] {
+  --bg: #050505;
+  --cell: rgba(255, 255, 255, 0.055);
+  --cell-2: rgba(255, 255, 255, 0.07);
+  --label: #F2F2F4;
+  --label-2: #A3A3AA;
+  --label-3: #6E6E75;
+  --separator: rgba(255, 255, 255, 0.08);
+  --fill: rgba(255, 255, 255, 0.08);
+  --highlight: rgba(255, 255, 255, 0.1);
+  --tint: #F2F2F4;
+  --on-tint: #0A0A0B;
+  --tint-soft: rgba(255, 255, 255, 0.1);
+  --success: #F2F2F4;
+  --bar: rgba(12, 12, 14, 0.6);
+  --glass-border: rgba(255, 255, 255, 0.09);
+  --glass-shadow: 0 8px 30px rgba(0, 0, 0, 0.5);
+  --blob-1: #2A2A2E;
+  --blob-2: #141416;
+  --blob-3: #1E1E21;
+}
+
+/* Achtergrond: zachte grijze vlekken waar het glas overheen ligt */
+body {
+  background:
+    radial-gradient(60vmax 50vmax at 10% 0%, var(--blob-1), transparent 60%),
+    radial-gradient(50vmax 45vmax at 100% 35%, var(--blob-2), transparent 60%),
+    radial-gradient(55vmax 50vmax at 20% 100%, var(--blob-3), transparent 60%),
+    var(--bg);
+  background-attachment: fixed;
+}
+
+/* Glaspanelen */
+.group, .chart-card, .ex-card, .stat, .drink-bar, .action-group, .search, .segmented {
+  background: var(--cell);
+  -webkit-backdrop-filter: var(--blur);
+  backdrop-filter: var(--blur);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow);
+}
+.group .group, .ex-card .group { border: none; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
+.swipe-content { background: transparent; }
+.sheet {
+  background: color-mix(in srgb, var(--bg) 72%, transparent);
+  -webkit-backdrop-filter: blur(30px) saturate(160%);
+  backdrop-filter: blur(30px) saturate(160%);
+  border-top: 1px solid var(--glass-border);
+}
+.segmented button.selected { background: var(--highlight); box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08); }
+:root[data-theme='dark'] .segmented button.selected { background: rgba(255, 255, 255, 0.14); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme='light']) .segmented button.selected { background: rgba(255, 255, 255, 0.14); } }
+
+/* Schakelaar: aan = inkt, geen groen */
+.switch input:checked + span { background: var(--tint); }
+.check-btn.on { color: var(--on-tint); }
+.set-row.done { background: var(--tint-soft); }
+
+/* Rijen: duidelijke hover en druk */
+.row { transition: background-color 0.15s; }
+@media (hover: hover) { button.row:hover, .pick-main:hover { background: var(--fill); } }
+
+/* Dunne scrollbar die alleen opvalt bij gebruik */
+* { scrollbar-width: thin; scrollbar-color: transparent transparent; }
+*:hover { scrollbar-color: var(--fill) transparent; }
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-thumb { background: transparent; border-radius: 8px; }
+*:hover::-webkit-scrollbar-thumb { background: var(--fill); }
+
+/* ===== Oefening kiezen ===== */
+.thumb-btn { position: relative; padding: 0; border: none; background: none; cursor: pointer; border-radius: var(--r-thumb); flex-shrink: 0; transition: transform 0.15s var(--ease); }
+.thumb-btn:active { transform: scale(0.94); }
+.thumb-info {
+  position: absolute; right: -4px; bottom: -4px;
+  width: 18px; height: 18px; border-radius: 50%;
+  display: grid; place-items: center;
+  background: var(--tint); color: var(--on-tint);
+  font: italic 700 11px/1 Georgia, serif;
+  border: 2px solid var(--bg);
+}
+.pick-row { gap: 12px; padding-top: 0; padding-bottom: 0; }
+.pick-main {
+  flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 2px;
+  padding: 10px 0; margin: 0; border: none; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; border-radius: 8px;
+}
+.pick-main .row-title, .pick-main .row-sub { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.chips { display: flex; gap: 8px; overflow-x: auto; padding: 2px 2px 4px; margin: 0 calc(var(--pad) * -1); padding-inline: var(--pad); scrollbar-width: none; }
+.chips::-webkit-scrollbar { display: none; }
+.chip {
+  flex-shrink: 0; min-height: 34px; padding: 0 14px; border-radius: 999px;
+  border: 1px solid var(--glass-border); background: var(--cell); color: var(--label);
+  -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur);
+  font: 500 15px var(--font); cursor: pointer; transition: background-color 0.15s, color 0.15s, transform 0.15s;
+}
+.chip:active { transform: scale(0.96); }
+.chip.on { background: var(--tint); color: var(--on-tint); border-color: var(--tint); }
+.row-value.wrap { white-space: normal; text-align: right; max-width: 60%; }
+.text-btn.back { display: inline-flex; align-items: center; gap: 2px; margin-left: -6px; }
+.chev { color: var(--label-3); flex-shrink: 0; }
+
+/* Routine-editor: rasterlijnen kloppen ook naast het laatste veld */
+.editor-fields::after { content: ''; border-top: 0.5px solid var(--separator); border-left: 0.5px solid var(--separator); }
