@@ -18,7 +18,7 @@ button.section { font: inherit; color: inherit; text-align: left; }
 
 /* Foto's van oefeningen */
 .ex-thumb { display: block; flex-shrink: 0; object-fit: cover; background: var(--glass-strong); }
-.ex-thumb.empty { display: grid; place-items: center; color: var(--muted); font-weight: 600; background: var(--active); }
+.ex-thumb.empty { line-height: 1; display: grid; place-items: center; color: var(--muted); font-weight: 600; background: var(--active); }
 
 /* ---------- Home ---------- */
 .home { grid-template-columns: minmax(0, 1fr) 320px; gap: 20px; }

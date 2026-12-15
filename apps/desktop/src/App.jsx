@@ -1,6 +1,7 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { AuthProvider } from '@gym/shared/auth'
 import Layout from './components/Layout'
+import TitleBar from './components/TitleBar'
 import Login from './pages/Login'
 import Home from './pages/Home'
 import Muscles from './pages/Muscles'
@@ -18,6 +19,7 @@ export default function App() {
   return (
     <AuthProvider>
       <BrowserRouter>
+        <TitleBar />
         <Routes>
           <Route path="/login" element={<Login />} />
           <Route element={<Layout />}>

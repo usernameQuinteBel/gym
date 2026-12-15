@@ -24,12 +24,14 @@
             "acrylic"
           ],
           "color": [
-            246,
-            246,
-            248,
-            40
+            243,
+            243,
+            245,
+            80
           ]
-        }
+        },
+        "decorations": false,
+        "shadow": true
       }
     ],
     "security": {

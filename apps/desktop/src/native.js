@@ -2,8 +2,8 @@
 // De tint van Windows volgt licht/donker en houdt weinig dekking,
 // zodat het bureaublad echt doorschijnt.
 const TINT = {
-  light: [246, 246, 248, 40],
-  dark: [12, 12, 14, 70],
+  light: [243, 243, 245, 80],
+  dark: [10, 10, 12, 110],
 }
 
 function currentTheme() {
