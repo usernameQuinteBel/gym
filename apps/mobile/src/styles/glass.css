@@ -282,3 +282,8 @@ img.thumb, .media img { filter: grayscale(1); }
 .week-chart .bar { flex: 1; border-radius: 6px; background: var(--separator); transition: height 0.4s var(--ease); }
 .week-chart .bar.now { background: var(--tint); }
 .thumb.placeholder { color: var(--label-3); }
+.danger-text { color: var(--destructive); }
+
+/* Sheet: knoppenrijen en zoekveld nooit samendrukken (anders worden chips afgesneden) */
+.sheet-body > *, .chips, .search, .segmented { flex-shrink: 0; }
+.chips { padding-top: 4px; padding-bottom: 6px; }

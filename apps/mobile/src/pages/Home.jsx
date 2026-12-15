@@ -9,10 +9,6 @@ import ErrorBanner from '../components/Banner'
 import ExerciseThumb from '../components/ExerciseThumb'
 
 const DAYS = ['M', 'D', 'W', 'D', 'V', 'Z', 'Z']
-const SUPPS = [
-  { kind: 'creatine', label: 'Creatine', done: 'Creatine genomen', flag: 'creatine_enabled' },
-  { kind: 'protein', label: 'Proteïne', done: 'Proteïne genomen', flag: 'protein_enabled' },
-]
 
 function greeting(h = new Date().getHours()) {
   if (h < 6) return 'Goedenacht'
@@ -55,7 +51,8 @@ export default function Home() {
   const name = profile?.display_name ?? profile?.username ?? ''
   const initial = name.slice(0, 1).toUpperCase()
   const today = localDay()
-  const supps = SUPPS.filter((s) => profile?.supplements_enabled && profile[s.flag])
+  // Je eigen supplementen uit je profiel; de naam is ook de sleutel in de logboeken
+  const supps = profile?.supplements_enabled ? (profile.supplements ?? []).map((name) => ({ kind: name, label: name, done: `${name} genomen` })) : []
 
   useEffect(() => {
     Promise.all([getActiveSession(user.id), listRecentSessions(user.id, 20), getActiveSplit(user.id).catch(() => null)])

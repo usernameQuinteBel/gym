@@ -29,6 +29,7 @@ export default function Settings() {
   const [drink, setDrink] = useState('')
   const [error, setError] = useState('')
   const [cleared, setCleared] = useState(false)
+  const [newSupp, setNewSupp] = useState('')
 
   useEffect(() => { setDrink(profile?.drink_name ?? 'Yanga') }, [profile?.drink_name])
 
@@ -89,8 +90,19 @@ export default function Settings() {
                     <select className="input small-input" value={profile.drink_minutes ?? 20} onChange={(e) => set({ drink_minutes: Number(e.target.value) })}>
                       {MINUTES.map((m) => <option key={m} value={m}>{m} minuten</option>)}
                     </select>)}
-                  {row('Creatine', 'Dagelijks vinkje', <Switch label="Creatine" checked={!!profile.creatine_enabled} onChange={(v) => set({ creatine_enabled: v })} />)}
-                  {row('Proteïne', 'Dagelijks vinkje', <Switch label="Proteïne" checked={!!profile.protein_enabled} onChange={(v) => set({ protein_enabled: v })} />)}
+                  {(profile.supplements ?? []).map((name) => row(name, 'Dagelijks vinkje op Home',
+                    <button type="button" className="btn btn-plain" onClick={() => set({ supplements: profile.supplements.filter((x) => x !== name) })}>Verwijder</button>, 's-' + name))}
+                  <form className="set-row" onSubmit={(e) => {
+                    e.preventDefault()
+                    const v = newSupp.trim()
+                    const list = profile.supplements ?? []
+                    if (!v || list.some((x) => x.toLowerCase() === v.toLowerCase())) return
+                    set({ supplements: [...list, v] })
+                    setNewSupp('')
+                  }}>
+                    <input className="input" style={{ flex: 1 }} value={newSupp} maxLength={40} placeholder="Supplement toevoegen, bv. Creatine of magnesium" onChange={(e) => setNewSupp(e.target.value)} aria-label="Nieuw supplement" />
+                    <button type="submit" className="btn" disabled={!newSupp.trim()}>Voeg toe</button>
+                  </form>
                 </>
               )}
             </>
@@ -124,8 +136,7 @@ export default function Settings() {
               <>
                 {profile.drink_enabled && <div className="preview-drink"><strong>{profile.drink_name ?? 'Yanga'}</strong><span className="muted small">bijvullen over {Math.min(4, profile.drink_minutes ?? 20)} min</span></div>}
                 <div className="preview-chips">
-                  {profile.creatine_enabled && <span className="chip on">Creatine genomen</span>}
-                  {profile.protein_enabled && <span className="chip">Proteïne</span>}
+                  {(profile.supplements ?? []).map((name, i) => <span key={name} className={'chip' + (i === 0 ? ' on' : '')}>{i === 0 ? `${name} genomen` : name}</span>)}
                   {!profile.supplements_enabled && <span className="muted small">Staat uit</span>}
                 </div>
               </>

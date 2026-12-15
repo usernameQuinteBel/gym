@@ -30,6 +30,7 @@ export default function Profile() {
   const [error, setError] = useState('')
   const [confirmOut, setConfirmOut] = useState(false)
   const [tab, setTab] = useState('activity')
+  const [newSupp, setNewSupp] = useState('')
   const [sessions, setSessions] = useState(null)
 
   useEffect(() => { fetchTrainingData(user.id, new Date(0)).then(setSessions).catch((e) => setError(e.message)) }, [user.id])
@@ -182,14 +183,24 @@ export default function Profile() {
                     <PickerRow label="Bijvullen om de" value={profile.drink_minutes ?? 20} options={MINUTES} onChange={(v) => save({ drink_minutes: v })} />
                   </>
                 )}
-                <label className="row">
-                  <span className="row-main"><span className="row-title">Creatine</span></span>
-                  <Switch label="Creatine" checked={!!profile.creatine_enabled} onChange={(v) => save({ creatine_enabled: v })} />
-                </label>
-                <label className="row">
-                  <span className="row-main"><span className="row-title">Proteïnepoeder</span></span>
-                  <Switch label="Proteïnepoeder" checked={!!profile.protein_enabled} onChange={(v) => save({ protein_enabled: v })} />
-                </label>
+                {(profile.supplements ?? []).map((name) => (
+                  <div key={name} className="row">
+                    <span className="row-main"><span className="row-title">{name}</span></span>
+                    <button type="button" className="text-btn danger-text" onClick={() => save({ supplements: profile.supplements.filter((x) => x !== name) })}>Verwijder</button>
+                  </div>
+                ))}
+                <form className="row" onSubmit={(e) => {
+                  e.preventDefault()
+                  const v = newSupp.trim()
+                  const list = profile.supplements ?? []
+                  if (!v || list.some((x) => x.toLowerCase() === v.toLowerCase())) return
+                  save({ supplements: [...list, v] })
+                  setNewSupp('')
+                }}>
+                  <input className="row-input left" value={newSupp} maxLength={40} placeholder="Supplement toevoegen, bv. Creatine"
+                    onChange={(e) => setNewSupp(e.target.value)} aria-label="Nieuw supplement" />
+                  <button type="submit" className="text-btn strong" disabled={!newSupp.trim()}>Voeg toe</button>
+                </form>
               </>
             )}
           </div>
