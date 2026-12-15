@@ -923,3 +923,4 @@ img.thumb, .media img { filter: grayscale(1) contrast(1.05); }
 .supp-check { width: 28px; height: 28px; flex-shrink: 0; border-radius: 50%; display: grid; place-items: center; box-shadow: inset 0 0 0 2px var(--label-3); color: var(--on-tint); }
 .supp-check.on { background: var(--tint); box-shadow: none; }
 .supp-check svg { width: 16px; height: 16px; }
+.row-icon { width: 22px; height: 22px; flex-shrink: 0; color: var(--tint); }

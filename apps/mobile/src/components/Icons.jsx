@@ -43,3 +43,4 @@ export function ProfileTab({ active }) {
     ? <svg {...solid} {...s(26)}><path fillRule="evenodd" d="M12 1.5a10.5 10.5 0 1 0 0 21 10.5 10.5 0 0 0 0-21ZM12 6a3.5 3.5 0 1 1 0 7 3.5 3.5 0 0 1 0-7Zm-6 12.2c1.3-1.9 3.5-3.2 6-3.2s4.7 1.3 6 3.2a8.5 8.5 0 0 1-12 0Z" /></svg>
     : <svg {...line} {...s(26)} strokeWidth={1.8}><circle cx="12" cy="12" r="9.5" /><circle cx="12" cy="9.5" r="3" /><path d="M6.3 18.5c1.2-2 3.3-3.3 5.7-3.3s4.5 1.3 5.7 3.3" /></svg>
 }
+export const DesktopIcon = ({ size, ...p }) => <svg {...line} {...s(size)} {...p}><rect x="3" y="4" width="18" height="12" rx="2" /><path d="M8 20h8M12 16v4" /></svg>

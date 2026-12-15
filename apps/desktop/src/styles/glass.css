@@ -25,13 +25,13 @@
   --blob-2: #E2E2E6;
   --blob-3: #EBEBEE;
 
-  --lvl-0: #ECECEF;
-  --lvl-1: #D6D6DB;
-  --lvl-2: #B4B4BB;
-  --lvl-3: #8C8C94;
-  --lvl-4: #5E5E66;
-  --lvl-5: #2E2E34;
-  --model-neutral: #F1F1F3;
+  --lvl-0: #C4C4CA;
+  --lvl-1: #A9A9B0;
+  --lvl-2: #8A8A92;
+  --lvl-3: #67676F;
+  --lvl-4: #44444B;
+  --lvl-5: #1E1E22;
+  --model-neutral: #D5D5DA;
   --model-focus: #1C1C20;
   --model-glow: #000000;
 
@@ -65,13 +65,13 @@
     --blob-1: #26262A;
     --blob-2: #1A1A1D;
     --blob-3: #202023;
-    --lvl-0: #1E1E21;
-    --lvl-1: #333338;
-    --lvl-2: #55555C;
-    --lvl-3: #808088;
-    --lvl-4: #B2B2B9;
-    --lvl-5: #EDEDF0;
-    --model-neutral: #2A2A2E;
+    --lvl-0: #4A4A50;
+    --lvl-1: #626269;
+    --lvl-2: #808087;
+    --lvl-3: #A2A2A9;
+    --lvl-4: #C9C9CF;
+    --lvl-5: #F7F7F9;
+    --model-neutral: #3A3A3F;
     --model-focus: #FFFFFF;
     --model-glow: #555559;
     --logo-bg: #0A0A0B; --logo-track: rgba(255, 255, 255, 0.1); --logo-1: #FFFFFF; --logo-2: #B2B2B9; --logo-3: #55555C;
@@ -97,13 +97,13 @@
   --blob-1: #26262A;
   --blob-2: #1A1A1D;
   --blob-3: #202023;
-  --lvl-0: #1E1E21;
-  --lvl-1: #333338;
-  --lvl-2: #55555C;
-  --lvl-3: #808088;
-  --lvl-4: #B2B2B9;
-  --lvl-5: #EDEDF0;
-  --model-neutral: #2A2A2E;
+  --lvl-0: #4A4A50;
+  --lvl-1: #626269;
+  --lvl-2: #808087;
+  --lvl-3: #A2A2A9;
+  --lvl-4: #C9C9CF;
+  --lvl-5: #F7F7F9;
+  --model-neutral: #3A3A3F;
   --model-focus: #FFFFFF;
   --model-glow: #555559;
   --logo-bg: #0A0A0B; --logo-track: rgba(255, 255, 255, 0.1); --logo-1: #FFFFFF; --logo-2: #B2B2B9; --logo-3: #55555C;
@@ -257,3 +257,10 @@ h1 { letter-spacing: -0.02em; }
 .nav svg { width: 18px; height: 18px; }
 .user-line { padding: 8px 8px; gap: 12px; }
 .user-line .avatar { width: 28px; height: 28px; }
+
+/* Windows-app: venster met Acrylic-effect, achtergrond deels doorzichtig */
+.native, .native body { background: transparent; }
+.native body { background: rgba(243, 243, 245, 0.42); }
+@media (prefers-color-scheme: dark) { :root.native:not([data-theme='light']) body { background: rgba(5, 5, 5, 0.45); } }
+:root.native[data-theme='dark'] body { background: rgba(5, 5, 5, 0.45); }
+:root.native[data-theme='light'] body { background: rgba(243, 243, 245, 0.42); }

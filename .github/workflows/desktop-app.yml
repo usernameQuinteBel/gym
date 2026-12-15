@@ -1,0 +1,60 @@
+# Bouwt de Windows-app (Tauri) en zet de installer als GitHub-release.
+# Vaste downloadlink: https://github.com/usernameQuinteBel/gym/releases/latest/download/Gym-Windows-setup.exe
+name: Windows-app
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'apps/desktop/**'
+      - 'packages/shared/**'
+      - '.github/workflows/desktop-app.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: windows-app
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: windows-latest
+    env:
+      # Publieke waarden (beveiligd via RLS in Supabase), nodig tijdens de build
+      VITE_SUPABASE_URL: https://xpkynswqnxibbdgtowbw.supabase.co
+      VITE_SUPABASE_PUBLISHABLE_KEY: sb_publishable_aPyqR18YfXjb1Z2B3e5uLg_TE8-ra15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: apps/desktop/src-tauri
+
+      - run: npm ci
+
+      - name: Build
+        working-directory: apps/desktop
+        run: npx tauri build --bundles nsis
+
+      - name: Installer met vaste naam
+        shell: pwsh
+        run: |
+          $exe = Get-ChildItem apps/desktop/src-tauri/target/release/bundle/nsis/*-setup.exe | Select-Object -First 1
+          Copy-Item $exe.FullName Gym-Windows-setup.exe
+
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: desktop-v${{ github.run_number }}
+          name: Gym voor Windows (build ${{ github.run_number }})
+          body: Installer voor de pc-app. Download Gym-Windows-setup.exe en voer het uit.
+          files: Gym-Windows-setup.exe
+          make_latest: true

@@ -6,7 +6,10 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "tauri": "tauri",
+    "app": "tauri dev",
+    "app:build": "tauri build"
   },
   "dependencies": {
     "@gym/shared": "*",
@@ -17,6 +20,7 @@
     "three": "^0.181.2"
   },
   "devDependencies": {
+    "@tauri-apps/cli": "^2.13.1",
     "@vitejs/plugin-react": "^6.3.1",
     "vite": "^8.4.3"
   }
