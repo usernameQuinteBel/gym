@@ -60,7 +60,6 @@ export default function Layout() {
       <aside className="sidebar" ref={sideRef} onMouseOver={onOver} onMouseLeave={() => setHover((h) => h && { ...h, on: false })}>
         {hover && <span className={'nav-hover' + (hover.on ? ' on' : '')} style={{ transform: `translateY(${hover.top}px)`, height: hover.height, left: hover.left, width: hover.width }} aria-hidden="true" />}
         {active && <span className="nav-pill" style={{ transform: `translateY(${active.top}px)`, height: active.height, left: active.left, width: active.width }} aria-hidden="true" />}
-        <div className="brand">Gym</div>
         <nav className="nav" aria-label="Hoofdmenu">
           {NAV.map(({ to, label, Icon, end }) => (
             <NavLink key={to} to={to} end={end} className={link}><Icon /> {label}</NavLink>

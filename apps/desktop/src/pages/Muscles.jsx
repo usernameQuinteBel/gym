@@ -7,7 +7,12 @@ import { RANGES, fmt, levelsFor, useTraining } from '../lib'
 import Segmented from '../components/Segmented'
 import MuscleViewer from '../components/MuscleViewer'
 
-const GROUP_ORDER = ['chest', 'shoulders', 'back', 'biceps', 'triceps', 'forearms', 'abs', 'glutes', 'quads', 'adductors', 'hamstrings', 'calves', 'neck']
+// Drie kolommen zoals in Figma (02 Spieren); kaarten zo hoog als hun inhoud
+const COLUMNS = [
+  ['chest', 'shoulders', 'back'],
+  ['biceps', 'triceps', 'forearms', 'abs', 'glutes'],
+  ['quads', 'adductors', 'hamstrings', 'calves', 'neck'],
+]
 
 export default function Muscles() {
   const navigate = useNavigate()
@@ -48,31 +53,35 @@ export default function Muscles() {
         <div className="muscles-layout">
           <MuscleViewer levels={d.levels} highlight={hover} onHover={setHover} onSelect={open} describe={describe} height="calc(100vh - 160px)" />
           <div className="muscle-groups">
-            {GROUP_ORDER.map((g) => {
-              const rows = d.rows.filter((r) => r.group === g)
-              if (!rows.length) return null
-              return (
-                <section key={g} className="muscle-group">
-                  <h2>{MUSCLES[g]}</h2>
-                  {rows.map((r) => (
-                    <button
-                      key={r.id}
-                      type="button"
-                      className={`muscle-row${hover === r.id ? ' active' : ''}`}
-                      onClick={() => open(r.id)}
-                      onMouseEnter={() => setHover(r.id)}
-                      onMouseLeave={() => setHover(null)}
-                      onFocus={() => setHover(r.id)}
-                      onBlur={() => setHover(null)}
-                    >
-                      <span className="nm" title={r.name}>{r.name}</span>
-                      <span className="meter"><i style={{ width: `${(r.perWeek / d.max) * 100}%` }} /></span>
-                      <span className="val">{fmt(r.perWeek, 1)}</span>
-                    </button>
-                  ))}
-                </section>
-              )
-            })}
+            {COLUMNS.map((col, i) => (
+              <div key={i} className="muscle-col">
+                {col.map((g) => {
+                  const rows = d.rows.filter((r) => r.group === g)
+                  if (!rows.length) return null
+                  return (
+                    <section key={g} className="muscle-group">
+                      <h2>{MUSCLES[g]}</h2>
+                      {rows.map((r) => (
+                        <button
+                          key={r.id}
+                          type="button"
+                          className={`muscle-row${hover === r.id ? ' active' : ''}`}
+                          onClick={() => open(r.id)}
+                          onMouseEnter={() => setHover(r.id)}
+                          onMouseLeave={() => setHover(null)}
+                          onFocus={() => setHover(r.id)}
+                          onBlur={() => setHover(null)}
+                        >
+                          <span className="nm" title={r.name}>{r.name}</span>
+                          <span className="meter"><i style={{ width: `${(r.perWeek / d.max) * 100}%` }} /></span>
+                          <span className="val">{fmt(r.perWeek, 1)}</span>
+                        </button>
+                      ))}
+                    </section>
+                  )
+                })}
+              </div>
+            ))}
           </div>
         </div>
       )}
