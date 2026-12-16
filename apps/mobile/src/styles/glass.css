@@ -288,8 +288,12 @@ img.thumb, .media img { filter: grayscale(1); }
 .sheet-body > *, .chips, .search, .segmented { flex-shrink: 0; }
 .chips { padding-top: 4px; padding-bottom: 6px; }
 .accent-row { flex-wrap: wrap; gap: 10px; padding-top: 10px; padding-bottom: 10px; }
-.swatches { display: flex; flex-wrap: wrap; gap: 8px; }
-.swatch-btn { width: 28px; height: 28px; padding: 0; border-radius: 50%; border: 2px solid var(--glass-border); cursor: pointer; transition: transform 0.15s; }
-.swatch-btn.ink { background: linear-gradient(135deg, #1C1C20 50%, #F2F2F4 50%); }
-.swatch-btn:active { transform: scale(0.9); }
-.swatch-btn.on { box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--label); }
+
+/* Accentkleur: één bolletje met een echte kleurkiezer */
+.accent-pick { display: flex; align-items: center; gap: 12px; justify-content: flex-end; }
+.color-dot { position: relative; width: 30px; height: 30px; flex-shrink: 0; border-radius: 50%; border: 2px solid var(--glass-border); box-shadow: 0 0 0 1px var(--line), 0 2px 8px rgba(0, 0, 0, 0.12); cursor: pointer; overflow: hidden; transition: transform 0.15s ease; }
+.color-dot.ink { background: linear-gradient(135deg, #1C1C20 50%, #F2F2F4 50%); }
+.color-dot:hover { transform: scale(1.08); }
+.color-dot input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; border: 0; padding: 0; cursor: pointer; }
+.accent-reset { border: 0; background: none; padding: 0; color: var(--secondary-label, var(--muted)); font: inherit; font-size: 15px; }
+.accent-row { flex-wrap: nowrap; justify-content: space-between; }

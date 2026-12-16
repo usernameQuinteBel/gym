@@ -306,11 +306,6 @@ button.section { font: inherit; color: inherit; text-align: left; }
 .goal-ask .range-inputs { display: inline-flex; align-items: center; gap: 6px; }
 
 /* Accentkleur kiezen */
-.swatches { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
-.swatch-btn { width: 26px; height: 26px; padding: 0; border-radius: 50%; border: 2px solid var(--glass-border); cursor: pointer; transition: transform var(--t-fast) var(--ease), box-shadow var(--t-fast) ease; }
-.swatch-btn.ink { background: linear-gradient(135deg, #1C1C20 50%, #F2F2F4 50%); }
-.swatch-btn:hover { transform: scale(1.12); }
-.swatch-btn.on { box-shadow: 0 0 0 2px var(--bg, #fff), 0 0 0 4px var(--text); }
 
 /* Spieren: kaarten in een raster, allemaal even groot */
 .muscle-groups { columns: auto; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: 1fr; gap: var(--gap, 16px); align-items: stretch; }
@@ -348,3 +343,10 @@ button.section { font: inherit; color: inherit; text-align: left; }
 .week-grid .week-col.section { padding: 12px 8px; }
 .week-col .day-pick { padding: 6px 20px 6px 8px; font-size: 14px; }
 .day-pick-wrap::after { right: 8px; width: 6px; height: 6px; }
+
+/* Accentkleur: één bolletje met een echte kleurkiezer */
+.accent-pick { display: flex; align-items: center; gap: 12px; justify-content: flex-end; }
+.color-dot { position: relative; width: 30px; height: 30px; flex-shrink: 0; border-radius: 50%; border: 2px solid var(--glass-border); box-shadow: 0 0 0 1px var(--line), 0 2px 8px rgba(0, 0, 0, 0.12); cursor: pointer; overflow: hidden; transition: transform 0.15s ease; }
+.color-dot.ink { background: linear-gradient(135deg, #1C1C20 50%, #F2F2F4 50%); }
+.color-dot:hover { transform: scale(1.08); }
+.color-dot input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; border: 0; padding: 0; cursor: pointer; }

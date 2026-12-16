@@ -33,14 +33,28 @@ export function getAccent() {
 }
 
 // Zet de kleurvariabelen; opnieuw aanroepen na een themawissel (licht/donker)
+// Tekstkleur op de accentkleur: zwart op lichte kleuren, wit op donkere
+export function inkFor(color) {
+  const [r, g, b] = hex(color).map((v) => { const c = v / 255; return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4 })
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.4 ? '#1C1C20' : '#FFFFFF'
+}
+
+// Geeft de echte kleur (#rrggbb) of null voor standaard grafiet
+export function accentColor(id = current) {
+  if (/^#[0-9a-f]{6}$/i.test(id ?? '')) return id
+  return ACCENTS.find((x) => x.id === id)?.color ?? null
+}
+
+// id is een #rrggbb-kleur uit de kleurkiezer, of een oude naam (blauw, …)
 export function applyAccent(id = current) {
-  const a = ACCENTS.find((x) => x.id === id) ?? ACCENTS[0]
+  const isHex = /^#[0-9a-f]{6}$/i.test(id ?? '')
+  const a = isHex ? { id: id.toLowerCase(), color: id.toLowerCase() } : (ACCENTS.find((x) => x.id === id) ?? ACCENTS[0])
   current = a.id
   try { localStorage.setItem(KEY, a.id) } catch { /* geen opslag */ }
   const root = document.documentElement
   VARS.forEach((v) => root.style.removeProperty(v))
   if (a.color) {
-    const ink = a.ink ?? '#FFFFFF'
+    const ink = a.ink ?? inkFor(a.color)
     root.style.setProperty('--accent', a.color)
     root.style.setProperty('--on-accent', ink)
     root.style.setProperty('--tint', a.color)

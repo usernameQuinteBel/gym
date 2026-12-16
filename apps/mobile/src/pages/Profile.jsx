@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { ACCENTS, applyAccent } from '@gym/shared/accent'
+import { accentColor, applyAccent } from '@gym/shared/accent'
 import { fetchTrainingData, recentRecords, startOfWeek, summarize, weeklySets } from '@gym/shared/stats'
 import { formatKg } from '@gym/shared'
 import { useAuth } from '@gym/shared/auth'
@@ -213,13 +213,12 @@ export default function Profile() {
             <PickerRow label="Weergave" value={theme} options={THEMES} onChange={(v) => { setTheme(v); setThemePreference(v) }} />
             <div className="row accent-row">
               <span className="row-main"><span className="row-title">Accentkleur</span></span>
-              <span className="swatches" role="radiogroup" aria-label="Accentkleur">
-                {ACCENTS.map((a) => (
-                  <button key={a.id} type="button" role="radio" aria-checked={(profile.accent_color ?? 'grafiet') === a.id} aria-label={a.name}
-                    className={'swatch-btn' + ((profile.accent_color ?? 'grafiet') === a.id ? ' on' : '') + (a.color ? '' : ' ink')}
-                    style={a.color ? { background: a.color } : undefined}
-                    onClick={() => { applyAccent(a.id); save({ accent_color: a.id }) }} />
-                ))}
+              <span className="accent-pick">
+                {accentColor(profile.accent_color ?? 'grafiet') && <button type="button" className="accent-reset" onClick={() => { applyAccent('grafiet'); save({ accent_color: 'grafiet' }) }}>Standaard</button>}
+                <label className={'color-dot' + (accentColor(profile.accent_color ?? 'grafiet') ? '' : ' ink')} style={accentColor(profile.accent_color ?? 'grafiet') ? { background: accentColor(profile.accent_color) } : undefined}>
+                  <input type="color" value={accentColor(profile.accent_color ?? 'grafiet') ?? '#7c5cff'} aria-label="Accentkleur kiezen"
+                    onChange={(e) => { const c = e.target.value; applyAccent(c); clearTimeout(window.__accentT); window.__accentT = setTimeout(() => save({ accent_color: c }), 500) }} />
+                </label>
               </span>
             </div>
           </div>

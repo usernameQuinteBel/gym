@@ -1,10 +1,10 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useAuth } from '@gym/shared/auth'
 import { getThemePreference, setThemePreference } from '@gym/shared/theme'
 import { clearCoachMessages } from '@gym/shared/coach'
 import GoalEditor from '@gym/shared/goal'
 import Segmented from '../components/Segmented'
-import { ACCENTS, applyAccent } from '@gym/shared/accent'
+import { accentColor, applyAccent } from '@gym/shared/accent'
 import { getGlassWindow, setGlassWindow } from '../native'
 
 const CATS = [
@@ -34,7 +34,14 @@ export default function Settings() {
   const [newSupp, setNewSupp] = useState('')
   const [glass, setGlass] = useState(getGlassWindow)
   const native = typeof window !== 'undefined' && '__TAURI_INTERNALS__' in window
-  const accent = profile?.accent_color ?? 'grafiet'
+  const [accent, setAccent] = useState(() => accentColor(profile?.accent_color ?? 'grafiet'))
+  const accentTimer = useRef(null)
+  const pickAccent = (c) => {
+    setAccent(c)
+    applyAccent(c ?? 'grafiet')
+    clearTimeout(accentTimer.current)
+    accentTimer.current = setTimeout(() => set({ accent_color: c ?? 'grafiet' }), 400)
+  }
 
   useEffect(() => { setDrink(profile?.drink_name ?? 'Yanga') }, [profile?.drink_name])
 
@@ -74,13 +81,11 @@ export default function Settings() {
                 <Segmented label="Thema" value={theme} onChange={(v) => { setTheme(v); setThemePreference(v) }}
                   options={[{ value: 'system', label: 'Systeem' }, { value: 'light', label: 'Licht' }, { value: 'dark', label: 'Donker' }]} />)}
               {row('Accentkleur', 'Voor knoppen, keuzes en getrainde spieren',
-                <div className="swatches" role="radiogroup" aria-label="Accentkleur">
-                  {ACCENTS.map((a) => (
-                    <button key={a.id} type="button" role="radio" aria-checked={accent === a.id} title={a.name}
-                      className={'swatch-btn' + (accent === a.id ? ' on' : '') + (a.color ? '' : ' ink')}
-                      style={a.color ? { background: a.color } : undefined}
-                      onClick={() => { applyAccent(a.id); set({ accent_color: a.id }) }} />
-                  ))}
+                <div className="accent-pick">
+                  {accent && <button type="button" className="btn btn-plain" onClick={() => pickAccent(null)}>Standaard</button>}
+                  <label className={'color-dot' + (accent ? '' : ' ink')} style={accent ? { background: accent } : undefined} title="Kies een kleur">
+                    <input type="color" value={accent ?? '#7c5cff'} aria-label="Accentkleur kiezen" onChange={(e) => pickAccent(e.target.value)} />
+                  </label>
                 </div>)}
               {native && row('Doorschijnend venster', 'Windows vervaagt je bureaublad achter de app',
                 <Switch label="Doorschijnend venster" checked={glass} onChange={(v) => { setGlass(v); setGlassWindow(v) }} />)}
