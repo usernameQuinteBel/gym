@@ -2,22 +2,23 @@ import { Link } from 'react-router-dom'
 import { WINDOWS_DOWNLOAD } from '../downloads'
 import { AppVideo, ArrowIcon, WindowsIcon, useReveal } from '../components/Media'
 import { CountUp, Tilt, Words, useScrollVars } from '../components/Motion'
+import { Showcase, Story } from '../components/Story'
 
-const FEATURES = [
+const STORY = [
   {
-    title: 'Per spier, niet per spiergroep',
+    short: 'Spieren', title: 'Per spier, niet per spiergroep',
     text: 'Bovenste borst, zijkant van je schouder en onderrug staan apart. Beweeg over een spier en het 3D-lichaam toont waar hij zit en hoeveel sets hij deze week kreeg.',
     video: '/media/spieren.mp4', poster: '/media/spieren.webp', label: 'Over de spieren bewegen, het 3D-lichaam kleurt mee',
   },
   {
-    title: 'Je schema komt uit Hevy',
+    short: 'Schema', title: 'Je schema komt uit Hevy',
     text: 'Gym leest welke workouts je op welke dag doet en toont ze als sjablonen. Per workout zie je welke spieren weinig sets krijgen, met oefeningen om toe te voegen.',
     video: '/media/schema.mp4', poster: '/media/schema.webp', label: 'Door de week klikken op de schemapagina',
   },
   {
-    title: 'Zie of je sterker wordt',
+    short: 'Groei', title: 'Zie of je sterker wordt',
     text: 'Je geschatte max per spiergroep, je werksets per week en je records. Achter elk icoontje staat in één zin hoe het berekend wordt.',
-    video: '/media/nav.mp4', poster: '/media/nav.webp', label: 'Van het menu naar de groeipagina',
+    video: '/media/groei.mp4', poster: '/media/groei.webp', label: 'De groeipagina met kracht per spiergroep',
   },
 ]
 
@@ -60,19 +61,10 @@ export default function Home() {
         <div><CountUp to={30} suffix=" dagen" /><span>terugkijken, of alleen deze week</span></div>
       </section>
 
-      <section className="features">
-        {FEATURES.map((f, i) => (
-          <article key={f.title} className={'feature reveal' + (i % 2 ? ' flip' : '')}>
-            <div className="feature-text">
-              <h2>{f.title}</h2>
-              <p>{f.text}</p>
-            </div>
-            <div className="feature-media" data-scroll="enter">
-              <AppVideo src={f.video} poster={f.poster} label={f.label} />
-            </div>
-          </article>
-        ))}
-      </section>
+      <Showcase src="/media/nav.mp4" poster="/img/app-home.webp" label="Het startscherm van Gym en het menu"
+        title="Alles op één scherm" text="Je lichaam, je week en je laatste workout, meteen als je de app opent." />
+
+      <Story steps={STORY} />
 
       <section className="how" data-scroll="through">
         <h2 className="reveal">Zo komen je workouts binnen</h2>
