@@ -1,5 +1,7 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
-import { AuthProvider } from '@gym/shared/auth'
+import { useEffect } from 'react'
+import { AuthProvider, useAuth } from '@gym/shared/auth'
+import { applyAccent } from '@gym/shared/accent'
 import ProtectedRoute from './components/ProtectedRoute'
 import Login from './pages/Login'
 import Register from './pages/Register'
@@ -17,6 +19,7 @@ import Placeholder from './pages/Placeholder'
 export default function App() {
   return (
     <AuthProvider>
+      <AccentSync />
       <BrowserRouter>
         <Routes>
           <Route path="/login" element={<Login />} />
@@ -46,4 +49,11 @@ export default function App() {
       </BrowserRouter>
     </AuthProvider>
   )
+}
+
+// Accentkleur uit je profiel toepassen (dezelfde als in de pc-app)
+function AccentSync() {
+  const { profile } = useAuth()
+  useEffect(() => { if (profile?.accent_color) applyAccent(profile.accent_color) }, [profile?.accent_color])
+  return null
 }

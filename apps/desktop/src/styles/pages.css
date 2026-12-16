@@ -298,3 +298,53 @@ button.section { font: inherit; color: inherit; text-align: left; }
 
 /* Zijbalk zonder logo: naam op de lijn van de menutekst */
 .brand { padding-left: 13px; font-size: 16px; font-weight: 700; letter-spacing: -0.01em; }
+
+/* Coach: vraag naar doel en rep-bereik als die nog ontbreken */
+.goal-ask { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; padding: 14px 16px; border-radius: 16px; background: var(--glass-strong); border: 1px solid var(--glass-border); animation: pop var(--t) var(--ease) both; }
+.goal-ask > div { display: flex; flex-direction: column; gap: 2px; flex: 1 1 260px; }
+.goal-ask .text-input input { width: 220px; }
+.goal-ask .range-inputs { display: inline-flex; align-items: center; gap: 6px; }
+
+/* Accentkleur kiezen */
+.swatches { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
+.swatch-btn { width: 26px; height: 26px; padding: 0; border-radius: 50%; border: 2px solid var(--glass-border); cursor: pointer; transition: transform var(--t-fast) var(--ease), box-shadow var(--t-fast) ease; }
+.swatch-btn.ink { background: linear-gradient(135deg, #1C1C20 50%, #F2F2F4 50%); }
+.swatch-btn:hover { transform: scale(1.12); }
+.swatch-btn.on { box-shadow: 0 0 0 2px var(--bg, #fff), 0 0 0 4px var(--text); }
+
+/* Spieren: kaarten in een raster, allemaal even groot */
+.muscle-groups { columns: auto; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: 1fr; gap: var(--gap, 16px); align-items: stretch; }
+.muscle-group { margin: 0; display: flex; flex-direction: column; justify-content: flex-start; min-height: 0; }
+@media (max-width: 1280px) { .muscle-groups { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* Schema: dagen van de split */
+.split-days { gap: 12px; padding: 18px 20px; }
+.split-days-head { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.split-days-head h2 { margin: 0; font-size: 15px; }
+.split-day-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px; }
+.split-day { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto; column-gap: 8px; row-gap: 2px; align-items: center; padding: 10px 10px 10px 14px; border-radius: 14px; background: var(--glass-strong); border: 1px solid var(--glass-border); transition: box-shadow var(--t-fast) ease, border-color var(--t-fast) ease; }
+.split-day.on { box-shadow: 0 0 0 1.5px var(--accent); }
+.split-day .btn { grid-row: 1 / span 2; grid-column: 2; height: 32px; }
+.split-day-name { grid-column: 1; min-width: 0; padding: 2px 6px; margin-left: -6px; border: 1px solid transparent; border-radius: 8px; background: transparent; color: var(--text); font: inherit; font-size: 15px; font-weight: 600; transition: background-color var(--t-fast) ease, border-color var(--t-fast) ease; }
+.split-day-name:hover { background: var(--hover); }
+.split-day-name:focus { outline: none; border-color: var(--accent); background: var(--surface); }
+.split-day-meta { grid-column: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Weekdag-keuze als duidelijke knop met pijltje */
+.day-pick-wrap { position: relative; display: block; }
+.day-pick-wrap::after { content: ''; position: absolute; right: 10px; top: 50%; width: 7px; height: 7px; margin-top: -5px; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted); transform: rotate(45deg); pointer-events: none; }
+.day-pick { padding: 6px 26px 6px 10px; font-size: 15px; border: 1px solid var(--glass-border); background: var(--glass-strong); border-radius: 10px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.day-pick option { background: var(--bg); color: var(--text); }
+
+/* Pop-up: dekkend paneel en donkerdere achtergrond, zodat het goed leesbaar is */
+.drawer-backdrop { background: rgba(10, 10, 14, 0.42); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
+.drawer { background: var(--bg); border-color: var(--line); box-shadow: 0 24px 80px rgba(0, 0, 0, 0.28), 0 2px 6px rgba(0, 0, 0, 0.1); -webkit-backdrop-filter: none; backdrop-filter: none; width: min(520px, 92vw); }
+.drawer .day-muscles { padding: 8px 12px; border-radius: 10px; background: var(--surface); border: 1px solid var(--line); }
+.split-days { display: flex; flex-direction: column; align-items: stretch; }
+.split-day-list { width: 100%; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+.day-pick-wrap, .week-col .day-pick { width: 100%; display: block; }
+.week-col .day-pick { box-sizing: border-box; min-width: 0; }
+.week-grid { gap: 8px; }
+.week-grid .week-col.section { padding: 12px 8px; }
+.week-col .day-pick { padding: 6px 20px 6px 8px; font-size: 14px; }
+.day-pick-wrap::after { right: 8px; width: 6px; height: 6px; }

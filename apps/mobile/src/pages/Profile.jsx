@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { ACCENTS, applyAccent } from '@gym/shared/accent'
 import { fetchTrainingData, recentRecords, startOfWeek, summarize, weeklySets } from '@gym/shared/stats'
 import { formatKg } from '@gym/shared'
 import { useAuth } from '@gym/shared/auth'
@@ -210,6 +211,17 @@ export default function Profile() {
           <p className="group-header">App</p>
           <div className="group">
             <PickerRow label="Weergave" value={theme} options={THEMES} onChange={(v) => { setTheme(v); setThemePreference(v) }} />
+            <div className="row accent-row">
+              <span className="row-main"><span className="row-title">Accentkleur</span></span>
+              <span className="swatches" role="radiogroup" aria-label="Accentkleur">
+                {ACCENTS.map((a) => (
+                  <button key={a.id} type="button" role="radio" aria-checked={(profile.accent_color ?? 'grafiet') === a.id} aria-label={a.name}
+                    className={'swatch-btn' + ((profile.accent_color ?? 'grafiet') === a.id ? ' on' : '') + (a.color ? '' : ' ink')}
+                    style={a.color ? { background: a.color } : undefined}
+                    onClick={() => { applyAccent(a.id); save({ accent_color: a.id }) }} />
+                ))}
+              </span>
+            </div>
           </div>
         </div>
 

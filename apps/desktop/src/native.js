@@ -1,7 +1,11 @@
-// Windows-app (Tauri): doorschijnend venster.
-// Windows vervaagt het bureaublad achter het venster (blur-effect, blijft ook
-// aan als het venster niet actief is). De lichte of donkere tint komt uit de CSS,
-// zodat tekst altijd leesbaar blijft.
+// Windows-app (Tauri). Standaard een gewoon venster met de grijze achtergrond van de app.
+// Met "Doorschijnend venster" in Instellingen vervaagt Windows het bureaublad erachter.
+
+const KEY = 'glassWindow'
+
+export function getGlassWindow() {
+  try { return localStorage.getItem(KEY) === '1' } catch { return false }
+}
 
 function currentTheme() {
   const forced = document.documentElement.dataset.theme
@@ -9,24 +13,36 @@ function currentTheme() {
   return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
 }
 
+let applyNow = null
+
+export async function setGlassWindow(on) {
+  try { localStorage.setItem(KEY, on ? '1' : '0') } catch { /* geen opslag */ }
+  await applyNow?.(true)
+}
+
 export async function setupNativeWindow() {
   if (!('__TAURI_INTERNALS__' in window)) return
-  document.documentElement.classList.add('native')
+  const root = document.documentElement
+  root.classList.add('native')
   const { getCurrentWindow } = await import('@tauri-apps/api/window')
   const win = getCurrentWindow()
   let last = null
-  const apply = async () => {
+  applyNow = async (force = false) => {
     const theme = currentTheme()
-    if (theme === last) return
-    last = theme
+    const glass = getGlassWindow()
+    const key = `${theme}|${glass}`
+    if (key === last && !force) return
+    last = key
+    root.classList.toggle('native-glass', glass)
     try {
-      await win.setEffects({ effects: ['blur'], color: [0, 0, 0, 0] })
+      if (glass) await win.setEffects({ effects: ['blur'], color: [0, 0, 0, 0] })
+      else await win.clearEffects()
       await win.setTheme(theme)
     } catch (e) {
       console.warn('Venster-effect niet gezet', e)
     }
   }
-  apply()
-  window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', apply)
-  new MutationObserver(apply).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] })
+  applyNow()
+  window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => applyNow())
+  new MutationObserver(() => applyNow()).observe(root, { attributes: true, attributeFilter: ['data-theme'] })
 }

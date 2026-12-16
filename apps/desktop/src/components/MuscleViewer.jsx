@@ -269,9 +269,10 @@ export default function MuscleViewer({ levels = {}, focus = null, onSelect, onHo
     const mq = window.matchMedia('(prefers-color-scheme: dark)')
     const re = () => stateRef.current.applyColors?.()
     mq.addEventListener('change', re)
+    window.addEventListener('accentchange', re)
     const obs = new MutationObserver(re)
     obs.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] })
-    return () => { mq.removeEventListener('change', re); obs.disconnect() }
+    return () => { mq.removeEventListener('change', re); window.removeEventListener('accentchange', re); obs.disconnect() }
   }, [])
 
   return (

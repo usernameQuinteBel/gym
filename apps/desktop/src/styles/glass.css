@@ -261,24 +261,24 @@ h1 { letter-spacing: -0.02em; }
 
 /* Windows-app: venster met Acrylic-effect. Geen eigen achtergrond,
    kaarten doorzichtiger zodat het bureaublad doorschijnt. */
-.native body { background: transparent !important; }
+.native-glass body { background: transparent !important; }
 /* Tint over het vervaagde bureaublad: doorzichtig, maar tekst blijft leesbaar */
-html.native { background: rgba(240, 240, 243, 0.42) !important; }
-@media (prefers-color-scheme: dark) { html.native:not([data-theme='light']) { background: rgba(8, 8, 10, 0.5) !important; } }
-html.native[data-theme='dark'] { background: rgba(8, 8, 10, 0.5) !important; }
-:root.native {
+html.native-glass { background: rgba(240, 240, 243, 0.42) !important; }
+@media (prefers-color-scheme: dark) { html.native-glass:not([data-theme='light']) { background: rgba(8, 8, 10, 0.5) !important; } }
+html.native-glass[data-theme='dark'] { background: rgba(8, 8, 10, 0.5) !important; }
+:root.native-glass {
   --glass: rgba(255, 255, 255, 0.34);
   --glass-strong: rgba(255, 255, 255, 0.6);
   --glass-border: rgba(255, 255, 255, 0.7);
 }
 @media (prefers-color-scheme: dark) {
-  :root.native:not([data-theme='light']) {
+  :root.native-glass:not([data-theme='light']) {
     --glass: rgba(255, 255, 255, 0.04);
     --glass-strong: rgba(28, 28, 32, 0.6);
     --glass-border: rgba(255, 255, 255, 0.1);
   }
 }
-:root.native[data-theme='dark'] {
+:root.native-glass[data-theme='dark'] {
   --glass: rgba(255, 255, 255, 0.04);
   --glass-strong: rgba(28, 28, 32, 0.6);
   --glass-border: rgba(255, 255, 255, 0.1);
@@ -308,7 +308,7 @@ html.native[data-theme='dark'] { background: rgba(8, 8, 10, 0.5) !important; }
 .native .auth { min-height: calc(100vh - 36px); margin-top: 36px; }
 .native .coach-layout, .native .photos-layout { height: calc(100vh - 186px); }
 
-:root.native {
+:root.native-glass {
   --glass: rgba(255, 255, 255, 0.55);
   --glass-strong: rgba(255, 255, 255, 0.78);
   --glass-border: rgba(255, 255, 255, 0.75);
@@ -316,7 +316,7 @@ html.native[data-theme='dark'] { background: rgba(8, 8, 10, 0.5) !important; }
   --active: rgba(255, 255, 255, 0.85);
 }
 @media (prefers-color-scheme: dark) {
-  :root.native:not([data-theme='light']) {
+  :root.native-glass:not([data-theme='light']) {
     --glass: rgba(18, 18, 21, 0.55);
     --glass-strong: rgba(28, 28, 32, 0.78);
     --glass-border: rgba(255, 255, 255, 0.1);
@@ -324,7 +324,7 @@ html.native[data-theme='dark'] { background: rgba(8, 8, 10, 0.5) !important; }
     --active: rgba(255, 255, 255, 0.13);
   }
 }
-:root.native[data-theme='dark'] {
+:root.native-glass[data-theme='dark'] {
   --glass: rgba(18, 18, 21, 0.55);
   --glass-strong: rgba(28, 28, 32, 0.78);
   --glass-border: rgba(255, 255, 255, 0.1);

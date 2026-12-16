@@ -19,17 +19,6 @@
         "minHeight": 680,
         "center": true,
         "transparent": true,
-        "windowEffects": {
-          "effects": [
-            "blur"
-          ],
-          "color": [
-            0,
-            0,
-            0,
-            0
-          ]
-        },
         "decorations": false,
         "shadow": true
       }

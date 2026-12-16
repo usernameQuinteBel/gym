@@ -11,7 +11,7 @@ const GROUP_ORDER = ['chest', 'shoulders', 'back', 'biceps', 'triceps', 'forearm
 
 export default function Muscles() {
   const navigate = useNavigate()
-  const [days, setDays] = useState(30)
+  const [days, setDays] = useState(7)
   const [hover, setHover] = useState(null)
   const { sessions, error } = useTraining(days)
   const weeks = days / 7

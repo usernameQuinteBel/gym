@@ -18,7 +18,7 @@ function greeting(h = new Date().getHours()) {
 export default function Home() {
   const navigate = useNavigate()
   const { profile } = useAuth()
-  const [range, setRange] = useState(30)
+  const [range, setRange] = useState(7)
   const { sessions, error } = useTraining(365)
 
   const levels = useMemo(() => {

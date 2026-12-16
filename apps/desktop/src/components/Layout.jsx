@@ -1,4 +1,5 @@
-import { useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { applyAccent } from '@gym/shared/accent'
 import { NavLink, Navigate, Outlet, useLocation } from 'react-router-dom'
 import { useAuth } from '@gym/shared/auth'
 import { BodyIcon, ChatIcon, PhotoIcon, DumbbellIcon, GrowthIcon, HistoryIcon, OverviewIcon, SchemaIcon, SettingsIcon } from './Icons'
@@ -28,6 +29,9 @@ export default function Layout() {
   const sideRef = useRef(null)
   const [active, setActive] = useState(null)
   const [hover, setHover] = useState(null)
+
+  // Accentkleur uit je profiel (zelfde op de site en in de app)
+  useEffect(() => { if (profile?.accent_color) applyAccent(profile.accent_color) }, [profile?.accent_color])
 
   // Actieve markering schuift naar de link van de huidige pagina
   useLayoutEffect(() => {

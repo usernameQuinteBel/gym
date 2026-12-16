@@ -7,9 +7,11 @@ import './styles/pages.css'
 import './styles/motion.css'
 
 import { setupNativeWindow } from './native'
+import { initAccent } from '@gym/shared/accent'
 
-// In de Windows-app (Tauri) is het venster doorschijnend: bureaublad schemert door
+// Windows-app: eigen titelbalk, venster eventueel doorschijnend
 setupNativeWindow()
+initAccent()
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>

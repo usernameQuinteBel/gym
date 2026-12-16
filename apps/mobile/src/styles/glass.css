@@ -287,3 +287,9 @@ img.thumb, .media img { filter: grayscale(1); }
 /* Sheet: knoppenrijen en zoekveld nooit samendrukken (anders worden chips afgesneden) */
 .sheet-body > *, .chips, .search, .segmented { flex-shrink: 0; }
 .chips { padding-top: 4px; padding-bottom: 6px; }
+.accent-row { flex-wrap: wrap; gap: 10px; padding-top: 10px; padding-bottom: 10px; }
+.swatches { display: flex; flex-wrap: wrap; gap: 8px; }
+.swatch-btn { width: 28px; height: 28px; padding: 0; border-radius: 50%; border: 2px solid var(--glass-border); cursor: pointer; transition: transform 0.15s; }
+.swatch-btn.ink { background: linear-gradient(135deg, #1C1C20 50%, #F2F2F4 50%); }
+.swatch-btn:active { transform: scale(0.9); }
+.swatch-btn.on { box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--label); }

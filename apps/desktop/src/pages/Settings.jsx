@@ -4,6 +4,8 @@ import { getThemePreference, setThemePreference } from '@gym/shared/theme'
 import { clearCoachMessages } from '@gym/shared/coach'
 import GoalEditor from '@gym/shared/goal'
 import Segmented from '../components/Segmented'
+import { ACCENTS, applyAccent } from '@gym/shared/accent'
+import { getGlassWindow, setGlassWindow } from '../native'
 
 const CATS = [
   ['weergave', 'Weergave', 'Licht, donker of zoals Windows.'],
@@ -30,6 +32,9 @@ export default function Settings() {
   const [error, setError] = useState('')
   const [cleared, setCleared] = useState(false)
   const [newSupp, setNewSupp] = useState('')
+  const [glass, setGlass] = useState(getGlassWindow)
+  const native = typeof window !== 'undefined' && '__TAURI_INTERNALS__' in window
+  const accent = profile?.accent_color ?? 'grafiet'
 
   useEffect(() => { setDrink(profile?.drink_name ?? 'Yanga') }, [profile?.drink_name])
 
@@ -63,9 +68,24 @@ export default function Settings() {
         <section className="section settings-panel" key={cat}>
           <div><h2 className="panel-title">{title}</h2><p className="muted small">{sub}</p></div>
 
-          {cat === 'weergave' && row('Thema', null,
-            <Segmented label="Thema" value={theme} onChange={(v) => { setTheme(v); setThemePreference(v) }}
-              options={[{ value: 'system', label: 'Systeem' }, { value: 'light', label: 'Licht' }, { value: 'dark', label: 'Donker' }]} />)}
+          {cat === 'weergave' && (
+            <>
+              {row('Thema', null,
+                <Segmented label="Thema" value={theme} onChange={(v) => { setTheme(v); setThemePreference(v) }}
+                  options={[{ value: 'system', label: 'Systeem' }, { value: 'light', label: 'Licht' }, { value: 'dark', label: 'Donker' }]} />)}
+              {row('Accentkleur', 'Voor knoppen, keuzes en getrainde spieren',
+                <div className="swatches" role="radiogroup" aria-label="Accentkleur">
+                  {ACCENTS.map((a) => (
+                    <button key={a.id} type="button" role="radio" aria-checked={accent === a.id} title={a.name}
+                      className={'swatch-btn' + (accent === a.id ? ' on' : '') + (a.color ? '' : ' ink')}
+                      style={a.color ? { background: a.color } : undefined}
+                      onClick={() => { applyAccent(a.id); set({ accent_color: a.id }) }} />
+                  ))}
+                </div>)}
+              {native && row('Doorschijnend venster', 'Windows vervaagt je bureaublad achter de app',
+                <Switch label="Doorschijnend venster" checked={glass} onChange={(v) => { setGlass(v); setGlassWindow(v) }} />)}
+            </>
+          )}
 
           {cat === 'workout' && (
             <GoalEditor profile={profile} onSave={save} render={({ nameInput, minInput, maxInput, error: err }) => (

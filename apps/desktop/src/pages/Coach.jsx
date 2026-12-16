@@ -7,6 +7,7 @@ import {
   listCoachMessages, listProgressPhotos, uploadProgressPhoto,
 } from '@gym/shared/coach'
 import { useTraining } from '../lib'
+import GoalEditor from '@gym/shared/goal'
 import { MUSCLES } from '@gym/shared'
 import { muscleLoad, strengthChange } from '@gym/shared/stats'
 import { getActiveSplit } from '@gym/shared/splits'
@@ -15,7 +16,8 @@ import { SignedImg } from './Photos'
 const dateFmt = new Intl.DateTimeFormat('nl-BE', { day: 'numeric', month: 'short', year: 'numeric' })
 
 export default function Coach() {
-  const { user, profile } = useAuth()
+  const { user, profile, updateProfile } = useAuth()
+  const needsGoal = profile && (!profile.goal_name || profile.goal_rep_min == null || profile.goal_rep_max == null)
   const location = useLocation()
   const { sessions } = useTraining(365)
   const [messages, setMessages] = useState(null)
@@ -104,6 +106,19 @@ export default function Coach() {
 
       <div className="coach-layout">
       <section className="chat-card">
+      {needsGoal && (
+        <GoalEditor profile={profile} onSave={updateProfile} render={({ nameInput, minInput, maxInput, error: err }) => (
+          <div className="goal-ask">
+            <div>
+              <strong>Wat is je doel?</strong>
+              <span className="muted small">De coach stemt zijn advies af op je doel en het aantal herhalingen.</span>
+            </div>
+            <span className="text-input">{nameInput}</span>
+            <span className="range-inputs">{minInput}<span className="muted">–</span>{maxInput}<span className="muted small">reps</span></span>
+            {err && <p className="error">{err}</p>}
+          </div>
+        )} />
+      )}
       <div className="chat" ref={listRef}>
         {!messages && !error && <div className="loading"><div className="spinner" /></div>}
         {messages?.map((m) => (

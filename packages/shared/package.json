@@ -13,7 +13,8 @@
     "./goal": "./src/GoalEditor.jsx",
     "./splits": "./src/splits.js",
     "./coach": "./src/coach.js",
-    "./machines": "./src/machines.js"
+    "./machines": "./src/machines.js",
+    "./accent": "./src/accent.js"
   },
   "peerDependencies": {
     "react": "*",

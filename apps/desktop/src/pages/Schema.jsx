@@ -170,6 +170,24 @@ export default function Schema() {
       {ready && draft && week && !choosing && (
         <div className="schema-layout">
           <div className="schema-main">
+            <section className="section split-days">
+              <div className="split-days-head">
+                <h2>Dagen van {draft.name}</h2>
+                <span className="muted small">Kies hieronder per weekdag welke dag je traint</span>
+              </div>
+              <ul className="split-day-list">
+                {draft.days.map((d, i) => (
+                  <li key={d.key} className={'split-day' + (i === focusIdx ? ' on' : '')}>
+                    <input className="split-day-name" value={d.name} maxLength={80} aria-label={`Naam van dag ${i + 1}`}
+                      onFocus={() => setFocusIdx(i)} onChange={(e) => editDay(d.key, (x) => ({ ...x, name: e.target.value }))} />
+                    <span className="muted small split-day-meta">
+                      {d.muscles.length ? d.muscles.map((g) => MUSCLES[g]).join(', ') : 'Geen spiergroepen'} · {d.items.length} {d.items.length === 1 ? 'oefening' : 'oefeningen'}
+                    </span>
+                    <button type="button" className="btn btn-plain" onClick={() => { setFocusIdx(i); setOpenKey(d.key) }}>Bewerken</button>
+                  </li>
+                ))}
+              </ul>
+            </section>
             <div className="week-grid">
               {WEEKDAYS.map((wd, w) => {
                 const idx = week[w]
@@ -178,10 +196,12 @@ export default function Schema() {
                   <div key={wd} className={'week-col section' + (idx != null && idx === focusIdx ? ' selected' : '') + (day ? '' : ' rest')}
                     onClick={() => { if (day) { setFocusIdx(idx); setOpenKey(day.key) } }}>
                     <span className="kpi-label">{wd}</span>
+                    <span className="day-pick-wrap">
                     <select className="day-pick" value={idx ?? ''} onClick={(e) => e.stopPropagation()} onChange={(e) => setDayAt(w, e.target.value === '' ? null : Number(e.target.value))} aria-label={`Dag op ${wd}`}>
                       {draft.days.map((d, i) => <option key={d.key} value={i}>{d.name}</option>)}
                       <option value="">Rust</option>
                     </select>
+                    </span>
                     {day && (
                       <ul className="week-items">
                         {day.items.map((it) => (
@@ -234,6 +254,7 @@ export default function Schema() {
         </div>
       )}
 
+      {openDay && <EscClose onClose={() => setOpenKey(null)} />}
       {openDay && (
         <div className="drawer-backdrop" onClick={() => setOpenKey(null)}>
           <div className="drawer" onClick={(e) => e.stopPropagation()} role="dialog" aria-label={openDay.name}>
@@ -273,6 +294,15 @@ export default function Schema() {
       )}
     </div>
   )
+}
+
+function EscClose({ onClose }) {
+  useEffect(() => {
+    const k = (e) => { if (e.key === 'Escape') onClose() }
+    window.addEventListener('keydown', k)
+    return () => window.removeEventListener('keydown', k)
+  }, [onClose])
+  return null
 }
 
 const WEEKDAYS = ['Maandag', 'Dinsdag', 'Woensdag', 'Donderdag', 'Vrijdag', 'Zaterdag', 'Zondag']
