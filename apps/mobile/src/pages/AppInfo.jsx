@@ -1,15 +1,15 @@
 import { Link } from 'react-router-dom'
 import { WINDOWS_DOWNLOAD } from '../downloads'
+import { AppShot, WindowsIcon } from '../components/Media'
 
 const PARTS = [
   ['Home', 'Het 3D-lichaam kleurt per spier volgens het aantal sets van de laatste 7 of 30 dagen. Ernaast staan je kalender, de cijfers van deze week en je laatste workout.'],
-  ['Spieren', 'Bijna 40 spieren met hun sets per week. Klik op een spier en je ziet het volume, hoe je kracht de laatste 12 weken veranderde en met welke oefeningen je hem traint.'],
-  ['Oefeningen', 'Ongeveer 870 oefeningen met foto’s en uitleg. Je kan ook zoeken op toestel: kies de fly-machine en je ziet zowel de fly voor je borst als de reverse fly voor je achterste schouders.'],
+  ['Spieren', '39 spieren met hun sets per week. Klik op een spier en je ziet het volume, hoe je kracht de laatste 12 weken veranderde en welke oefeningen hem vooral trainen.'],
   ['Groei', 'Je kracht per spiergroep, je werksets per week, je records en de oefeningen waarin je het meest vooruitgaat.'],
-  ['Schema', 'Kies een split of maak er zelf een. Je verdeelt de dagen over de week, en per dag krijg je voorstellen voor spieren die weinig sets krijgen.'],
+  ['Schema', 'Gym leest uit Hevy welke workouts je op welke dag doet. Per workout zie je de oefeningen, sets en kilo’s, en welke spieren weinig sets krijgen.'],
   ['Workouts', 'Alles wat je gedaan hebt, per dag, met de sets, de kilo’s en je records.'],
-  ['Foto’s', 'Voortgangsfoto’s naast elkaar. De AI-coach schrijft bij elke foto wat goed gaat en wat beter kan, en kijkt daarvoor ook naar je trainingen.'],
-  ['Coach', 'Een chat met een AI-coach die je trainingen, je doel en je rep-bereik kent. Vraag bijvoorbeeld waarom je bench niet meer stijgt.'],
+  ['Foto’s', 'Voortgangsfoto’s naast elkaar. De AI-coach schrijft bij elke foto wat goed gaat en wat beter kan aan je lichaam.'],
+  ['Coach', 'Een chat met een AI-coach die je trainingen, je doel en je rep-bereik kent. Vraag bijvoorbeeld welk gewicht je nu pakt op de bench.'],
   ['Instellingen', 'Licht of donker, een eigen accentkleur, je doel en rep-bereik, je supplementen en de koppeling met Hevy.'],
 ]
 
@@ -28,15 +28,16 @@ export default function AppInfo() {
         ))}
       </dl>
 
-      <img className="shot" src="/img/app-oefeningen.webp" loading="lazy" width="1360" height="840" alt="Oefeningenpagina met foto’s per oefening" />
+      <AppShot src="/img/app-home.webp" alt="Startscherm van Gym met het 3D-lichaam en de workouts van deze week" />
 
       <h2>Installeren</h2>
       <ol className="steps-plain">
-        <li><a href={WINDOWS_DOWNLOAD}>Download de installer</a> (Gym-Windows-setup.exe).</li>
+        <li>Download de installer (Gym-Windows-setup.exe).</li>
         <li>Open het bestand. Toont Windows een blauw venster “Windows heeft uw pc beschermd”, klik dan op <b>Meer informatie</b> en daarna op <b>Toch uitvoeren</b>. Dat komt omdat de app niet bij Microsoft geregistreerd is.</li>
         <li>Log in met het account dat je op deze site <a href="/registreren">maakt</a>.</li>
         <li><Link to="/hevy">Koppel Hevy</Link> zodat je workouts binnenkomen.</li>
       </ol>
+      <div className="actions"><a className="btn btn-primary btn-big" href={WINDOWS_DOWNLOAD}><WindowsIcon /> Download voor Windows</a></div>
     </article>
   )
 }

@@ -1,23 +1,30 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { useAuth } from '@gym/shared/auth'
 import { WINDOWS_DOWNLOAD } from '../downloads'
+import { WindowsIcon } from './Media'
 
 export default function Layout() {
   const { session } = useAuth()
   const { pathname } = useLocation()
   useEffect(() => { window.scrollTo(0, 0) }, [pathname])
+  const [scrolled, setScrolled] = useState(false)
+  useEffect(() => {
+    const on = () => setScrolled(window.scrollY > 8)
+    on(); window.addEventListener('scroll', on, { passive: true })
+    return () => window.removeEventListener('scroll', on)
+  }, [])
 
   return (
     <>
-      <header className="top">
+      <header className={'top' + (scrolled ? ' scrolled' : '')}>
         <div className="wrap top-inner">
           <Link to="/" className="brand">Gym</Link>
           <nav className="nav" aria-label="Hoofdmenu">
             <NavLink to="/app">De app</NavLink>
             <NavLink to="/hevy">Hevy koppelen</NavLink>
             {session ? <NavLink to="/account">Account</NavLink> : <NavLink to="/inloggen">Inloggen</NavLink>}
-            <a className="btn btn-primary btn-small" href={WINDOWS_DOWNLOAD}>Download</a>
+            <a className="btn btn-primary btn-small" href={WINDOWS_DOWNLOAD}><WindowsIcon /> Download</a>
           </nav>
         </div>
       </header>
