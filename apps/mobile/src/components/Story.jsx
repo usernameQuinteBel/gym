@@ -54,6 +54,17 @@ export function Story({ steps }) {
   const items = useRef([])
   const vids = useRef([])
   const wrap = useRef(null)
+  const inline = useRef([])
+
+  // Op smalle schermen staat elke video onder zijn tekst; die speelt alleen als hij in beeld is
+  useEffect(() => {
+    if (reduced()) return
+    const io = new IntersectionObserver((entries) => entries.forEach((e) => {
+      if (e.isIntersecting) e.target.play().catch(() => {}); else e.target.pause()
+    }), { threshold: 0.4 })
+    inline.current.forEach((v) => v && io.observe(v))
+    return () => io.disconnect()
+  }, [])
 
   useEffect(() => {
     const io = new IntersectionObserver((entries) => {
@@ -95,7 +106,7 @@ export function Story({ steps }) {
             <p>{s.text}</p>
             <figure className="window story-inline">
               <WindowBar />
-              <video src={s.video} poster={s.poster} muted loop playsInline autoPlay={!reduced()} preload="none" aria-label={s.label} width="1360" height="840" />
+              <video ref={(el) => (inline.current[i] = el)} src={s.video} poster={s.poster} muted loop playsInline preload="none" aria-label={s.label} width="1360" height="840" />
             </figure>
           </article>
         ))}
