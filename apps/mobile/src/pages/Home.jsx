@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import { WINDOWS_DOWNLOAD } from '../downloads'
-import { AppShot, AppVideo, ArrowIcon, WindowsIcon, useReveal } from '../components/Media'
+import { AppVideo, ArrowIcon, WindowsIcon, useReveal } from '../components/Media'
+import { CountUp, Tilt, Words, useScrollVars } from '../components/Motion'
 
 const FEATURES = [
   {
@@ -26,13 +27,21 @@ const MORE = [
   { title: 'Licht of donker', text: 'Volgt Windows of kies zelf, met een eigen accentkleur.', img: '/img/app-instellingen.webp' },
 ]
 
+const STEPS = [
+  ['Train met Hevy', 'Log je sets zoals altijd in de gratis Hevy-app op je gsm.'],
+  ['Deel naar Gym', 'Exporteer je workouts en kies in het deelmenu de opdracht “Naar Gym”.'],
+  ['Open de app', 'Een paar seconden later kleurt het lichaam in Gym volgens je training.'],
+]
+
 export default function Home() {
   useReveal()
+  useScrollVars()
   return (
     <>
       <section className="hero">
+        <div className="hero-glow" aria-hidden="true" />
         <div className="hero-text">
-          <h1>Zie wat je training met elke spier doet</h1>
+          <h1><Words text="Zie wat je training met elke spier doet" /></h1>
           <p className="lead">Je logt in Hevy op je gsm. Gym toont op een 3D-lichaam welke spieren je genoeg traint en welke achterblijven.</p>
           <div className="actions">
             <a className="btn btn-primary btn-big" href={WINDOWS_DOWNLOAD}><WindowsIcon /> Download voor Windows</a>
@@ -40,15 +49,15 @@ export default function Home() {
           </div>
           <p className="note">Windows 10 en 11 · gratis · 4 MB</p>
         </div>
-        <div className="hero-media">
+        <div className="hero-media" data-scroll="leave">
           <AppVideo src="/media/spieren.mp4" poster="/media/spieren.webp" label="Gym in gebruik: over de spieren bewegen en het lichaam draaien" />
         </div>
       </section>
 
       <section className="facts reveal" aria-label="Kort">
-        <div><strong>39</strong><span>spieren apart gevolgd</span></div>
-        <div><strong>1 tik</strong><span>om je workouts uit Hevy door te sturen</span></div>
-        <div><strong>7 of 30</strong><span>dagen in beeld, jij kiest</span></div>
+        <div><CountUp to={39} /><span>spieren apart gevolgd</span></div>
+        <div><CountUp to={1} suffix=" tik" /><span>om je workouts uit Hevy door te sturen</span></div>
+        <div><CountUp to={30} suffix=" dagen" /><span>terugkijken, of alleen deze week</span></div>
       </section>
 
       <section className="features">
@@ -58,22 +67,39 @@ export default function Home() {
               <h2>{f.title}</h2>
               <p>{f.text}</p>
             </div>
-            <AppVideo src={f.video} poster={f.poster} label={f.label} />
+            <div className="feature-media" data-scroll="enter">
+              <AppVideo src={f.video} poster={f.poster} label={f.label} />
+            </div>
           </article>
         ))}
+      </section>
+
+      <section className="how" data-scroll="through">
+        <h2 className="reveal">Zo komen je workouts binnen</h2>
+        <ol className="how-steps">
+          <span className="how-line" aria-hidden="true"><i /></span>
+          {STEPS.map(([t, d], i) => (
+            <li key={t} className="reveal" style={{ '--d': `${i * 120}ms` }}>
+              <span className="how-num">{i + 1}</span>
+              <h3>{t}</h3>
+              <p>{d}</p>
+            </li>
+          ))}
+        </ol>
       </section>
 
       <section className="more reveal">
         <h2>En verder</h2>
         <div className="cards">
           {MORE.map((m) => (
-            <Link key={m.title} to="/app" className="card">
+            <Tilt as={Link} key={m.title} to="/app" className="card">
+              <span className="card-shine" aria-hidden="true" />
               <img src={m.img} alt="" loading="lazy" width="1360" height="840" />
               <div className="card-body">
                 <h3>{m.title} <ArrowIcon /></h3>
                 <p>{m.text}</p>
               </div>
-            </Link>
+            </Tilt>
           ))}
         </div>
       </section>
@@ -81,7 +107,7 @@ export default function Home() {
       <section className="hevy-band reveal">
         <div>
           <h2>Je blijft gewoon Hevy gebruiken</h2>
-          <p>Gym heeft geen logscherm. Na je training deel je de export uit Hevy naar de opdracht “Naar Gym” op je iPhone, en je workouts staan een paar seconden later in de app.</p>
+          <p>Gym heeft geen eigen logscherm, dus je wisselt niet van app in de gym. De koppeling maak je één keer op je iPhone, in de app Opdrachten.</p>
           <Link className="text-link" to="/hevy">Hevy koppelen <ArrowIcon /></Link>
         </div>
         <img src="/img/opdracht-klaar.webp" alt="De opdracht Naar Gym in de app Opdrachten" loading="lazy" className="phone-shot" />

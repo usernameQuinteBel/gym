@@ -1,35 +1,94 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 
 // Video van de app in een vensterrand. Speelt alleen als hij in beeld is.
+// Klik erop en hij groeit uit tot bijna het hele scherm.
 export function AppVideo({ src, poster, label }) {
   const ref = useRef(null)
+  const fig = useRef(null)
+  const [big, setBig] = useState(null)
   useEffect(() => {
     const v = ref.current
     if (!v) return
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    if (reduce) return
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
     const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) v.play().catch(() => {}); else v.pause() }, { threshold: 0.35 })
     io.observe(v)
     return () => io.disconnect()
   }, [])
+  const open = () => setBig({ rect: fig.current.getBoundingClientRect(), time: ref.current?.currentTime ?? 0 })
   return (
-    <figure className="window">
-      <div className="window-bar" aria-hidden="true">
-        <span className="window-title">Gym</span>
-        <span className="window-ctrl"><i /><i /><i /></span>
-      </div>
-      <video ref={ref} src={src} poster={poster} muted loop playsInline preload="none" aria-label={label} width="1360" height="840" />
-    </figure>
+    <>
+      <figure ref={fig} className="window zoomable" onClick={open} role="button" tabIndex={0} aria-label={`${label}, groter bekijken`}
+        onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), open())}>
+        <WindowBar />
+        <video ref={ref} src={src} poster={poster} muted loop playsInline preload="metadata" aria-label={label} width="1360" height="840" />
+        <span className="zoom-hint" aria-hidden="true"><ExpandIcon /> Groter</span>
+      </figure>
+      {big && <Lightbox src={src} poster={poster} label={label} from={big.rect} time={big.time} onClose={() => setBig(null)} />}
+    </>
   )
 }
+
+function Lightbox({ src, poster, label, from, time, onClose }) {
+  const box = useRef(null)
+  const vid = useRef(null)
+  const [closing, setClosing] = useState(false)
+  useEffect(() => {
+    const el = box.current
+    const to = el.getBoundingClientRect()
+    const anim = !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    if (anim) el.animate([
+      { transform: `translate(${from.left - to.left}px, ${from.top - to.top}px) scale(${from.width / to.width})` },
+      { transform: 'none' },
+    ], { duration: 420, easing: 'cubic-bezier(.2,.8,.2,1)' })
+    if (vid.current) { vid.current.currentTime = time; vid.current.play().catch(() => {}) }
+    const key = (e) => e.key === 'Escape' && close()
+    window.addEventListener('keydown', key)
+    document.body.style.overflow = 'hidden'
+    return () => { window.removeEventListener('keydown', key); document.body.style.overflow = '' }
+  }, [])
+  const close = () => {
+    const el = box.current
+    if (!el || closing) return
+    setClosing(true)
+    const to = el.getBoundingClientRect()
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return onClose()
+    el.animate([
+      { transform: 'none' },
+      { transform: `translate(${from.left - to.left}px, ${from.top - to.top}px) scale(${from.width / to.width})` },
+    ], { duration: 320, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'forwards' }).onfinish = onClose
+  }
+  return createPortal(
+    <div className={'lightbox' + (closing ? ' out' : '')} onClick={close} role="dialog" aria-modal="true" aria-label={label}>
+      <figure ref={box} className="window lightbox-win" onClick={(e) => e.stopPropagation()}>
+        <WindowBar onClose={close} />
+        <video ref={vid} src={src} poster={poster} muted loop playsInline controls={false} width="1360" height="840" />
+      </figure>
+    </div>,
+    document.body,
+  )
+}
+
+function WindowBar({ onClose }) {
+  return (
+    <div className="window-bar">
+      <span className="window-title">Gym</span>
+      <span className="window-ctrl" aria-hidden={!onClose}>
+        <i /><i />
+        {onClose ? <button type="button" className="window-close" onClick={onClose} aria-label="Sluiten">×</button> : <i />}
+      </span>
+    </div>
+  )
+}
+
+const ExpandIcon = () => (
+  <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M9.5 2.5h4v4M6.5 13.5h-4v-4M13.5 2.5 9 7M2.5 13.5 7 9" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
+)
 
 export function AppShot({ src, alt }) {
   return (
     <figure className="window">
-      <div className="window-bar" aria-hidden="true">
-        <span className="window-title">Gym</span>
-        <span className="window-ctrl"><i /><i /><i /></span>
-      </div>
+      <WindowBar />
       <img src={src} alt={alt} loading="lazy" width="1360" height="840" />
     </figure>
   )
