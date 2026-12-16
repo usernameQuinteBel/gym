@@ -78,7 +78,7 @@ export default function Schema() {
                     onClick={() => r && setFocusKey(r.key)} disabled={!r}>
                     <span className="kpi-label">{wd}</span>
                     <strong className="week-name">{r ? r.name : 'Rust'}</strong>
-                    {r && <span className="muted small">{r.days[d]}× in {plan.weeks} weken</span>}
+                    {r && <span className="muted small wk-count" title={`${r.days[d]} keer in ${plan.weeks} weken`}>{r.days[d]} van {plan.weeks} wk</span>}
                     {r && (
                       <ul className="week-items">
                         {r.exercises.slice(0, 5).map((e) => (

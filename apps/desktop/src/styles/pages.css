@@ -390,3 +390,4 @@ button.section { font: inherit; color: inherit; text-align: left; }
 .note-card { gap: 10px; }
 .note-line { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 10px; }
 .note-line .bare-text { font-size: 13px; padding: 6px 8px; }
+.wk-count { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
