@@ -350,3 +350,12 @@ button.section { font: inherit; color: inherit; text-align: left; }
 .color-dot.ink { background: linear-gradient(135deg, #1C1C20 50%, #F2F2F4 50%); }
 .color-dot:hover { transform: scale(1.08); }
 .color-dot input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; border: 0; padding: 0; cursor: pointer; }
+
+/* Hevy-import */
+.hevy-key { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 12px 14px; border-radius: 14px; background: var(--glass-strong); border: 1px solid var(--glass-border); }
+.hevy-key code, .hevy-url code { font: 13px/1.4 ui-monospace, SFMono-Regular, Consolas, monospace; word-break: break-all; user-select: all; }
+.hevy-key .muted { flex-basis: 100%; }
+.hevy-steps { display: flex; flex-direction: column; gap: 8px; padding-top: 6px; }
+.hevy-steps ol { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 8px; line-height: 1.45; }
+.hevy-url { display: flex; align-items: center; gap: 8px; margin-top: 6px; padding: 8px 10px; border-radius: 10px; background: var(--glass-strong); border: 1px solid var(--glass-border); }
+.set-row .btn { white-space: nowrap; flex-shrink: 0; }

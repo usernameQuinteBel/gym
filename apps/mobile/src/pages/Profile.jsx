@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { HEVY_IMPORT_URL, hasImportKey, importHevyFile, newImportKey } from '@gym/shared/hevy'
 import { accentColor, applyAccent } from '@gym/shared/accent'
 import { fetchTrainingData, recentRecords, startOfWeek, summarize, weeklySets } from '@gym/shared/stats'
 import { formatKg } from '@gym/shared'
@@ -207,6 +208,8 @@ export default function Profile() {
           </div>
         </div>
 
+        <HevyGroup userId={user.id} onDone={setToast} />
+
         <div className="group-block">
           <p className="group-header">App</p>
           <div className="group">
@@ -237,5 +240,66 @@ export default function Profile() {
         onConfirm={signOut} onCancel={() => setConfirmOut(false)} />
       <Toast text={toast} />
     </>
+  )
+}
+
+// Hevy: export importeren en de sleutel voor de opdracht "Naar Gym"
+function HevyGroup({ userId, onDone }) {
+  const fileRef = useRef(null)
+  const [busy, setBusy] = useState(false)
+  const [err, setErr] = useState('')
+  const [keyDate, setKeyDate] = useState(null)
+  const [key, setKey] = useState('')
+  const [steps, setSteps] = useState(false)
+
+  useEffect(() => { hasImportKey(userId).then(setKeyDate) }, [userId])
+
+  async function pick(e) {
+    const file = e.target.files?.[0]
+    e.target.value = ''
+    if (!file) return
+    setBusy(true); setErr('')
+    try { onDone((await importHevyFile(file)).message) } catch (x) { setErr(x.message) } finally { setBusy(false) }
+  }
+  async function makeKey() {
+    setErr('')
+    try { const k = await newImportKey(); setKey(k); setKeyDate(new Date().toISOString()); setSteps(true) } catch (x) { setErr(x.message) }
+  }
+  const copy = async (text) => { await navigator.clipboard.writeText(text); onDone('Gekopieerd') }
+
+  return (
+    <div className="group-block">
+      <p className="group-header">Hevy</p>
+      <div className="group">
+        <button type="button" className="row" disabled={busy} onClick={() => fileRef.current?.click()}>
+          <span className="row-main"><span className="row-title">{busy ? 'Importeren…' : 'Hevy-export importeren'}</span><span className="row-sub">Bestand uit Hevy › Workouts exporteren</span></span>
+        </button>
+        <input ref={fileRef} type="file" accept=".csv,text/csv" hidden onChange={pick} />
+        <button type="button" className="row" onClick={makeKey}>
+          <span className="row-main"><span className="row-title">{keyDate ? 'Nieuwe sleutel voor opdracht' : 'Sleutel voor opdracht maken'}</span><span className="row-sub">{keyDate ? 'Een nieuwe zet de oude uit' : 'Voor de opdracht “Naar Gym”'}</span></span>
+        </button>
+        {key && (
+          <button type="button" className="row hevy-key-row" onClick={() => copy(key)}>
+            <span className="row-main"><span className="row-title hevy-code">{key}</span><span className="row-sub">Tik om te kopiëren. Je ziet hem maar één keer.</span></span>
+          </button>
+        )}
+        <button type="button" className="row" onClick={() => setSteps((v) => !v)} aria-expanded={steps}>
+          <span className="row-main"><span className="row-title">Zo maak je de opdracht</span></span>
+        </button>
+        {steps && (
+          <div className="row hevy-steps">
+            <ol>
+              <li>Opdrachten › + › noem hem “Naar Gym”.</li>
+              <li>ⓘ › zet <b>Toon in deelpaneel</b> aan, kies alleen <b>Bestanden</b>.</li>
+              <li>Actie <b>Haal inhoud van URL op</b> met URL: <button type="button" className="text-btn strong" onClick={() => copy(HEVY_IMPORT_URL)}>kopieer URL</button></li>
+              <li>In die actie: <b>Methode</b> POST, <b>Headers</b>: <code>x-import-key</code> met je sleutel, <b>Hoofdtekst verzoek</b>: Bestand › <b>Invoer opdracht</b>.</li>
+              <li>Actie <b>Toon melding</b> met <b>Inhoud van URL</b>.</li>
+            </ol>
+            <span className="row-sub">Daarna in Hevy: Workouts exporteren › deel › “Naar Gym”.</span>
+          </div>
+        )}
+      </div>
+      {err && <p className="hevy-err">{err}</p>}
+    </div>
   )
 }
