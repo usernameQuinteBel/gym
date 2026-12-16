@@ -113,7 +113,7 @@ $$;
 -- Standaardverdeling over fijne spieren voor een oefening die we niet kennen
 create or replace function public.default_muscles(g public.muscle_group)
 returns table (muscle_id text, share numeric) language sql immutable as $$
-  select * from (values
+  select v.muscle_id, v.share::numeric from (values
     ('chest'::public.muscle_group, 'pec_mid', 0.5), ('chest', 'pec_upper', 0.3), ('chest', 'pec_lower', 0.2),
     ('back', 'lats', 0.45), ('back', 'traps_mid', 0.2), ('back', 'rhomboids', 0.2), ('back', 'teres_major', 0.15),
     ('shoulders', 'delt_front', 0.35), ('shoulders', 'delt_side', 0.45), ('shoulders', 'delt_rear', 0.2),
