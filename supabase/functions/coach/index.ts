@@ -6,31 +6,53 @@ import { encodeBase64 } from 'jsr:@std/encoding@1/base64'
 
 // Modellen in volgorde; bij een limiet (429) of onbekend model (404) proberen we het volgende.
 // Met het secret GEMINI_MODEL zet je een eigen model vooraan.
+// De 'latest'-aliassen bestaan altijd en wijzen naar het nieuwste model.
 const MODELS = [
   ...(Deno.env.get('GEMINI_MODEL') ? [Deno.env.get('GEMINI_MODEL')!] : []),
-  'gemini-3.6-flash',
-  'gemini-3.8-flash',
-  'gemini-3.5-flash-lite',
-  'gemini-3.1-flash-lite',
   'gemini-flash-latest',
+  'gemini-flash-lite-latest',
+  'gemini-2.5-flash',
+  'gemini-2.5-flash-lite',
 ]
 
-async function gemini(apiKey: string, payload: unknown) {
-  let last = { status: 500, body: {} as any, model: '' }
+// Supabase stopt een functie na 150 seconden; hou zelf ruim marge.
+const DEADLINE_MS = 110_000
+const PER_MODEL_MS = 50_000
+
+async function gemini(apiKey: string, payload: Record<string, unknown>) {
+  const start = Date.now()
+  let last = { status: 504, body: { error: { message: 'Gemini antwoordde niet op tijd' } } as any, model: '' }
   for (const model of MODELS) {
-    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
-      body: JSON.stringify(payload),
-    })
-    const body = await res.json().catch(() => ({}))
-    if (res.ok) return { ok: true, status: 200, body, model }
-    console.error(`Gemini ${model} ${res.status}: ${body?.error?.message ?? ''}`)
-    last = { status: res.status, body, model }
-    if (res.status !== 429 && res.status !== 404 && res.status !== 503) break
+    const left = DEADLINE_MS - (Date.now() - start)
+    if (left < 8000) break
+    const t0 = Date.now()
+    try {
+      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
+        body: JSON.stringify(payload),
+        signal: AbortSignal.timeout(Math.min(PER_MODEL_MS, left)),
+      })
+      const body = await res.json().catch(() => ({}))
+      if (res.ok) {
+        console.log(`Gemini ${model} ok in ${Date.now() - t0} ms`)
+        return { ok: true, status: 200, body, model }
+      }
+      console.error(`Gemini ${model} ${res.status} na ${Date.now() - t0} ms: ${body?.error?.message ?? ''}`)
+      last = { status: res.status, body, model }
+      // Alleen bij limiet, onbekend model, overbelasting of ongeldige instelling het volgende proberen
+      if (![400, 404, 429, 500, 503].includes(res.status)) break
+    } catch (e) {
+      console.error(`Gemini ${model} gaf geen antwoord na ${Date.now() - t0} ms: ${e}`)
+      last = { status: 504, body: { error: { message: 'Gemini antwoordde niet op tijd' } }, model }
+    }
   }
   return { ok: false, ...last }
 }
+
+// Tekst uit een antwoord, zonder de 'gedachten' van denkende modellen
+const textOf = (o: any) => (o?.candidates?.[0]?.content?.parts ?? [])
+  .filter((p: { thought?: boolean }) => !p.thought).map((p: { text?: string }) => p.text ?? '').join('').trim()
 
 function geminiError(r: { status: number; body: any; model: string }) {
   const msg = r.body?.error?.message ?? `status ${r.status}`
@@ -51,7 +73,8 @@ const SYSTEM = `Je bent een ervaren krachttrainingscoach in een fitness-app. Je 
 Je krijgt de trainingsdata van de gebruiker: doel, rep-bereik, werksets per week per spier, krachtverandering en beste sets. Gebruik die cijfers in je antwoord in plaats van algemene tips.
 Bij een foto van het lichaam: benoem eerst wat goed ontwikkeld is, daarna de werkpunten, en koppel werkpunten aan spieren die in de data weinig sets krijgen. Geef dan 1 tot 3 concrete aanpassingen (oefening, sets per week).
 Wees eerlijk maar respectvol. Geen opmerkingen over lichaamsvet of gewicht tenzij de gebruiker ernaar vraagt. Geen medische diagnoses: bij pijn of blessures raad je aan een arts of kinesist te raadplegen.
-Als data ontbreekt, zeg dat en vraag wat je nodig hebt. Gebruik geen emoji.`
+Als data ontbreekt, zeg dat en vraag wat je nodig hebt. Gebruik geen emoji.
+Staat bij "Doel" of "Rep-bereik" "niet ingesteld", vraag dan eerst kort wat het doel is (bijvoorbeeld spiermassa, kracht of uithouding) en welk rep-bereik de gebruiker wil, en zeg dat dit ook kan bij Instellingen › Workout. Geef daarna pas advies.`
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors })
@@ -94,7 +117,7 @@ Deno.serve(async (req) => {
         { text: prompt },
       ] }],
       generationConfig: {
-        maxOutputTokens: 800,
+        maxOutputTokens: 4096,
         responseMimeType: 'application/json',
         responseSchema: { type: 'OBJECT', properties: { good: { type: 'STRING' }, improve: { type: 'STRING' } }, required: ['good', 'improve'] },
       },
@@ -102,10 +125,12 @@ Deno.serve(async (req) => {
     if (!r.ok) { const e = geminiError(r); return json({ error: e.error }, e.status) }
     const o = r.body
     try {
-      const out = JSON.parse((o?.candidates?.[0]?.content?.parts ?? []).map((p: { text?: string }) => p.text ?? '').join(''))
+      const raw = textOf(o).replace(/^```(?:json)?\s*|\s*```$/g, '')
+      const out = JSON.parse(raw)
       return json({ good: String(out.good ?? '').slice(0, 1000), improve: String(out.improve ?? '').slice(0, 1000) })
     } catch {
-      return json({ error: 'Gemini gaf geen bruikbare beoordeling.' }, 502)
+      console.error('Onbruikbare beoordeling', JSON.stringify(o?.candidates?.[0] ?? o).slice(0, 500))
+      return json({ error: 'Gemini gaf geen bruikbare beoordeling. Probeer opnieuw.' }, 502)
     }
   }
 
@@ -115,15 +140,17 @@ Deno.serve(async (req) => {
     .eq('user_id', user.id).eq('role', 'user').gte('created_at', since)
   if ((count ?? 0) >= DAILY_LIMIT) return json({ error: `Je zit aan ${DAILY_LIMIT} vragen vandaag. Probeer morgen opnieuw.` }, 429)
 
-  // Eerdere berichten als geheugen (laatste 16)
-  const { data: history } = await supabase.from('coach_messages').select('role, content')
-    .eq('user_id', user.id).order('created_at', { ascending: false }).limit(16)
+  // Eerdere berichten als geheugen (laatste 12)
+  const { data: history } = await supabase.from('coach_messages')
+    .select('role, content, image_path').eq('user_id', user.id).order('created_at', { ascending: false }).limit(12)
 
   const parts: Record<string, unknown>[] = []
-  if (imagePath) {
-    const { data: file, error } = await supabase.storage.from('progress-photos').download(imagePath)
-    if (error || !file) return json({ error: 'Foto kon niet geladen worden' }, 400)
-    parts.push({ inline_data: { mime_type: file.type || 'image/jpeg', data: encodeBase64(new Uint8Array(await file.arrayBuffer())) } })
+  // Bij een vervolgvraag de laatst gestuurde foto opnieuw meegeven, zodat de coach ze nog 'ziet'
+  const lastPhoto = imagePath ?? (history ?? []).slice(0, 6).find((m) => m.image_path)?.image_path ?? null
+  if (lastPhoto && lastPhoto.startsWith(`${user.id}/`)) {
+    const { data: file, error } = await supabase.storage.from('progress-photos').download(lastPhoto)
+    if ((error || !file) && imagePath) return json({ error: 'Foto kon niet geladen worden' }, 400)
+    if (file) parts.push({ inline_data: { mime_type: file.type || 'image/jpeg', data: encodeBase64(new Uint8Array(await file.arrayBuffer())) } })
   }
   parts.push({ text: message || 'Wat zie je op deze foto? Wat is goed en wat zijn werkpunten?' })
 
@@ -142,7 +169,7 @@ Deno.serve(async (req) => {
   const r = await gemini(apiKey, {
     system_instruction: { parts: [{ text: `${SYSTEM}\n\nTrainingsdata van vandaag:\n${context || 'geen data meegegeven'}` }] },
     contents,
-    generationConfig: { maxOutputTokens: 1200 },
+    generationConfig: { maxOutputTokens: 4096 },
   })
   if (!r.ok) {
     await undo()
@@ -150,7 +177,7 @@ Deno.serve(async (req) => {
     return json({ error: e.error }, e.status)
   }
   const out = r.body
-  const reply = (out?.candidates?.[0]?.content?.parts ?? []).map((p: { text?: string }) => p.text ?? '').join('').trim()
+  const reply = textOf(out)
   if (!reply) {
     await undo()
     return json({ error: 'Geen antwoord van Gemini (mogelijk geblokkeerd).' }, 502)

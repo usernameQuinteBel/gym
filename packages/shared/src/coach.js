@@ -57,7 +57,7 @@ export function coachContext(sessions, profile) {
   const change = fineStrengthChange(sessions)
   const snap = buildSnapshot(sessions, profile, now)
   const lines = [
-    `Doel: ${snap.goal ?? 'niet ingesteld'}, ${snap.reps[0]}–${snap.reps[1]} reps.`,
+    `Doel: ${snap.goal ?? 'niet ingesteld'}. Rep-bereik: ${profile?.goal_rep_min != null ? `${snap.reps[0]}–${snap.reps[1]} reps` : 'niet ingesteld'}.`,
     `Workouts per week (laatste 30 dagen): ${snap.workoutsPerWeek}.`,
     'Werksets per week per spier (laatste 30 dagen): ' +
       MUSCLE_LIST.map((m) => `${m.name} ${round(fine[m.id].sets / weeks)}`).join(', ') + '.',
