@@ -22,9 +22,15 @@ export default function TitleBar() {
   }, [])
 
   if (!isNative()) return null
+  // Zelf slepen starten: werkt ook als data-tauri-drag-region door iets anders niet doorkomt
+  const drag = (e) => {
+    if (e.button !== 0 || e.target.closest('button')) return
+    if (e.detail === 2) win?.toggleMaximize()
+    else win?.startDragging()
+  }
   return (
-    <header className="titlebar" data-tauri-drag-region>
-      <span className="titlebar-brand" data-tauri-drag-region><Logo size={16} /> Gym</span>
+    <header className="titlebar" onMouseDown={drag}>
+      <span className="titlebar-brand"><Logo size={16} /> Gym</span>
       <div className="titlebar-buttons">
         <button type="button" aria-label="Minimaliseren" onClick={() => win?.minimize()}>
           <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M0 5h10" stroke="currentColor" /></svg>

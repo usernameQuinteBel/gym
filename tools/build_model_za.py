@@ -74,8 +74,7 @@ OTHER = ['Sartorius muscle', 'Tensor fasciae latae', 'Iliotibial tract', 'Fibula
           'Inguinal ligament',
          'Lateral patellar retinaculum', 'Medial patellar retinaculum', 'Posterior layer of thoracolumbar fascia']
 BONES = re.compile(r'^(Scapula|Clavicle|Humerus|Radius|Ulna|Femur|Patella|Tibia|Fibula|Hip bone|Sacrum|Coccyx|Manubrium of sternum|Body of sternum|Xiphoid process|'
-                   r'(First|Second|Third|Fourth|Fifth|Sixth|Seventh|Eighth|Ninth|Tenth|Eleventh|Twelfth) rib|Costal cartilage of .* rib|Vertebra [TLC]\d+|Atlas|Axis|'
-                   r'Talus|Calcaneus)(\.[lr])?$')
+                   r'(First|Second|Third|Fourth|Fifth|Sixth|Seventh|Eighth|Ninth|Tenth|Eleventh|Twelfth) rib|Costal cartilage of .* rib|Vertebra [TL]\d+)(\.[lr])?$')
 HEAD = ['Frontal region', 'Parietal region', 'Occipital region', 'Temporal region', 'Orbital region', 'Infra-orbital region', 'Nasal region', 'Oral region',
         'Buccal region', 'Zygomatic region', 'Mental region', 'Parotideomasseteric region', 'Mastoid region', 'Auricular region', 'Helix', 'Antihelix',
         'Scapha', 'Tragus', 'Antitragus', 'Lobule of auricle', 'Concha of auricle', 'Cavity of concha', 'Cymba conchae', 'Triangular fossa',
@@ -178,6 +177,22 @@ out['skin'] = trimesh.util.concatenate(skin)
 print('huid', len(out['skin'].faces))
 out['eye'] = trimesh.util.concatenate([simp(tm(v, f), 0.5) for n, (v, f) in NRV.items() if base(n) in ('Sclera', 'Cornea')])
 out['iris'] = trimesh.util.concatenate([simp(tm(v, f), 0.5) for n, (v, f) in NRV.items() if base(n) == 'Iris'])
+
+# Hoofd, handen en voeten (huid en ogen) staan standaard uit: ze bedekten de trapezius en de bovenrug.
+# Zet WITH_SKIN=1 om ze toch mee te bouwen.
+if os.environ.get('WITH_SKIN') != '1':
+    for n in ('skin', 'eye', 'iris'): out.pop(n, None)
+    # zonder huid ook geen pezen en spiertjes van handen en voeten: alles onder de pols en de enkel weg
+    def bounds_of(names):
+        return trimesh.util.concatenate([tm(v, f) for n, (v, f) in SKL.items() if base(n) in names]).bounds
+    wrist = bounds_of({'Radius', 'Ulna'})[0][2] + 4
+    ankle = bounds_of({'Tibia', 'Fibula'})[0][2] + 6
+    leg_x = bounds_of({'Femur', 'Tibia'})[1][0] + 25
+    for n, t in list(out.items()):
+        c = t.triangles_center
+        cut = (c[:, 2] < ankle) | ((c[:, 2] < wrist) & (np.abs(c[:, 0]) > leg_x))
+        if cut.any():
+            t = t.copy(); t.update_faces(~cut); t.remove_unreferenced_vertices(); out[n] = t
 
 def no_needles(t):
     # naaldvormige driehoeken (ontstaan bij vereenvoudigen) weg
