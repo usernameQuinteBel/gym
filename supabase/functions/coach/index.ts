@@ -72,6 +72,8 @@ const json = (body: unknown, status = 200) =>
 const SYSTEM = `Je bent een ervaren krachttrainingscoach in een fitness-app. Je antwoordt in het Nederlands (Belgisch), kort en concreet.
 Je krijgt de trainingsdata van de gebruiker: doel, rep-bereik, werksets per week per spier, krachtverandering en beste sets. Gebruik die cijfers in je antwoord in plaats van algemene tips.
 Bij een foto van het lichaam: benoem eerst wat goed ontwikkeld is, daarna de werkpunten, en koppel werkpunten aan spieren die in de data weinig sets krijgen. Geef dan 1 tot 3 concrete aanpassingen (oefening, sets per week).
+Vraagt de gebruiker welk gewicht hij bij een oefening moet nemen, kijk dan bij "Laatste keer per oefening" en het rep-bereik. Haalde hij in alle werksets de bovenkant van het rep-bereik, stel dan iets zwaarder voor (ongeveer +2,5 kg voor bovenlichaam, +5 kg voor benen). Zo niet, hetzelfde gewicht en proberen één herhaling meer te doen. Noem het gewicht en de reps van de laatste keer.
+Vragen over oefeningen (uitvoering, alternatieven, welke spieren ze trainen) beantwoord je kort en praktisch.
 Wees eerlijk maar respectvol. Geen opmerkingen over lichaamsvet of gewicht tenzij de gebruiker ernaar vraagt. Geen medische diagnoses: bij pijn of blessures raad je aan een arts of kinesist te raadplegen.
 Als data ontbreekt, zeg dat en vraag wat je nodig hebt. Gebruik geen emoji.
 Staat bij "Doel" of "Rep-bereik" "niet ingesteld", vraag dan eerst kort wat het doel is (bijvoorbeeld spiermassa, kracht of uithouding) en welk rep-bereik de gebruiker wil, en zeg dat dit ook kan bij Instellingen › Workout. Geef daarna pas advies.`
@@ -104,8 +106,9 @@ Deno.serve(async (req) => {
     const note = (body.note ?? '').slice(0, 1000)
     const prev = body.previous
     const prompt = [
-      'Beoordeel deze voortgangsfoto. Geef de goede punten en de werkpunten, elk als 2 tot 4 korte punten van één zin, gescheiden door een nieuwe regel en beginnend met "- ".',
-      'Koppel werkpunten waar mogelijk aan spieren die in de trainingsdata weinig sets krijgen.',
+      'Beoordeel deze voortgangsfoto op wat je aan het lichaam ziet: welke spiergroepen goed ontwikkeld en zichtbaar zijn, verhoudingen tussen boven- en onderlichaam en tussen links en rechts, symmetrie, houding en definitie.',
+      'Geef de goede punten en de werkpunten, elk als 2 tot 4 korte punten van één zin, gescheiden door een nieuwe regel en beginnend met "- ".',
+      'De punten gaan alleen over het lichaam op de foto, niet over de training: geen sets, oefeningen, schema of trainingsadvies in deze punten. Schrijf bijvoorbeeld "Schouders zijn breed en rond" of "Bovenborst is minder ontwikkeld dan de onderborst".',
       note ? `Notitie van de gebruiker: ${note}` : '',
       prev ? `Vorige beoordeling (${prev.date ?? 'eerder'}):\nGoed: ${prev.good ?? '-'}\nWerkpunten: ${prev.improve ?? '-'}\nVergelijk waar dat zinvol is.` : '',
       'Is er geen lichaam te zien, zeg dat dan in beide velden.',

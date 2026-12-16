@@ -188,18 +188,19 @@ function PhotoDetail({ photo, assessing, onAssess, onChange, onDelete, onAsk }) 
           <span className="muted">{snap.workoutsPerWeek != null ? `${fmt(snap.workoutsPerWeek, 1)} workouts per week` : 'Geen trainingsgegevens bij deze foto'}{snap.goal ? ` · ${snap.goal}` : ''}</span>
         </section>
         {[['good', 'Goed'], ['improve', 'Werkpunten']].map(([key, label]) => (
-          <section key={key} className="section card-tight">
+          <section key={key} className="section card-tight assess-card">
             <h2>{label}</h2>
             {assessing
-              ? <div className="skeleton" style={{ height: 66 }} />
-              : <textarea className="bare-text" rows={4} maxLength={1000} value={fields[key]} placeholder={assessing ? '' : 'Nog geen beoordeling'}
+              ? <div className="skeleton" style={{ height: 120 }} />
+              : <textarea className="bare-text assess-text" maxLength={1000} value={fields[key]} placeholder={assessing ? '' : 'Nog geen beoordeling'}
                   onChange={(e) => setFields({ ...fields, [key]: e.target.value })} onBlur={() => saveField(key)} />}
           </section>
         ))}
-        <section className="section card-tight grow-card">
-          <h2>Notitie</h2>
-          <textarea className="bare-text" rows={3} maxLength={1000} value={fields.note} placeholder="Optioneel"
-            onChange={(e) => setFields({ ...fields, note: e.target.value })} onBlur={() => saveField('note')} />
+        <section className="section card-tight note-card">
+          <label className="note-line"><span className="kpi-label">Notitie</span>
+            <input className="bare-text" maxLength={1000} value={fields.note} placeholder="Optioneel"
+              onChange={(e) => setFields({ ...fields, note: e.target.value })} onBlur={() => saveField('note')} />
+          </label>
           {error && <p className="error">{error}</p>}
           <div className="head-actions wrap">
             <button type="button" className="btn" onClick={onAssess} disabled={assessing}>{assessing ? 'Beoordelen…' : 'Opnieuw beoordelen'}</button>

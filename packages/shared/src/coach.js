@@ -49,6 +49,24 @@ export function buildSnapshot(sessions, profile, at = new Date()) {
 const round = (n) => Math.round(n * 10) / 10
 
 // Korte tekst over je training, meegestuurd naar de coach
+// Per oefening de werksets van de laatste keer, nieuwste eerst (voor "welk gewicht neem ik?")
+const shortDate = new Intl.DateTimeFormat('nl-BE', { day: 'numeric', month: 'short' })
+function lastTimes(sessions, limit = 30) {
+  const seen = new Set()
+  const out = []
+  for (let i = sessions.length - 1; i >= 0 && out.length < limit; i--) {
+    const s = sessions[i]
+    for (const l of s.exercise_logs) {
+      if (seen.has(l.exercise_id)) continue
+      const work = l.sets.filter((x) => x.set_type !== 'warmup' && x.reps)
+      if (!work.length) continue
+      seen.add(l.exercise_id)
+      out.push(`${l.exercises.name} ${work.map((x) => `${Number(x.weight_kg) || 0}×${x.reps}`).join(', ')} (${shortDate.format(s.start)})`)
+    }
+  }
+  return out
+}
+
 export function coachContext(sessions, profile) {
   const now = new Date()
   const last30 = sessionsBetween(sessions, new Date(now.getTime() - 30 * DAY), new Date(now.getTime() + DAY))
@@ -64,6 +82,7 @@ export function coachContext(sessions, profile) {
     'Krachtverandering per spier (geschatte 1RM, oudste vs nieuwste sessies): ' +
       (Object.entries(change).map(([id, c]) => `${MUSCLE_LIST.find((m) => m.id === id)?.name} ${c.pct > 0 ? '+' : ''}${round(c.pct)}%`).join(', ') || 'nog te weinig data') + '.',
     'Beste sets: ' + (snap.lifts.map((l) => `${l.name} ${l.weight} kg × ${l.reps} (≈${l.e1rm} kg 1RM)`).join('; ') || 'nog geen') + '.',
+    'Laatste keer per oefening (werksets): ' + (lastTimes(sessions).join('; ') || 'nog geen') + '.',
   ]
   return lines.join('\n')
 }

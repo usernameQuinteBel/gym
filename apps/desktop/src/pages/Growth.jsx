@@ -27,6 +27,7 @@ export default function Growth() {
   }, [sessions])
 
   const weeks = Math.round(days / 7)
+  const third = Math.round(weeks / 3)
   const bars = useMemo(() => (sessions ? weeklySets(sessions, muscle, weeks).map((b) => ({ week: b.week, value: b.sets })) : []), [sessions, muscle, weeks])
   const sel = muscle && data?.rows.find((r) => r.m === muscle)
 
@@ -46,6 +47,7 @@ export default function Growth() {
         <div className="grid-2 growth-grid">
           <section className="section">
             <div className="section-head"><h2>Kracht per spiergroep</h2>{muscle && <button className="btn btn-plain" onClick={() => setMuscle(null)}>Toon alles</button>}</div>
+            <p className="explain">Per oefening je beste geschatte max (1RM) in de eerste {third} weken tegenover de laatste {third} weken van de periode. Het percentage is het gemiddelde van die oefeningen. Klik op een spiergroep om ze te zien.</p>
             {data.rows.length ? (
               <div>
                 {data.rows.map((r) => {
@@ -54,7 +56,7 @@ export default function Growth() {
                   return (
                     <div key={r.m} className={'growth-row' + (muscle === r.m ? ' selected' : '')} onClick={() => setMuscle(r.m === muscle ? null : r.m)}
                       role="button" tabIndex={0} onKeyDown={(e) => e.key === 'Enter' && setMuscle(r.m)}>
-                      <span>{MUSCLES[r.m]}</span>
+                      <span className="growth-name">{MUSCLES[r.m]}<small className="faint">{(() => { const top = [...r.exercises].sort((a, b) => Math.abs(b.pct) - Math.abs(a.pct))[0]; return top ? `${top.name}: ${fmt(top.early, 0)} → ${fmt(top.late, 0)} kg` : '' })()}</small></span>
                       <span className="growth-track" aria-hidden="true">
                         <i className={neg ? 'neg' : ''} style={neg ? { right: '50%', width: `${w}%` } : { left: '50%', width: `${w}%` }} />
                       </span>
@@ -69,7 +71,7 @@ export default function Growth() {
 
             {sel && (
               <table className="table" style={{ marginTop: 12 }}>
-                <thead><tr><th>Oefening</th><th className="right">Begin</th><th className="right">Nu</th><th className="right">Verschil</th></tr></thead>
+                <thead><tr><th>Oefening</th><th className="right">1RM begin</th><th className="right">1RM nu</th><th className="right">Verschil</th></tr></thead>
                 <tbody>
                   {sel.exercises.map((e) => (
                     <tr key={e.name}>
@@ -86,11 +88,15 @@ export default function Growth() {
 
           <section className="section">
             <div className="section-head"><h2>Werksets per week{muscle ? `, ${MUSCLES[muscle].toLowerCase()}` : ''}</h2></div>
+            <p className="explain">{muscle
+              ? `Sets zonder opwarmsets voor ${MUSCLES[muscle].toLowerCase()}. Tussen 10 en 20 per week groeit een spiergroep het best. Gemiddeld deed je er ${fmt(bars.reduce((a, b) => a + b.value, 0) / Math.max(1, bars.length), 1)}.`
+              : `Al je sets zonder opwarmsets, per week. Gemiddeld ${fmt(bars.reduce((a, b) => a + b.value, 0) / Math.max(1, bars.length), 0)} per week. Kies links een spiergroep om alleen die te zien.`}</p>
             <BarChart data={bars} />
           </section>
 
           <section className="section">
             <div className="section-head"><h2>Records</h2></div>
+            <p className="explain">Sets waarmee je je beste geschatte max op een oefening verbeterde, het laatste record per oefening.</p>
             {data.records.length ? (
               <ul className="plain-list">
                 {data.records.map((r) => (
@@ -102,6 +108,7 @@ export default function Growth() {
 
           <section className="section">
             <div className="section-head"><h2>Meeste groei, 1RM</h2></div>
+            <p className="explain">Je geschatte max bij je eerste en je laatste keer in deze periode. 1RM = gewicht × (1 + reps / 30): 80 kg × 8 is ongeveer 101 kg voor één herhaling.</p>
             {data.gains.length ? (
               <ul className="plain-list">
                 {data.gains.map((e) => (
