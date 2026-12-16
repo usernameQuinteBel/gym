@@ -4,7 +4,7 @@ import { useAuth } from '@gym/shared/auth'
 import { hasImportKey, hevyShortcutUrl, newImportKey } from '@gym/shared/hevy'
 
 // Je persoonlijke link voor de opdracht "Naar Gym". De sleutel zit in de link.
-export default function HevyLink() {
+export default function HevyLink({ back = '/account' }) {
   const { session, user } = useAuth()
   const [made, setMade] = useState(null)
   const [link, setLink] = useState('')
@@ -18,8 +18,8 @@ export default function HevyLink() {
       <div className="box">
         <p>Log in om je persoonlijke link te maken.</p>
         <div className="actions">
-          <Link className="btn btn-primary" to="/inloggen">Inloggen</Link>
-          <Link className="btn" to="/registreren">Account maken</Link>
+          <Link className="btn btn-primary" to={`/inloggen?terug=${back}`}>Inloggen</Link>
+          <Link className="btn" to={`/registreren?terug=${back}`}>Account maken</Link>
         </div>
       </div>
     )
@@ -42,7 +42,7 @@ export default function HevyLink() {
           <div className="actions">
             <button type="button" className="btn btn-primary" onClick={copy}>{copied ? 'Gekopieerd' : 'Kopieer link'}</button>
           </div>
-          <p className="note">Je ziet deze link maar één keer. Plak hem meteen in stap 4. Deel hem met niemand: met de link kan iemand workouts in jouw account zetten.</p>
+          <p className="note">Je ziet deze link maar één keer: plak hem meteen in het vakje URL. Deel hem met niemand, want met de link kan iemand workouts in jouw account zetten.</p>
         </>
       ) : (
         <>

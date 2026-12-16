@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, Navigate } from 'react-router-dom'
+import { Link, Navigate, useSearchParams } from 'react-router-dom'
 import { useAuth } from '@gym/shared/auth'
 
 const USERNAME_RE = /^[a-zA-Z0-9_.]{3,30}$/
@@ -9,11 +9,13 @@ export default function Register() {
   const [username, setUsername] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [params] = useSearchParams()
+  const back = /^\/[a-z]+$/.test(params.get('terug') ?? '') ? params.get('terug') : '/account'
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
   const [checkMail, setCheckMail] = useState(false)
 
-  if (session) return <Navigate to="/account" replace />
+  if (session) return <Navigate to={back} replace />
 
   async function submit(e) {
     e.preventDefault()
@@ -47,7 +49,7 @@ export default function Register() {
         {error && <p className="error">{error}</p>}
         <button type="submit" className="btn btn-primary" disabled={busy}>{busy ? 'Bezig…' : 'Account maken'}</button>
       </form>
-      <p>Al een account? <Link to="/inloggen">Log in</Link>.</p>
+      <p>Al een account? <Link to={`/inloggen?terug=${back}`}>Log in</Link>.</p>
     </article>
   )
 }

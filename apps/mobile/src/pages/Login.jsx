@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, Navigate, useNavigate } from 'react-router-dom'
+import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom'
 import { useAuth } from '@gym/shared/auth'
 
 export default function Login() {
@@ -7,15 +7,17 @@ export default function Login() {
   const navigate = useNavigate()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [params] = useSearchParams()
+  const back = /^\/[a-z]+$/.test(params.get('terug') ?? '') ? params.get('terug') : '/account'
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
 
-  if (session) return <Navigate to="/account" replace />
+  if (session) return <Navigate to={back} replace />
 
   async function submit(e) {
     e.preventDefault()
     setError(''); setBusy(true)
-    try { await signIn({ email: email.trim(), password }); navigate('/account', { replace: true }) }
+    try { await signIn({ email: email.trim(), password }); navigate(back, { replace: true }) }
     catch (err) { setError(err.message) }
     finally { setBusy(false) }
   }
@@ -30,7 +32,7 @@ export default function Login() {
         {error && <p className="error">{error}</p>}
         <button type="submit" className="btn btn-primary" disabled={busy}>{busy ? 'Bezig…' : 'Inloggen'}</button>
       </form>
-      <p>Nog geen account? <Link to="/registreren">Maak er een</Link>.</p>
+      <p>Nog geen account? <Link to={`/registreren?terug=${back}`}>Maak er een</Link>.</p>
     </article>
   )
 }
