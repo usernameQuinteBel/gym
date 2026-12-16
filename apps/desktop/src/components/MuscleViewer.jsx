@@ -45,7 +45,7 @@ export default function MuscleViewer({ levels = {}, focus = null, onSelect, onHo
 
     const scene = new THREE.Scene()
     const camera = new THREE.PerspectiveCamera(30, 1, 10, 10000)
-    camera.position.set(0, 0, 3400)
+    camera.position.set(0, 0, 3700)
 
     scene.add(new THREE.HemisphereLight(0xffffff, 0x8a8a95, 1.6))
     const key = new THREE.DirectionalLight(0xffffff, 1.6)
@@ -243,7 +243,7 @@ export default function MuscleViewer({ levels = {}, focus = null, onSelect, onHo
       if (box.isEmpty()) targets.forEach((m) => box.expandByObject(m))
       const center = box.getCenter(new THREE.Vector3())
       const size = box.getSize(new THREE.Vector3()).length()
-      const dist = Math.max(focus ? size * 1.9 : size * 1.75, focus ? 420 : 600)
+      const dist = Math.max(focus ? size * 1.9 : size * 1.95, focus ? 420 : 600)
       const BACK = ['back', 'glutes', 'hamstrings', 'triceps', 'calves', 'delt_rear', 'traps_upper', 'traps_mid', 'traps_lower', 'lats', 'rhomboids', 'teres_major', 'infraspinatus', 'erectors', 'triceps_long', 'triceps_lateral', 'triceps_medial', 'glute_max', 'biceps_femoris', 'semitendinosus', 'semimembranosus', 'gastrocnemius', 'soleus', 'forearm_extensors']
       const SIDE = ['delt_side', 'obliques', 'vastus_lateralis', 'glute_med', 'serratus', 'brachioradialis']
       const dir = !focus
