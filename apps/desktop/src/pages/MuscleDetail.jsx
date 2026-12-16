@@ -32,7 +32,7 @@ export default function MuscleDetail() {
       change: fineStrengthChange(sessions)[muscle],
       weekly: weeklyFineSets(sessions, muscle, 12).map((b) => ({ week: b.week, value: b.sets })),
       main: ex.filter((e) => e.w >= 0.5).sort((a, b) => b.sets - a.sets),
-      helps: ex.filter((e) => e.w < 0.5).sort((a, b) => b.sets - a.sets),
+      helps: ex.filter((e) => e.w >= 0.25 && e.w < 0.5).sort((a, b) => b.sets - a.sets),
     }
   }, [sessions, muscle, valid])
 
