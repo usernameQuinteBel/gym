@@ -6,6 +6,7 @@ import { muscleNeeds, reasonFor, suggestExercises } from '@gym/shared/splits'
 import { detectRoutine } from '@gym/shared/routine'
 import { useTraining } from '../lib'
 import ExImg from '../components/ExImg'
+import Info from '../components/Info'
 
 // Het schema komt uit wat je echt doet in Hevy: je workouts (als lege sjablonen)
 // en op welke dagen je ze doet. Aanpassen doe je in Hevy.
@@ -131,10 +132,7 @@ export default function Schema() {
           </div>
 
           <aside className="section sugg-panel">
-            <div>
-              <h2>Toevoegen aan {focus?.name}</h2>
-              <p className="muted small">Voor spieren die in deze workout weinig sets krijgen. Zet ze in Hevy in je routine.</p>
-            </div>
+            <h2>Toevoegen aan {focus?.name} <Info>Oefeningen voor spieren die in deze workout weinig sets krijgen. Zet ze in Hevy in je routine.</Info></h2>
             <div className="day-tabs">
               {plan.routines.map((r) => <button key={r.key} type="button" className={'chip' + (r.key === focus?.key ? ' on' : '')} onClick={() => setFocusKey(r.key)}>{r.name}</button>)}
             </div>

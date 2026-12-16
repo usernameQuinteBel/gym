@@ -4,6 +4,7 @@ import { MAP_MUSCLES, recentRecords, strengthChange, weeklySets } from '@gym/sha
 import { dateFmt, exerciseSummary, fmt, useTraining } from '../lib'
 import BarChart from '../components/BarChart'
 import Segmented from '../components/Segmented'
+import Info from '../components/Info'
 
 const PERIODS = [
   { value: 56, label: '8 weken' },
@@ -46,8 +47,7 @@ export default function Growth() {
       {data && (
         <div className="grid-2 growth-grid">
           <section className="section">
-            <div className="section-head"><h2>Kracht per spiergroep</h2>{muscle && <button className="btn btn-plain" onClick={() => setMuscle(null)}>Toon alles</button>}</div>
-            <p className="explain">Per oefening je beste geschatte max (1RM) in de eerste {third} weken tegenover de laatste {third} weken van de periode. Het percentage is het gemiddelde van die oefeningen. Klik op een spiergroep om ze te zien.</p>
+            <div className="section-head"><h2>Kracht per spiergroep <Info>Beste geschatte max (1RM) per oefening: eerste {third} weken tegenover de laatste {third} weken. Het percentage is het gemiddelde. Klik op een spiergroep voor de oefeningen.</Info></h2>{muscle && <button className="btn btn-plain" onClick={() => setMuscle(null)}>Toon alles</button>}</div>
             {data.rows.length ? (
               <div>
                 {data.rows.map((r) => {
@@ -87,16 +87,14 @@ export default function Growth() {
           </section>
 
           <section className="section">
-            <div className="section-head"><h2>Werksets per week{muscle ? `, ${MUSCLES[muscle].toLowerCase()}` : ''}</h2></div>
-            <p className="explain">{muscle
+            <div className="section-head"><h2>Werksets per week{muscle ? `, ${MUSCLES[muscle].toLowerCase()}` : ''} <Info>{muscle
               ? `Sets zonder opwarmsets voor ${MUSCLES[muscle].toLowerCase()}. Tussen 10 en 20 per week groeit een spiergroep het best. Gemiddeld deed je er ${fmt(bars.reduce((a, b) => a + b.value, 0) / Math.max(1, bars.length), 1)}.`
-              : `Al je sets zonder opwarmsets, per week. Gemiddeld ${fmt(bars.reduce((a, b) => a + b.value, 0) / Math.max(1, bars.length), 0)} per week. Kies links een spiergroep om alleen die te zien.`}</p>
+              : `Al je sets zonder opwarmsets, per week. Gemiddeld ${fmt(bars.reduce((a, b) => a + b.value, 0) / Math.max(1, bars.length), 0)} per week. Kies links een spiergroep om alleen die te zien.`}</Info></h2></div>
             <BarChart data={bars} />
           </section>
 
           <section className="section">
-            <div className="section-head"><h2>Records</h2></div>
-            <p className="explain">Sets waarmee je je beste geschatte max op een oefening verbeterde, het laatste record per oefening.</p>
+            <div className="section-head"><h2>Records <Info>Sets waarmee je je beste geschatte max op een oefening verbeterde. Per oefening het laatste record.</Info></h2></div>
             {data.records.length ? (
               <ul className="plain-list">
                 {data.records.map((r) => (
@@ -107,8 +105,7 @@ export default function Growth() {
           </section>
 
           <section className="section">
-            <div className="section-head"><h2>Meeste groei, 1RM</h2></div>
-            <p className="explain">Je geschatte max bij je eerste en je laatste keer in deze periode. 1RM = gewicht × (1 + reps / 30): 80 kg × 8 is ongeveer 101 kg voor één herhaling.</p>
+            <div className="section-head"><h2>Meeste groei, 1RM <Info>Je geschatte max bij je eerste en laatste keer in deze periode. 1RM = gewicht × (1 + reps / 30): 80 kg × 8 is ongeveer 101 kg.</Info></h2></div>
             {data.gains.length ? (
               <ul className="plain-list">
                 {data.gains.map((e) => (

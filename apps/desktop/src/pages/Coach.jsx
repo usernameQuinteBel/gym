@@ -7,6 +7,7 @@ import {
   listCoachMessages, listProgressPhotos, uploadProgressPhoto,
 } from '@gym/shared/coach'
 import { useTraining } from '../lib'
+import Info from '../components/Info'
 import GoalEditor from '@gym/shared/goal'
 import { MUSCLES } from '@gym/shared'
 import { muscleLoad, strengthChange } from '@gym/shared/stats'
@@ -110,8 +111,7 @@ export default function Coach() {
         <GoalEditor profile={profile} onSave={updateProfile} render={({ nameInput, minInput, maxInput, error: err }) => (
           <div className="goal-ask">
             <div>
-              <strong>Wat is je doel?</strong>
-              <span className="muted small">De coach stemt zijn advies af op je doel en het aantal herhalingen.</span>
+              <strong>Wat is je doel? <Info>De coach stemt zijn advies af op je doel en het aantal herhalingen.</Info></strong>
             </div>
             <span className="text-input">{nameInput}</span>
             <span className="range-inputs">{minInput}<span className="muted">–</span>{maxInput}<span className="muted small">reps</span></span>

@@ -7,6 +7,7 @@ import Segmented from '../components/Segmented'
 import { accentColor, applyAccent } from '@gym/shared/accent'
 import { getGlassWindow, setGlassWindow } from '../native'
 import { hasImportKey, hevyShortcutUrl, importHevyFile, newImportKey } from '@gym/shared/hevy'
+import Info from '../components/Info'
 
 const CATS = [
   ['weergave', 'Weergave', 'Licht, donker of zoals Windows.'],
@@ -210,7 +211,7 @@ function HevySettings({ userId }) {
   return (
     <>
       <div className="set-row">
-        <div><strong>Bestand importeren</strong><span className="muted small">In Hevy: Profiel › Instellingen › Exporteren en importeren › Workouts exporteren</span></div>
+        <div><strong>Bestand importeren <Info>In Hevy: Profiel › Instellingen › Exporteren en importeren › Workouts exporteren.</Info></strong></div>
         <button type="button" className="btn btn-primary" disabled={busy} onClick={() => fileRef.current?.click()}>{busy ? 'Importeren…' : 'Kies bestand'}</button>
         <input ref={fileRef} type="file" accept=".csv,text/csv" hidden onChange={pick} />
       </div>
@@ -218,17 +219,16 @@ function HevySettings({ userId }) {
       {err && <p className="error">{err}</p>}
 
       <div className="set-row">
-        <div><strong>Link voor je iPhone</strong><span className="muted small">{keyDate ? `Gemaakt op ${new Date(keyDate).toLocaleDateString('nl-BE')}. Een nieuwe maken zet de oude uit.` : 'Voor de opdracht “Naar Gym”, die je workouts vanuit Hevy doorstuurt.'}</span></div>
+        <div><strong>Link voor je iPhone <Info>Voor de opdracht “Naar Gym” in de app Opdrachten. Die stuurt je workouts vanuit Hevy door. Stappen op gym.quintedev.be/hevy. Een nieuwe link zet de oude uit.</Info></strong>{keyDate && <span className="muted small">Gemaakt op {new Date(keyDate).toLocaleDateString('nl-BE')}</span>}</div>
         <button type="button" className="btn" onClick={makeKey}>{keyDate ? 'Nieuwe link' : 'Maak link'}</button>
       </div>
       {key && (
         <div className="hevy-key">
           <code>{hevyShortcutUrl(key)}</code>
           <button type="button" className="btn btn-plain" onClick={() => copy(hevyShortcutUrl(key), 'key')}>{copied === 'key' ? 'Gekopieerd' : 'Kopieer'}</button>
-          <span className="muted small">Je ziet deze link maar één keer. Maak hem liefst op je iPhone, op gym.quintedev.be bij Account, dan kan je hem meteen plakken.</span>
+          <span className="muted small">Je ziet deze link maar één keer. Deel hem niet.</span>
         </div>
       )}
-      <p className="muted">De opdracht maak je op je iPhone in de app Opdrachten. De stappen staan op <strong>gym.quintedev.be/hevy</strong>.</p>
     </>
   )
 }

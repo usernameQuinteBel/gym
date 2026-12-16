@@ -542,3 +542,16 @@ textarea.input { height: auto; padding: 8px 10px; resize: vertical; line-height:
 .link-btn:hover { color: var(--text); }
 .skeleton { background: linear-gradient(90deg, var(--active), var(--hover), var(--active)); background-size: 200% 100%; animation: shimmer 1.2s linear infinite; }
 @keyframes shimmer { to { background-position: -200% 0; } }
+
+/* Info-icoon met uitleg bij hover of focus */
+.info { position: relative; display: inline-flex; vertical-align: -2px; margin-left: 4px; }
+.info-btn { display: grid; place-items: center; width: 20px; height: 20px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--faint, var(--muted)); cursor: help; transition: color 0.15s, background-color 0.15s; }
+.info-btn:hover, .info-btn:focus-visible { color: var(--text); background: var(--hover, rgba(0,0,0,0.05)); outline: none; }
+.info-tip {
+  position: absolute; z-index: 30; top: calc(100% + 6px); left: -8px; width: max-content; max-width: 260px;
+  padding: 9px 11px; border-radius: 8px; background: var(--text); color: var(--bg);
+  font-size: 12px; font-weight: 400; line-height: 1.45; letter-spacing: 0; text-transform: none; white-space: normal;
+  opacity: 0; transform: translateY(-3px); pointer-events: none; transition: opacity 0.15s, transform 0.15s;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.18);
+}
+.info:hover .info-tip, .info-btn:focus-visible + .info-tip { opacity: 1; transform: none; }
