@@ -33,7 +33,7 @@ export default function Login() {
         <Logo size={40} />
         <div>
           <h1>Log in</h1>
-          <p className="muted">Met hetzelfde account als op je gsm.</p>
+          <p className="muted">Met je account van gym.quintedev.be.</p>
         </div>
         <form onSubmit={submit}>
           <label className="field"><span>E-mail</span>

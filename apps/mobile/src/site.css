@@ -1,0 +1,108 @@
+/* Gym-site: wit, inkt en één accentkleur (blauw) voor wat je kan aanklikken.
+   Inter voor alles, kleine hoeken, spacing 8 / 16 / 24 / 32 / 48 / 64. */
+:root {
+  --bg: #FFFFFF;
+  --ink: #1C1C20;
+  --muted: #5C5C64;
+  --line: #E4E4E8;
+  --soft: #F5F5F7;
+  --accent: #2F6FED;
+  --accent-ink: #FFFFFF;
+  --error: #C93B3F;
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #0E0E10; --ink: #EDEDEF; --muted: #A1A1A9; --line: #26262B; --soft: #17171A; --accent: #6E98FF; --accent-ink: #0E0E10; --error: #FF7A7E; }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.55 Inter, system-ui, sans-serif; }
+a { color: var(--accent); text-underline-offset: 3px; }
+h1, h2 { line-height: 1.2; letter-spacing: -0.01em; margin: 0; }
+h1 { font-size: clamp(30px, 4.5vw, 44px); font-weight: 700; }
+h2 { font-size: 22px; font-weight: 600; }
+p { margin: 0; }
+img { max-width: 100%; height: auto; display: block; }
+
+.wrap { width: min(1080px, 100% - 48px); margin: 0 auto; }
+@media (max-width: 600px) { .wrap { width: calc(100% - 32px); } }
+
+/* Kop */
+.top { border-bottom: 1px solid var(--line); }
+.top-inner { display: flex; align-items: center; gap: 24px; min-height: 64px; }
+.brand { color: var(--ink); text-decoration: none; font-weight: 700; font-size: 18px; margin-right: auto; }
+.nav { display: flex; align-items: center; gap: 24px; }
+.nav a:not(.btn) { color: var(--muted); text-decoration: none; font-weight: 500; }
+.nav a:not(.btn):hover, .nav a.active { color: var(--ink); }
+@media (max-width: 600px) {
+  .top-inner { flex-wrap: wrap; gap: 8px 16px; padding: 12px 0; }
+  .nav { gap: 16px; flex-wrap: wrap; width: 100%; }
+  .nav .btn { margin-left: auto; }
+}
+
+.main { padding: 48px 0 64px; }
+.foot { border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; }
+.foot-inner { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; padding: 24px 0 32px; }
+.foot a { color: var(--muted); }
+
+/* Knoppen */
+.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 16px; border-radius: 6px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); font: inherit; font-weight: 600; text-decoration: none; cursor: pointer; transition: background-color 0.15s, border-color 0.15s; }
+.btn:hover { background: var(--soft); }
+.btn-primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.btn-primary:hover { background: var(--accent); filter: brightness(1.08); }
+.btn:disabled { opacity: 0.55; cursor: default; }
+.btn-small { min-height: 36px; padding: 0 12px; font-size: 15px; }
+.btn:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.actions.spaced { margin-top: 48px; }
+
+/* Start */
+.hero { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 48px; align-items: center; }
+.hero-text { display: flex; flex-direction: column; gap: 24px; }
+.lead { font-size: 18px; color: var(--muted); max-width: 62ch; }
+.note { font-size: 14px; color: var(--muted); max-width: 62ch; }
+.shot { border: 1px solid var(--line); border-radius: 6px; }
+.rows { display: flex; flex-direction: column; gap: 64px; margin-top: 96px; }
+.row { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: 48px; align-items: center; }
+.row > div { display: flex; flex-direction: column; gap: 16px; }
+.row p { max-width: 52ch; }
+@media (max-width: 860px) {
+  .hero, .row { grid-template-columns: 1fr; gap: 24px; }
+  .rows { margin-top: 64px; gap: 48px; }
+}
+
+/* Tekstpagina's */
+.page { display: flex; flex-direction: column; gap: 16px; max-width: 720px; }
+.page.narrow { max-width: 420px; }
+.page > h2 { margin-top: 32px; }
+.page > p { max-width: 65ch; }
+.page .shot { margin: 16px 0; }
+.parts { margin: 8px 0 0; display: flex; flex-direction: column; }
+.parts > div { padding: 16px 0; border-top: 1px solid var(--line); display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 16px; }
+.parts > div:last-child { border-bottom: 1px solid var(--line); }
+.parts dt { font-weight: 600; }
+.parts dd { margin: 0; color: var(--muted); }
+@media (max-width: 600px) { .parts > div { grid-template-columns: 1fr; gap: 4px; } }
+.steps-plain { margin: 0; padding-left: 24px; display: flex; flex-direction: column; gap: 8px; max-width: 65ch; }
+
+/* Stappen van de opdracht */
+.guide { list-style: none; counter-reset: step; margin: 16px 0 0; padding: 0; display: flex; flex-direction: column; }
+.guide > li { counter-increment: step; position: relative; padding: 24px 0 24px 56px; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 12px; }
+.guide > li::before { content: counter(step); position: absolute; left: 0; top: 22px; width: 32px; height: 32px; border-radius: 6px; background: var(--soft); border: 1px solid var(--line); display: grid; place-items: center; font-weight: 700; font-size: 15px; }
+.guide h2 { font-size: 19px; }
+.guide p { max-width: 62ch; }
+@media (max-width: 600px) { .guide > li { padding-left: 44px; } .guide > li::before { width: 28px; height: 28px; top: 23px; font-size: 14px; } }
+.phone { width: 100%; max-width: 380px; border-radius: 6px; border: 1px solid var(--line); }
+.settings { border-collapse: collapse; width: 100%; max-width: 480px; }
+.settings th, .settings td { text-align: left; padding: 10px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+.settings th { font-weight: 600; width: 48%; padding-right: 16px; }
+
+.box { border: 1px solid var(--line); border-radius: 6px; padding: 16px; display: flex; flex-direction: column; gap: 12px; background: var(--soft); max-width: 620px; }
+.link-out { font: 14px/1.45 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; word-break: break-all; padding: 12px; border-radius: 6px; background: var(--bg); border: 1px solid var(--line); user-select: all; -webkit-user-select: all; }
+.error { color: var(--error); }
+
+/* Formulieren */
+.form { display: flex; flex-direction: column; gap: 16px; margin: 8px 0 8px; }
+.form label { display: flex; flex-direction: column; gap: 6px; font-weight: 600; font-size: 15px; }
+.form input { font: inherit; font-weight: 400; min-height: 44px; padding: 0 12px; border-radius: 6px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
+@media (max-width: 600px) { .nav .btn { display: none; } }

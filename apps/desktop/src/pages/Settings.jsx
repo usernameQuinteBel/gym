@@ -6,7 +6,7 @@ import GoalEditor from '@gym/shared/goal'
 import Segmented from '../components/Segmented'
 import { accentColor, applyAccent } from '@gym/shared/accent'
 import { getGlassWindow, setGlassWindow } from '../native'
-import { HEVY_IMPORT_URL, hasImportKey, importHevyFile, newImportKey } from '@gym/shared/hevy'
+import { hasImportKey, hevyShortcutUrl, importHevyFile, newImportKey } from '@gym/shared/hevy'
 
 const CATS = [
   ['weergave', 'Weergave', 'Licht, donker of zoals Windows.'],
@@ -218,30 +218,17 @@ function HevySettings({ userId }) {
       {err && <p className="error">{err}</p>}
 
       <div className="set-row">
-        <div><strong>Sleutel voor je iPhone</strong><span className="muted small">{keyDate ? `Gemaakt op ${new Date(keyDate).toLocaleDateString('nl-BE')}. Een nieuwe maken zet de oude uit.` : 'Nodig voor de opdracht “Naar Gym”.'}</span></div>
-        <button type="button" className="btn" onClick={makeKey}>{keyDate ? 'Nieuwe sleutel' : 'Maak sleutel'}</button>
+        <div><strong>Link voor je iPhone</strong><span className="muted small">{keyDate ? `Gemaakt op ${new Date(keyDate).toLocaleDateString('nl-BE')}. Een nieuwe maken zet de oude uit.` : 'Voor de opdracht “Naar Gym”, die je workouts vanuit Hevy doorstuurt.'}</span></div>
+        <button type="button" className="btn" onClick={makeKey}>{keyDate ? 'Nieuwe link' : 'Maak link'}</button>
       </div>
       {key && (
         <div className="hevy-key">
-          <code>{key}</code>
-          <button type="button" className="btn btn-plain" onClick={() => copy(key, 'key')}>{copied === 'key' ? 'Gekopieerd' : 'Kopieer'}</button>
-          <span className="muted small">Je ziet deze sleutel maar één keer. Zet hem meteen in de opdracht.</span>
+          <code>{hevyShortcutUrl(key)}</code>
+          <button type="button" className="btn btn-plain" onClick={() => copy(hevyShortcutUrl(key), 'key')}>{copied === 'key' ? 'Gekopieerd' : 'Kopieer'}</button>
+          <span className="muted small">Je ziet deze link maar één keer. Maak hem liefst op je iPhone, op gym.quintedev.be bij Account, dan kan je hem meteen plakken.</span>
         </div>
       )}
-
-      <div className="hevy-steps">
-        <strong>Opdracht “Naar Gym” maken op je iPhone</strong>
-        <ol>
-          <li>Open de app Opdrachten en tik op + voor een nieuwe opdracht. Noem hem “Naar Gym”.</li>
-          <li>Tik op ⓘ en zet <b>Toon in deelpaneel</b> aan. Kies bij de soorten alleen <b>Bestanden</b>.</li>
-          <li>Voeg de actie <b>Haal inhoud van URL op</b> toe met deze URL:
-            <span className="hevy-url"><code>{HEVY_IMPORT_URL}</code><button type="button" className="btn btn-plain" onClick={() => copy(HEVY_IMPORT_URL, 'url')}>{copied === 'url' ? 'Gekopieerd' : 'Kopieer'}</button></span>
-          </li>
-          <li>Tik in die actie op ▸ en zet: <b>Methode</b> POST, <b>Headers</b> een nieuwe header <code>x-import-key</code> met je sleutel, <b>Hoofdtekst verzoek</b> Bestand, en kies als bestand <b>Invoer opdracht</b>.</li>
-          <li>Voeg de actie <b>Toon melding</b> toe met als tekst <b>Inhoud van URL</b>.</li>
-        </ol>
-        <span className="muted small">Daarna: in Hevy op Workouts exporteren tikken, in het deelmenu “Naar Gym” kiezen, en je krijgt een melding met hoeveel workouts er binnen zijn. Workouts die er al staan, worden overgeslagen.</span>
-      </div>
+      <p className="muted">De opdracht maak je op je iPhone in de app Opdrachten. De stappen staan op <strong>gym.quintedev.be/hevy</strong>.</p>
     </>
   )
 }

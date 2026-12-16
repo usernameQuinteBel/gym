@@ -1,8 +1,6 @@
 import { useState } from 'react'
 import { Link, Navigate } from 'react-router-dom'
 import { useAuth } from '@gym/shared/auth'
-import AppButton from '../components/AppButton'
-import ErrorBanner from '../components/Banner'
 
 const USERNAME_RE = /^[a-zA-Z0-9_.]{3,30}$/
 
@@ -15,67 +13,41 @@ export default function Register() {
   const [busy, setBusy] = useState(false)
   const [checkMail, setCheckMail] = useState(false)
 
-  if (session) return <Navigate to="/" replace />
+  if (session) return <Navigate to="/account" replace />
 
-  async function handleSubmit(e) {
+  async function submit(e) {
     e.preventDefault()
     setError('')
     const name = username.trim()
     if (!USERNAME_RE.test(name)) return setError('Gebruikersnaam: 3 tot 30 tekens, alleen letters, cijfers, _ en .')
     setBusy(true)
-    try {
-      const data = await signUp({ email: email.trim(), password, username: name })
-      if (!data.session) setCheckMail(true)
-    } catch (err) {
-      setError(err.message)
-    } finally {
-      setBusy(false)
-    }
+    try { const data = await signUp({ email: email.trim(), password, username: name }); if (!data.session) setCheckMail(true) }
+    catch (err) { setError(err.message) }
+    finally { setBusy(false) }
   }
 
   if (checkMail) {
     return (
-      <div className="auth-screen">
-        <div className="auth-head">
-          <h1 className="auth-title">Check je mail</h1>
-          <p className="secondary">Ik stuurde een link naar <strong>{email}</strong>. Klik erop en log daarna in.</p>
-        </div>
-        <Link to="/login" className="btn btn-primary">Naar inloggen</Link>
-      </div>
+      <article className="page narrow">
+        <h1>Bevestig je e-mail</h1>
+        <p className="lead">We stuurden een link naar {email}. Klik erop en log daarna in.</p>
+        <p><Link to="/inloggen">Naar inloggen</Link></p>
+      </article>
     )
   }
 
   return (
-    <div className="auth-screen">
-      <div className="auth-head">
-        <h1 className="auth-title">Account maken</h1>
-        <p className="secondary">Je vrienden vinden je via je gebruikersnaam.</p>
-      </div>
-
-      <form className="auth-form" onSubmit={handleSubmit}>
-        <label className="field-block">
-          <span>Gebruikersnaam</span>
-          <input autoComplete="username" autoCapitalize="none" placeholder="bv. user"
-            value={username} onChange={(e) => setUsername(e.target.value)} required />
-          <small>Letters, cijfers, _ en . zijn toegelaten.</small>
-        </label>
-        <label className="field-block">
-          <span>E-mail</span>
-          <input type="email" autoComplete="email" inputMode="email" placeholder="naam@voorbeeld.be"
-            value={email} onChange={(e) => setEmail(e.target.value)} required />
-        </label>
-        <label className="field-block">
-          <span>Wachtwoord</span>
-          <input type="password" autoComplete="new-password" minLength={6} placeholder="Minstens 6 tekens"
-            value={password} onChange={(e) => setPassword(e.target.value)} required />
-        </label>
-
-        <ErrorBanner>{error}</ErrorBanner>
-
-        <AppButton type="submit" variant="primary" loading={busy}>Maak account</AppButton>
+    <article className="page narrow">
+      <h1>Account maken</h1>
+      <p className="lead">Je gebruikt dit account in de app en hier op de site.</p>
+      <form className="form" onSubmit={submit}>
+        <label>Gebruikersnaam<input autoComplete="username" autoCapitalize="none" value={username} onChange={(e) => setUsername(e.target.value)} required /></label>
+        <label>E-mail<input type="email" autoComplete="email" inputMode="email" placeholder="naam@voorbeeld.be" value={email} onChange={(e) => setEmail(e.target.value)} required /></label>
+        <label>Wachtwoord<input type="password" autoComplete="new-password" minLength={6} placeholder="Minstens 6 tekens" value={password} onChange={(e) => setPassword(e.target.value)} required /></label>
+        {error && <p className="error">{error}</p>}
+        <button type="submit" className="btn btn-primary" disabled={busy}>{busy ? 'Bezig…' : 'Account maken'}</button>
       </form>
-
-      <p className="auth-switch">Al een account? <Link to="/login">Log in</Link></p>
-    </div>
+      <p>Al een account? <Link to="/inloggen">Log in</Link>.</p>
+    </article>
   )
 }
