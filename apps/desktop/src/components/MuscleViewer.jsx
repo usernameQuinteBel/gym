@@ -3,6 +3,10 @@ import * as THREE from 'three'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js'
+import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
+
+// Delen zonder spiergroep: huid (hoofd, handen, voeten), restspieren en het lichaam eronder
+const PASSIVE = new Set(['other', 'skin', 'body'])
 import { MUSCLE_NAMES, MUSCLE_GROUP_OF } from '@gym/shared/muscles'
 
 // 3D-spiermodel: geometrie uit BodyParts3D (© The Database Center for Life
@@ -44,11 +48,15 @@ export default function MuscleViewer({ levels = {}, focus = null, onSelect, onHo
     mount.appendChild(renderer.domElement)
 
     const scene = new THREE.Scene()
+    // Zachte omgevingsbelichting, zodat de vormen van de spieren beter uitkomen
+    const pmrem = new THREE.PMREMGenerator(renderer)
+    scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture
+    scene.environmentIntensity = 0.3
     const camera = new THREE.PerspectiveCamera(30, 1, 10, 10000)
     camera.position.set(0, 0, 3700)
 
-    scene.add(new THREE.HemisphereLight(0xffffff, 0x8a8a95, 1.6))
-    const key = new THREE.DirectionalLight(0xffffff, 1.6)
+    scene.add(new THREE.HemisphereLight(0xffffff, 0x8a8a95, 0.95))
+    const key = new THREE.DirectionalLight(0xffffff, 1.5)
     key.position.set(600, 900, 1400)
     scene.add(key)
     const rim = new THREE.DirectionalLight(0xffffff, 0.7)
@@ -90,7 +98,7 @@ export default function MuscleViewer({ levels = {}, focus = null, onSelect, onHo
       pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1
       pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1
       raycaster.setFromCamera(pointer, camera)
-      const hit = raycaster.intersectObjects(meshes, false).find((h) => h.object.visible && h.object.userData.muscle !== 'other')
+      const hit = raycaster.intersectObjects(meshes, false).find((h) => h.object.visible && !PASSIVE.has(h.object.userData.muscle))
       return hit?.object.userData.muscle ?? null
     }
 
@@ -140,7 +148,7 @@ export default function MuscleViewer({ levels = {}, focus = null, onSelect, onHo
             const muscle = o.name.replace(/_\d+$/, '') || o.parent?.name
             o.userData.muscle = muscle
             if (!o.geometry.attributes.normal) o.geometry.computeVertexNormals()
-            o.material = new THREE.MeshStandardMaterial({ roughness: 0.62, metalness: 0.02, transparent: true })
+            o.material = new THREE.MeshStandardMaterial({ roughness: o.userData.muscle === 'skin' ? 0.7 : 0.5, metalness: 0, transparent: true })
             meshes.push(o)
           }
         })
@@ -171,6 +179,8 @@ export default function MuscleViewer({ levels = {}, focus = null, onSelect, onHo
       ro.disconnect()
       controls.dispose()
       meshes.forEach((m) => m.material.dispose())
+      scene.environment?.dispose()
+      pmrem.dispose()
       renderer.dispose()
       renderer.domElement.remove()
     }
@@ -192,6 +202,13 @@ export default function MuscleViewer({ levels = {}, focus = null, onSelect, onHo
       const black = new THREE.Color(0x000000)
       for (const m of s.meshes ?? []) {
         const name = m.userData.muscle
+        if (name === 'body') {
+          // donkere kern onder de spieren; weg bij inzoomen of doorkijken
+          m.visible = !focus && !(active && DEEP.has(active))
+          m.material.color.copy(neutral).lerp(black, 0.22)
+          m.material.emissive.copy(black)
+          continue
+        }
         if (focus) {
           const on = name === focus || MUSCLE_GROUP_OF[name] === focus
           m.material.color.copy(on ? accent : neutral)
@@ -201,7 +218,7 @@ export default function MuscleViewer({ levels = {}, focus = null, onSelect, onHo
           m.renderOrder = on ? 1 : 0
           continue
         }
-        const base = name === 'other' ? neutral.clone() : lvl[levels[name] ?? 0].clone()
+        const base = PASSIVE.has(name) ? neutral.clone() : lvl[levels[name] ?? 0].clone()
         const xray = active && DEEP.has(active) && name !== active
         m.material.opacity = xray ? 0.28 : 1
         m.material.depthWrite = !xray
