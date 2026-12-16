@@ -6,7 +6,7 @@ import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.j
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
 
 // Delen zonder spiergroep: huid (hoofd, handen, voeten), restspieren en het lichaam eronder
-const PASSIVE = new Set(['other', 'skin', 'body'])
+const PASSIVE = new Set(['other', 'skin', 'body', 'bone', 'eye', 'iris'])
 import { MUSCLE_NAMES, MUSCLE_GROUP_OF } from '@gym/shared/muscles'
 
 // 3D-spiermodel: geometrie uit BodyParts3D (© The Database Center for Life
@@ -148,7 +148,7 @@ export default function MuscleViewer({ levels = {}, focus = null, onSelect, onHo
             const muscle = o.name.replace(/_\d+$/, '') || o.parent?.name
             o.userData.muscle = muscle
             if (!o.geometry.attributes.normal) o.geometry.computeVertexNormals()
-            o.material = new THREE.MeshStandardMaterial({ roughness: o.userData.muscle === 'skin' ? 0.7 : 0.5, metalness: 0, transparent: true })
+            o.material = new THREE.MeshStandardMaterial({ roughness: o.userData.muscle === 'skin' ? 0.7 : o.userData.muscle === 'bone' ? 0.8 : 0.5, metalness: 0, transparent: true, side: THREE.DoubleSide })
             meshes.push(o)
           }
         })
@@ -218,7 +218,12 @@ export default function MuscleViewer({ levels = {}, focus = null, onSelect, onHo
           m.renderOrder = on ? 1 : 0
           continue
         }
-        const base = PASSIVE.has(name) ? neutral.clone() : lvl[levels[name] ?? 0].clone()
+        const white = new THREE.Color(0xffffff)
+        const base = name === 'bone' ? neutral.clone().lerp(white, 0.45)
+          : name === 'eye' ? neutral.clone().lerp(white, 0.3)
+          : name === 'iris' ? neutral.clone().lerp(black, 0.55)
+          : name === 'skin' ? neutral.clone().lerp(white, 0.2)
+          : PASSIVE.has(name) ? neutral.clone() : lvl[levels[name] ?? 0].clone()
         const xray = active && DEEP.has(active) && name !== active
         m.material.opacity = xray ? 0.28 : 1
         m.material.depthWrite = !xray

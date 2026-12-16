@@ -34,6 +34,6 @@ De SQL-scripts staan in `supabase/`, in volgorde uitgevoerd:
 7. `07_splits.sql` – schema's (splits) en soort oefening
 8. `08_supplements.sql` – supplementen en dagelijkse vinkjes
 
-3D-model: [BodyParts3D](https://dbarchive.biosciencedbc.jp/en/bodyparts3d/), © The Database Center for Life Science, CC BY 4.0. Vereenvoudigd en per spiergroep samengevoegd met `tools/build_muscles_glb.py`.
+3D-model: [Z-Anatomy](https://github.com/LluisV/Z-Anatomy) – The open source atlas of anatomy – CC BY-SA 4.0, gebaseerd op [BodyParts3D](https://dbarchive.biosciencedbc.jp/en/bodyparts3d/) – The Database Center for Life Science – CC BY-SA 2.1 Japan. Spieren, botten, ogen en huid van hoofd, handen en voeten, vereenvoudigd en per spiergroep samengevoegd met `tools/build_model_za.py`. Het model (`apps/desktop/public/models/muscles.glb`) valt onder CC BY-SA 4.0.
 
 Oefenbeelden: [Free Exercise DB](https://github.com/yuhonas/free-exercise-db) (public domain), zwart-wit gemaakt.
