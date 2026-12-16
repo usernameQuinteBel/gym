@@ -33,7 +33,7 @@ export default function ExerciseDetail() {
 
   return (
     <div className="page">
-      <BackLink fallback="/oefeningen" />
+      <BackLink fallback="/spieren" />
       {error && <p className="error">{error}</p>}
       {ex && (
         <header className="page-head">

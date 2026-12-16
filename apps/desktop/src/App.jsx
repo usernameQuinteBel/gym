@@ -6,7 +6,6 @@ import Login from './pages/Login'
 import Home from './pages/Home'
 import Muscles from './pages/Muscles'
 import MuscleDetail from './pages/MuscleDetail'
-import Exercises from './pages/Exercises'
 import ExerciseDetail from './pages/ExerciseDetail'
 import Growth from './pages/Growth'
 import Workouts from './pages/Workouts'
@@ -26,7 +25,6 @@ export default function App() {
             <Route path="/" element={<Home />} />
             <Route path="/spieren" element={<Muscles />} />
             <Route path="/spieren/:muscle" element={<MuscleDetail />} />
-            <Route path="/oefeningen" element={<Exercises />} />
             <Route path="/oefeningen/:id" element={<ExerciseDetail />} />
             <Route path="/groei" element={<Growth />} />
             <Route path="/schema" element={<Schema />} />

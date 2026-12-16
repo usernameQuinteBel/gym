@@ -93,7 +93,7 @@ function toWorkouts(csv: string, tz: string): HevyWorkout[] {
     const key = `${rawStart}|${title}`
     let w = byKey.get(key)
     if (!w) {
-      w = { ref: `hevy:${start}:${title}`.slice(0, 200), title, start, end: toIso(g(col('end_time')), tz), description: g(col('description')), exercises: [] }
+      w = { ref: `hevy:${start}`, title, start, end: toIso(g(col('end_time')), tz), description: g(col('description')), exercises: [] }
       byKey.set(key, w)
     }
     const exTitle = g(col('exercise_title')).trim()
@@ -152,7 +152,7 @@ Deno.serve(async (req) => {
   try { workouts = toWorkouts(csv, url.searchParams.get('tz') || TZ) } catch (e) { return reply({ error: (e as Error).message }, 400, asText) }
   if (!workouts.length) return reply({ error: 'Geen workouts gevonden in het bestand.' }, 400, asText)
 
-  let imported = 0, skipped = 0, newExercises = 0
+  let imported = 0, updated = 0, skipped = 0, newExercises = 0
   for (let i = 0; i < workouts.length; i += 150) {
     const { data, error } = await supabase.rpc('hevy_import', { p_key: key, p_workouts: workouts.slice(i, i + 150) })
     if (error) {
@@ -160,11 +160,16 @@ Deno.serve(async (req) => {
       const bad = /importsleutel/i.test(error.message)
       return reply({ error: bad ? 'Je sleutel klopt niet. Maak een nieuwe link op gym.quintedev.be bij Account.' : 'Importeren mislukt.' }, bad ? 401 : 500, asText)
     }
-    imported += data.imported; skipped += data.skipped; newExercises += data.new_exercises
+    imported += data.imported; updated += data.updated ?? 0; skipped += data.skipped; newExercises += data.new_exercises
   }
-  const message = imported
-    ? `${imported} ${imported === 1 ? 'workout' : 'workouts'} geïmporteerd${skipped ? `, ${skipped} stonden er al` : ''}.`
-    : `Niets nieuws: alle ${skipped} workouts stonden er al.`
-  console.log(`hevy-import: ${imported} nieuw, ${skipped} overgeslagen, ${newExercises} nieuwe oefeningen`)
-  return reply({ message, imported, skipped, new_exercises: newExercises }, 200, asText)
+  // Wat in Hevy verwijderd is, staat niet meer in de export: ook hier weghalen
+  const from = workouts.reduce((m, w) => (w.start < m ? w.start : m), workouts[0].start)
+  const { data: removed } = await supabase.rpc('hevy_prune', { p_key: key, p_refs: workouts.map((w) => w.ref), p_from: from })
+  const parts = []
+  if (imported) parts.push(`${imported} ${imported === 1 ? 'nieuwe workout' : 'nieuwe workouts'}`)
+  if (updated) parts.push(`${updated} bijgewerkt`)
+  if (removed) parts.push(`${removed} verwijderd`)
+  const message = parts.length ? `${parts.join(', ')}. ${skipped} stonden er al.` : `Niets nieuws: alle ${skipped} workouts stonden er al.`
+  console.log(`hevy-import: ${imported} nieuw, ${updated} bijgewerkt, ${removed ?? 0} verwijderd, ${skipped} ongewijzigd, ${newExercises} nieuwe oefeningen`)
+  return reply({ message, imported, updated, removed: removed ?? 0, skipped, new_exercises: newExercises }, 200, asText)
 })
