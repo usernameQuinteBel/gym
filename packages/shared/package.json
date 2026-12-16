@@ -15,7 +15,8 @@
     "./coach": "./src/coach.js",
     "./machines": "./src/machines.js",
     "./accent": "./src/accent.js",
-    "./hevy": "./src/hevy.js"
+    "./hevy": "./src/hevy.js",
+    "./routine": "./src/routine.js"
   },
   "peerDependencies": {
     "react": "*",
