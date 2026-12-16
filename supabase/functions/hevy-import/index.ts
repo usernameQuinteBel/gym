@@ -1,7 +1,7 @@
 // Hevy-import: leest een Hevy-export (workouts.csv) en zet de workouts in je account.
 // Werkt op twee manieren:
 //  - vanuit de app of site: met je login (Authorization-header)
-//  - vanuit een iPhone-opdracht: met je importsleutel in de header x-import-key
+//  - vanuit een iPhone-opdracht: met je importsleutel in de URL (?key=...) of in de header x-import-key
 // De sleutel en de import zelf worden gecontroleerd in de databasefunctie hevy_import.
 import { createClient } from 'npm:@supabase/supabase-js@2'
 
@@ -121,7 +121,7 @@ Deno.serve(async (req) => {
   const asText = url.searchParams.get('format') === 'text'
   if (req.method !== 'POST') return reply({ error: 'Alleen POST' }, 405, asText)
 
-  const key = req.headers.get('x-import-key')?.trim() || null
+  const key = (req.headers.get('x-import-key') || url.searchParams.get('key'))?.trim() || null
   const auth = req.headers.get('Authorization') ?? ''
   const anon = (Deno.env.get('SUPABASE_ANON_KEY') ?? Deno.env.get('SUPABASE_PUBLISHABLE_KEY'))!
   // zonder login sturen we alleen de publieke sleutel mee; de importsleutel bepaalt dan wie je bent
@@ -158,7 +158,7 @@ Deno.serve(async (req) => {
     if (error) {
       console.log('hevy_import', error.message)
       const bad = /importsleutel/i.test(error.message)
-      return reply({ error: bad ? 'Je importsleutel klopt niet. Maak een nieuwe in Instellingen › Hevy.' : 'Importeren mislukt.' }, bad ? 401 : 500, asText)
+      return reply({ error: bad ? 'Je sleutel klopt niet. Maak een nieuwe link op gym.quintedev.be bij Account.' : 'Importeren mislukt.' }, bad ? 401 : 500, asText)
     }
     imported += data.imported; skipped += data.skipped; newExercises += data.new_exercises
   }

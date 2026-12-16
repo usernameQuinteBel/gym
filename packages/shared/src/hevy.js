@@ -3,6 +3,9 @@ import { supabase } from './supabase.js'
 
 export const HEVY_IMPORT_URL = `${import.meta.env.VITE_SUPABASE_URL ?? 'https://xpkynswqnxibbdgtowbw.supabase.co'}/functions/v1/hevy-import?format=text`
 
+// Link voor de iPhone-opdracht, met de sleutel erin
+export const hevyShortcutUrl = (key) => `${HEVY_IMPORT_URL}&key=${encodeURIComponent(key)}`
+
 export async function importHevyFile(file) {
   if (!file) throw new Error('Geen bestand gekozen')
   if (file.size > 15 * 1024 * 1024) throw new Error('Bestand is te groot')
