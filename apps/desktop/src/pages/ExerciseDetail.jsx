@@ -8,6 +8,7 @@ import LineChart from '../components/LineChart'
 import Segmented from '../components/Segmented'
 import { ChevronLeftIcon } from '../components/Icons'
 import BackLink from '../components/BackLink'
+import { t } from '@gym/shared/i18n'
 
 const METRICS = [
   { value: 'oneRM', label: 'Geschatte 1RM' },
@@ -48,20 +49,20 @@ export default function ExerciseDetail() {
         <div className="detail">
           <div className="side-stack" style={{ gap: 32 }}>
             <div className="stat-row">
-              <div><span>Geschatte 1RM</span><b>{fmt(stats.oneRM, 1)}<small>kg</small></b></div>
-              <div><span>Zwaarste set</span><b>{fmt(stats.heaviest, 1)}<small>kg</small></b></div>
-              <div><span>Sessies</span><b>{stats.sessions}</b></div>
+              <div><span>{t('Geschatte 1RM')}</span><b>{fmt(stats.oneRM, 1)}<small>kg</small></b></div>
+              <div><span>{t('Zwaarste set')}</span><b>{fmt(stats.heaviest, 1)}<small>kg</small></b></div>
+              <div><span>{t('Sessies')}</span><b>{stats.sessions}</b></div>
             </div>
             <section className="section">
-              <div className="section-head"><h2>Verloop</h2><Segmented label="Maat" value={metric} onChange={setMetric} options={METRICS} /></div>
+              <div className="section-head"><h2>{t('Verloop')}</h2><Segmented label={t('Maat')} value={metric} onChange={setMetric} options={METRICS.map((m) => ({ ...m, label: t(m.label) }))} /></div>
               <LineChart points={points} unit="kg" />
             </section>
             {ex?.media_slug && (
               <section className="section">
-                <div className="section-head"><h2>Uitvoering</h2></div>
+                <div className="section-head"><h2>{t('Uitvoering')}</h2></div>
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
-                  <img src={exerciseImageUrl(ex, 0)} alt="Beginpositie" className="ex-img" style={{ width: '100%', borderRadius: 8 }} onError={(e) => { e.currentTarget.style.display = 'none' }} />
-                  <img src={exerciseImageUrl(ex, 1)} alt="Eindpositie" className="ex-img" style={{ width: '100%', borderRadius: 8 }} onError={(e) => { e.currentTarget.style.display = 'none' }} />
+                  <img src={exerciseImageUrl(ex, 0)} alt={t('Beginpositie')} className="ex-img" style={{ width: '100%', borderRadius: 8 }} onError={(e) => { e.currentTarget.style.display = 'none' }} />
+                  <img src={exerciseImageUrl(ex, 1)} alt={t('Eindpositie')} className="ex-img" style={{ width: '100%', borderRadius: 8 }} onError={(e) => { e.currentTarget.style.display = 'none' }} />
                 </div>
                 {!!ex.instructions?.length && <ol style={{ margin: 0, paddingLeft: 20, color: 'var(--muted)' }}>{ex.instructions.map((s, i) => <li key={i} style={{ padding: '4px 0' }}>{s}</li>)}</ol>}
               </section>
@@ -69,10 +70,10 @@ export default function ExerciseDetail() {
           </div>
 
           <section className="section">
-            <div className="section-head"><h2>Geschiedenis</h2></div>
+            <div className="section-head"><h2>{t('Geschiedenis')}</h2></div>
             {history.length ? (
               <table className="table">
-                <thead><tr><th>Datum</th><th>Sets</th><th className="right">Beste 1RM</th></tr></thead>
+                <thead><tr><th>{t('Datum')}</th><th>Sets</th><th className="right">{t('Beste 1RM')}</th></tr></thead>
                 <tbody>
                   {history.map((h) => (
                     <tr key={h.sessionId}>
@@ -83,7 +84,7 @@ export default function ExerciseDetail() {
                   ))}
                 </tbody>
               </table>
-            ) : <p className="empty">Nog niet gelogd.</p>}
+            ) : <p className="empty">{t('Nog niet gelogd.')}</p>}
           </section>
         </div>
       )}

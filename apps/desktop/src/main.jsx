@@ -8,6 +8,10 @@ import './styles/motion.css'
 
 import { setupNativeWindow } from './native'
 import { initAccent } from '@gym/shared/accent'
+import { addEnglish } from '@gym/shared/i18n'
+import EN from './en'
+
+addEnglish(EN)
 
 // Windows-app: eigen titelbalk, venster eventueel doorschijnend
 setupNativeWindow()

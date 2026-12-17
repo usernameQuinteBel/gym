@@ -46,3 +46,6 @@ if (typeof document !== 'undefined') document.documentElement.lang = lang
 
 // Twee versies naast elkaar, voor langere teksten met opmaak
 export const L = (nl, en) => (lang === 'en' ? en : nl)
+
+// Datum- en getalnotatie in de gekozen taal (ook voor constanten die bij het laden gemaakt worden)
+export const dateFormat = (opts) => ({ format: (d) => new Intl.DateTimeFormat(locale(), opts).format(d) })

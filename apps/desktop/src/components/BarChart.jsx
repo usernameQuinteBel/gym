@@ -1,9 +1,10 @@
 import { useState } from 'react'
+import { dateFormat, locale, t } from '@gym/shared/i18n'
 
 const W = 640
 const H = 200
 const PAD = { top: 8, right: 0, bottom: 24, left: 32 }
-const weekFmt = new Intl.DateTimeFormat('nl-BE', { day: 'numeric', month: 'short' })
+const weekFmt = dateFormat({ day: 'numeric', month: 'short' })
 
 // Eén reeks staven per week. Wijs een staaf aan voor de exacte waarde.
 export default function BarChart({ data, valueLabel = 'sets' }) {
@@ -17,7 +18,7 @@ export default function BarChart({ data, valueLabel = 'sets' }) {
   const slot = iw / data.length
   const bw = Math.min(28, slot - 6)
   const y = (v) => PAD.top + ih - (v / top) * ih
-  const fmt = (n) => n.toLocaleString('nl-BE', { maximumFractionDigits: 1 })
+  const fmt = (n) => n.toLocaleString(locale(), { maximumFractionDigits: 1 })
   const shown = data[active ?? data.length - 1]
 
   // Staaf met afgeronde bovenkant, vlak op de basislijn
@@ -33,9 +34,9 @@ export default function BarChart({ data, valueLabel = 'sets' }) {
   return (
     <div className="chart">
       <p className="chart-tip">
-        Week van {weekFmt.format(shown.week)}: <b>{fmt(shown.value)} {valueLabel}</b>
+        {t('Week van')} {weekFmt.format(shown.week)}: <b>{fmt(shown.value)} {valueLabel}</b>
       </p>
-      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`${valueLabel} per week, ${data.length} weken`} onMouseLeave={() => setActive(null)}>
+      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`${valueLabel} ${t('per week')}, ${data.length} ${t('weken')}`} onMouseLeave={() => setActive(null)}>
         {ticks.map((t) => (
           <g key={t}>
             <line className="gridline" x1={PAD.left} x2={W - PAD.right} y1={y(t)} y2={y(t)} />

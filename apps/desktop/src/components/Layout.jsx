@@ -2,7 +2,9 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { applyAccent } from '@gym/shared/accent'
 import { NavLink, Navigate, Outlet, useLocation } from 'react-router-dom'
 import { useAuth } from '@gym/shared/auth'
+import LangSwitch from './LangSwitch'
 import { BodyIcon, ChatIcon, PhotoIcon, GrowthIcon, HistoryIcon, OverviewIcon, SchemaIcon, SettingsIcon } from './Icons'
+import { t } from '@gym/shared/i18n'
 
 const NAV = [
   { to: '/', label: 'Home', Icon: OverviewIcon, end: true },
@@ -60,16 +62,17 @@ export default function Layout() {
       <aside className="sidebar" ref={sideRef} onMouseOver={onOver} onMouseLeave={() => setHover((h) => h && { ...h, on: false })}>
         {hover && <span className={'nav-hover' + (hover.on ? ' on' : '')} style={{ transform: `translateY(${hover.top}px)`, height: hover.height, left: hover.left, width: hover.width }} aria-hidden="true" />}
         {active && <span className="nav-pill" style={{ transform: `translateY(${active.top}px)`, height: active.height, left: active.left, width: active.width }} aria-hidden="true" />}
-        <nav className="nav" aria-label="Hoofdmenu">
+        <nav className="nav" aria-label={t('Hoofdmenu')}>
           {NAV.map(({ to, label, Icon, end }) => (
-            <NavLink key={to} to={to} end={end} className={link}><Icon /> {label}</NavLink>
+            <NavLink key={to} to={to} end={end} className={link}><Icon /> {t(label)}</NavLink>
           ))}
         </nav>
         <div className="sidebar-foot nav">
-          <NavLink to="/instellingen" className={link}><SettingsIcon /> Instellingen</NavLink>
+          <NavLink to="/instellingen" className={link}><SettingsIcon /> {t('Instellingen')}</NavLink>
           <div className="user-line">
             <span className="avatar">{profile?.username?.[0]?.toUpperCase()}</span>
             <span className="muted">{profile?.username}</span>
+            <LangSwitch />
           </div>
         </div>
       </aside>

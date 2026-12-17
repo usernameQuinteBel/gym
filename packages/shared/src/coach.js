@@ -1,3 +1,4 @@
+import { getLang } from './i18n.js'
 import { supabase } from './supabase.js'
 import { MUSCLES, estimate1RM, repRangeFor } from './api.js'
 import { MAP_MUSCLES, fineLoad, fineStrengthChange, muscleLoad, sessionsBetween } from './stats.js'
@@ -145,7 +146,7 @@ export async function listCoachMessages(userId, limit = 100) {
 }
 
 export async function askCoach({ message, imagePath = null, context = '' }) {
-  const { data, error } = await supabase.functions.invoke('coach', { body: { message, image_path: imagePath, context } })
+  const { data, error } = await supabase.functions.invoke('coach', { body: { message, image_path: imagePath, context, lang: getLang() } })
   if (error) {
     let msg = error.message
     try { msg = (await error.context.json()).error ?? msg } catch { /* geen json */ }
@@ -156,7 +157,7 @@ export async function askCoach({ message, imagePath = null, context = '' }) {
 
 // Laat Gemini een voortgangsfoto beoordelen: { good, improve }
 export async function assessPhoto({ imagePath, note = '', context = '', previous = null }) {
-  const { data, error } = await supabase.functions.invoke('coach', { body: { mode: 'assess', image_path: imagePath, note, context, previous } })
+  const { data, error } = await supabase.functions.invoke('coach', { body: { mode: 'assess', image_path: imagePath, note, context, previous, lang: getLang() } })
   if (error) {
     let msg = error.message
     try { msg = (await error.context.json()).error ?? msg } catch { /* geen json */ }

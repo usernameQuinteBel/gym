@@ -4,10 +4,11 @@ import { formatDuration } from '@gym/shared'
 import { recentRecords, summarize } from '@gym/shared/stats'
 import { fmt, useTraining } from '../lib'
 import ExImg from '../components/ExImg'
+import { dateFormat, t } from '@gym/shared/i18n'
 
-const shortDate = new Intl.DateTimeFormat('nl-BE', { weekday: 'short', day: 'numeric', month: 'short' })
-const longDate = new Intl.DateTimeFormat('nl-BE', { weekday: 'long', day: 'numeric', month: 'long' })
-const time = new Intl.DateTimeFormat('nl-BE', { hour: '2-digit', minute: '2-digit' })
+const shortDate = dateFormat({ weekday: 'short', day: 'numeric', month: 'short' })
+const longDate = dateFormat({ weekday: 'long', day: 'numeric', month: 'long' })
+const time = dateFormat({ hour: '2-digit', minute: '2-digit' })
 const vol = (v) => (v >= 1000 ? `${fmt(v)} kg` : `${fmt(v)} kg`)
 
 export default function Workouts() {
@@ -24,7 +25,7 @@ export default function Workouts() {
       <header className="page-head"><h1>Workouts</h1></header>
       {error && <p className="error">{error}</p>}
       {!list && !error && <div className="loading"><div className="spinner" /></div>}
-      {list && !list.length && <p className="empty">Nog geen workouts. Log er een op je gsm, dan verschijnt ze hier.</p>}
+      {list && !list.length && <p className="empty">{t('Nog geen workouts. Log er een op je gsm, dan verschijnt ze hier.')}</p>}
       {!!list?.length && (
         <div className="master-detail">
           <section className="section list-panel">
@@ -50,9 +51,9 @@ export default function Workouts() {
                 <p className="muted">{longDate.format(sel.start)} · {time.format(sel.start)}</p>
               </div>
               <div className="stat-tiles">
-                <div><span className="kpi-label">Duur</span><span className="kpi-value">{formatDuration(sel.end - sel.start)}</span></div>
+                <div><span className="kpi-label">{t('Duur')}</span><span className="kpi-value">{formatDuration(sel.end - sel.start)}</span></div>
                 <div><span className="kpi-label">Volume</span><span className="kpi-value">{vol(selSum.volume)}</span></div>
-                <div><span className="kpi-label">Werksets</span><span className="kpi-value">{selSum.sets}</span></div>
+                <div><span className="kpi-label">{t('Werksets')}</span><span className="kpi-value">{selSum.sets}</span></div>
                 <div><span className="kpi-label">Records</span><span className="kpi-value">{selRecords.length}</span></div>
               </div>
               <div className="ex-sets-grid">

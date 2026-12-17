@@ -1,10 +1,11 @@
 import { useMemo, useRef, useState } from 'react'
+import { dateFormat, locale, t } from '@gym/shared/i18n'
 
 const W = 640
 const H = 220
 const PAD = { top: 8, right: 8, bottom: 24, left: 40 }
-const dayFmt = new Intl.DateTimeFormat('nl-BE', { day: 'numeric', month: 'short' })
-const fmt = (n) => n.toLocaleString('nl-BE', { maximumFractionDigits: 1 })
+const dayFmt = dateFormat({ day: 'numeric', month: 'short' })
+const fmt = (n) => n.toLocaleString(locale(), { maximumFractionDigits: 1 })
 
 function ticksFor(min, max) {
   if (min === max) { min -= 5; max += 5 }
@@ -34,7 +35,7 @@ export default function LineChart({ points, unit }) {
     return { ticks, y, xy, ih, d: xy.map(([a, b], i) => `${i ? 'L' : 'M'}${a.toFixed(1)} ${b.toFixed(1)}`).join('') }
   }, [points])
 
-  if (!g) return <p className="empty">Nog geen gegevens.</p>
+  if (!g) return <p className="empty">{t('Nog geen gegevens.')}</p>
   const shown = points[active ?? points.length - 1]
 
   function onMove(e) {
@@ -48,7 +49,7 @@ export default function LineChart({ points, unit }) {
   return (
     <div className="chart">
       <p className="chart-tip">{dayFmt.format(shown.date)}: <b>{fmt(shown.y)} {unit}</b></p>
-      <svg ref={ref} viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Verloop in ${unit}, ${points.length} metingen`} onMouseMove={onMove} onMouseLeave={() => setActive(null)}>
+      <svg ref={ref} viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`${t('Verloop in')} ${unit}, ${points.length} ${t('metingen')}`} onMouseMove={onMove} onMouseLeave={() => setActive(null)}>
         {g.ticks.map((t) => (
           <g key={t}>
             <line className="gridline" x1={PAD.left} x2={W - PAD.right} y1={g.y(t)} y2={g.y(t)} />

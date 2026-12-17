@@ -1,5 +1,6 @@
 import { useLocation, useNavigate } from 'react-router-dom'
 import { ChevronLeftIcon } from './Icons'
+import { t } from '@gym/shared/i18n'
 
 // Terug naar de vorige pagina in de app; zonder vorige pagina naar `fallback`
 export default function BackLink({ fallback = '/' }) {
@@ -8,7 +9,7 @@ export default function BackLink({ fallback = '/' }) {
   const canGoBack = location.key !== 'default'
   return (
     <button type="button" className="back" onClick={() => (canGoBack ? navigate(-1) : navigate(fallback))}>
-      <ChevronLeftIcon /> Terug
+      <ChevronLeftIcon /> {t('Terug')}
     </button>
   )
 }

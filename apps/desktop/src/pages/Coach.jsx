@@ -13,8 +13,9 @@ import { MUSCLES } from '@gym/shared'
 import { muscleLoad, strengthChange } from '@gym/shared/stats'
 import { getActiveSplit } from '@gym/shared/splits'
 import { SignedImg } from './Photos'
+import { dateFormat, t } from '@gym/shared/i18n'
 
-const dateFmt = new Intl.DateTimeFormat('nl-BE', { day: 'numeric', month: 'short', year: 'numeric' })
+const dateFmt = dateFormat({ day: 'numeric', month: 'short', year: 'numeric' })
 
 export default function Coach() {
   const { user, profile, updateProfile } = useAuth()
@@ -65,7 +66,7 @@ export default function Coach() {
     if ((!message && !photo) || sending) return
     setSending(true)
     setError('')
-    const pending = { id: `tmp${Date.now()}`, role: 'user', content: message || 'Wat zie je op deze foto?', image_path: photo?.image_path ?? null }
+    const pending = { id: `tmp${Date.now()}`, role: 'user', content: message || t('Wat zie je op deze foto?'), image_path: photo?.image_path ?? null }
     setMessages((m) => [...m, pending])
     setText('')
     const sentPhoto = photo
@@ -101,7 +102,7 @@ export default function Coach() {
       <header className="page-head page-head-row">
         <h1>Coach</h1>
         {!!messages?.length && (
-          <button type="button" className="btn btn-plain" onClick={async () => { await clearCoachMessages(user.id); setMessages([]) }}>Gesprek wissen</button>
+          <button type="button" className="btn btn-plain" onClick={async () => { await clearCoachMessages(user.id); setMessages([]) }}>{t('Gesprek wissen')}</button>
         )}
       </header>
 
@@ -111,7 +112,7 @@ export default function Coach() {
         <GoalEditor profile={profile} onSave={updateProfile} render={({ nameInput, minInput, maxInput, error: err }) => (
           <div className="goal-ask">
             <div>
-              <strong>Wat is je doel? <Info>De coach stemt zijn advies af op je doel en het aantal herhalingen.</Info></strong>
+              <strong>{t('Wat is je doel?')} <Info>{t('De coach stemt zijn advies af op je doel en het aantal herhalingen.')}</Info></strong>
             </div>
             <span className="text-input">{nameInput}</span>
             <span className="range-inputs">{minInput}<span className="muted">–</span>{maxInput}<span className="muted small">reps</span></span>
@@ -137,15 +138,15 @@ export default function Coach() {
           <div className="attach">
             <SignedImg path={photo.image_path} />
             <span>{dateFmt.format(new Date(`${photo.taken_on}T12:00:00`))}</span>
-            <button type="button" className="btn btn-plain icon" aria-label="Foto weghalen" onClick={() => setPhoto(null)}>×</button>
+            <button type="button" className="btn btn-plain icon" aria-label={t('Foto weghalen')} onClick={() => setPhoto(null)}>×</button>
           </div>
         )}
         <div className="composer-row">
           <div className="attach-wrap">
-            <button type="button" className="btn" onClick={() => setPicking((v) => !v)} aria-expanded={picking}>Foto</button>
+            <button type="button" className="btn" onClick={() => setPicking((v) => !v)} aria-expanded={picking}>{t('Foto')}</button>
             {picking && (
               <div className="photo-pop">
-                <button type="button" className="photo-pop-new" onClick={() => fileRef.current?.click()}>Nieuwe foto</button>
+                <button type="button" className="photo-pop-new" onClick={() => fileRef.current?.click()}>{t('Nieuwe foto')}</button>
                 {photos.map((p) => (
                   <button key={p.id} type="button" onClick={() => { setPhoto(p); setPicking(false) }} title={dateFmt.format(new Date(`${p.taken_on}T12:00:00`))}>
                     <SignedImg path={p.image_path} />
@@ -159,30 +160,30 @@ export default function Coach() {
             className="input"
             rows={1}
             value={text}
-            placeholder="Stel een vraag"
+            placeholder={t('Stel een vraag')}
             maxLength={2000}
             onChange={(e) => setText(e.target.value)}
             onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) send(e) }}
           />
-          <button type="submit" className="btn btn-primary" disabled={sending || (!text.trim() && !photo)}>Verstuur</button>
+          <button type="submit" className="btn btn-primary" disabled={sending || (!text.trim() && !photo)}>{t('Verstuur')}</button>
         </div>
       </form>
       </section>
 
       <aside className="side-stack coach-side">
         <section className="section card-tight">
-          <h2>Wat de coach ziet</h2>
+          <h2>{t('Wat de coach ziet')}</h2>
           <dl className="facts-list">
-            <div><dt>Split</dt><dd>{split ?? 'geen'}</dd></div>
-            <div><dt>Workouts, 30 dagen</dt><dd>{seen ? seen.workouts : '–'}</dd></div>
-            <div><dt>Sterkst</dt><dd>{seen?.strong || '–'}</dd></div>
-            <div><dt>Minst getraind</dt><dd>{seen?.weak || '–'}</dd></div>
-            <div><dt>Laatste foto</dt><dd>{photos[0] ? dateFmt.format(new Date(`${photos[0].taken_on}T12:00:00`)) : 'geen'}</dd></div>
+            <div><dt>Split</dt><dd>{split ?? t('geen')}</dd></div>
+            <div><dt>{t('Workouts, 30 dagen')}</dt><dd>{seen ? seen.workouts : '–'}</dd></div>
+            <div><dt>{t('Sterkst')}</dt><dd>{seen?.strong || '–'}</dd></div>
+            <div><dt>{t('Minst getraind')}</dt><dd>{seen?.weak || '–'}</dd></div>
+            <div><dt>{t('Laatste foto')}</dt><dd>{photos[0] ? dateFmt.format(new Date(`${photos[0].taken_on}T12:00:00`)) : t('geen')}</dd></div>
           </dl>
         </section>
         <section className="section card-tight">
-          <h2>Vragen vandaag</h2>
-          <span className="kpi-value">{askedToday} van 60</span>
+          <h2>{t('Vragen vandaag')}</h2>
+          <span className="kpi-value">{t('{a} van {b}', { a: askedToday, b: 60 })}</span>
         </section>
       </aside>
       </div>

@@ -8,6 +8,7 @@ import { accentColor, applyAccent } from '@gym/shared/accent'
 import { getGlassWindow, setGlassWindow } from '../native'
 import { hasImportKey, hevyShortcutUrl, importHevyFile, newImportKey } from '@gym/shared/hevy'
 import Info from '../components/Info'
+import { locale, t, getLang, setLang } from '@gym/shared/i18n'
 
 const CATS = [
   ['weergave', 'Weergave', 'Licht, donker of zoals Windows.'],
@@ -58,40 +59,43 @@ export default function Settings() {
   const [, title, sub] = CATS.find(([k]) => k === cat)
   const row = (label, hint, control, key = label) => (
     <div className="set-row" key={key}>
-      <div><strong>{label}</strong>{hint && <span className="muted small">{hint}</span>}</div>
+      <div><strong>{t(label)}</strong>{hint && <span className="muted small">{t(hint)}</span>}</div>
       {control}
     </div>
   )
 
   return (
     <div className="page">
-      <header className="page-head"><h1>Instellingen</h1></header>
+      <header className="page-head"><h1>{t('Instellingen')}</h1></header>
       {error && <p className="error">{error}</p>}
 
       <div className="settings-layout">
-        <nav className="section cats" aria-label="Categorieën">
+        <nav className="section cats" aria-label={t('Categorieën')}>
           {CATS.map(([k, l]) => (
-            <button key={k} type="button" className={'cat-item' + (cat === k ? ' selected' : '')} onClick={() => setCat(k)}>{l}</button>
+            <button key={k} type="button" className={'cat-item' + (cat === k ? ' selected' : '')} onClick={() => setCat(k)}>{t(l)}</button>
           ))}
         </nav>
 
         <section className="section settings-panel" key={cat}>
-          <div><h2 className="panel-title">{title}</h2><p className="muted small">{sub}</p></div>
+          <div><h2 className="panel-title">{t(title)}</h2><p className="muted small">{t(sub)}</p></div>
 
           {cat === 'weergave' && (
             <>
+              {row('Taal', null,
+                <Segmented label={t('Taal')} value={getLang()} onChange={(v) => setLang(v)}
+                  options={[{ value: 'nl', label: 'Nederlands' }, { value: 'en', label: 'English' }]} />)}
               {row('Thema', null,
-                <Segmented label="Thema" value={theme} onChange={(v) => { setTheme(v); setThemePreference(v) }}
-                  options={[{ value: 'system', label: 'Systeem' }, { value: 'light', label: 'Licht' }, { value: 'dark', label: 'Donker' }]} />)}
+                <Segmented label={t('Thema')} value={theme} onChange={(v) => { setTheme(v); setThemePreference(v) }}
+                  options={[{ value: 'system', label: t('Systeem') }, { value: 'light', label: t('Licht') }, { value: 'dark', label: t('Donker') }]} />)}
               {row('Accentkleur', 'Voor knoppen, keuzes en getrainde spieren',
                 <div className="accent-pick">
-                  {accent && <button type="button" className="btn btn-plain" onClick={() => pickAccent(null)}>Standaard</button>}
-                  <label className={'color-dot' + (accent ? '' : ' ink')} style={accent ? { background: accent } : undefined} title="Kies een kleur">
-                    <input type="color" value={accent ?? '#7c5cff'} aria-label="Accentkleur kiezen" onChange={(e) => pickAccent(e.target.value)} />
+                  {accent && <button type="button" className="btn btn-plain" onClick={() => pickAccent(null)}>{t('Standaard')}</button>}
+                  <label className={'color-dot' + (accent ? '' : ' ink')} style={accent ? { background: accent } : undefined} title={t('Kies een kleur')}>
+                    <input type="color" value={accent ?? '#7c5cff'} aria-label={t('Accentkleur kiezen')} onChange={(e) => pickAccent(e.target.value)} />
                   </label>
                 </div>)}
               {native && row('Doorschijnend venster', 'Windows vervaagt je bureaublad achter de app',
-                <Switch label="Doorschijnend venster" checked={glass} onChange={(v) => { setGlass(v); setGlassWindow(v) }} />)}
+                <Switch label={t('Doorschijnend venster')} checked={glass} onChange={(v) => { setGlass(v); setGlassWindow(v) }} />)}
             </>
           )}
 
@@ -107,19 +111,19 @@ export default function Settings() {
 
           {cat === 'supplementen' && (
             <>
-              {row('Supplementen bijhouden', null, <Switch label="Supplementen bijhouden" checked={!!profile.supplements_enabled} onChange={(v) => set({ supplements_enabled: v })} />)}
+              {row('Supplementen bijhouden', null, <Switch label={t('Supplementen bijhouden')} checked={!!profile.supplements_enabled} onChange={(v) => set({ supplements_enabled: v })} />)}
               {profile.supplements_enabled && (
                 <>
-                  {row('Drank tijdens workout', profile.drink_name ?? 'Yanga', <Switch label="Drank tijdens workout" checked={!!profile.drink_enabled} onChange={(v) => set({ drink_enabled: v })} />)}
+                  {row('Drank tijdens workout', profile.drink_name ?? 'Yanga', <Switch label={t('Drank tijdens workout')} checked={!!profile.drink_enabled} onChange={(v) => set({ drink_enabled: v })} />)}
                   {profile.drink_enabled && row('Naam drank', null,
                     <input className="input small-input" value={drink} maxLength={30} onChange={(e) => setDrink(e.target.value)}
                       onBlur={() => { const v = drink.trim() || 'Yanga'; setDrink(v); if (v !== profile.drink_name) set({ drink_name: v }) }} />)}
                   {profile.drink_enabled && row('Bijvullen om de', null,
                     <select className="input small-input" value={profile.drink_minutes ?? 20} onChange={(e) => set({ drink_minutes: Number(e.target.value) })}>
-                      {MINUTES.map((m) => <option key={m} value={m}>{m} minuten</option>)}
+                      {MINUTES.map((m) => <option key={m} value={m}>{m} {t('minuten')}</option>)}
                     </select>)}
                   {(profile.supplements ?? []).map((name) => row(name, 'Dagelijks vinkje op Home',
-                    <button type="button" className="btn btn-plain" onClick={() => set({ supplements: profile.supplements.filter((x) => x !== name) })}>Verwijder</button>, 's-' + name))}
+                    <button type="button" className="btn btn-plain" onClick={() => set({ supplements: profile.supplements.filter((x) => x !== name) })}>{t('Verwijder')}</button>, 's-' + name))}
                   <form className="set-row" onSubmit={(e) => {
                     e.preventDefault()
                     const v = newSupp.trim()
@@ -128,8 +132,8 @@ export default function Settings() {
                     set({ supplements: [...list, v] })
                     setNewSupp('')
                   }}>
-                    <input className="input" style={{ flex: 1 }} value={newSupp} maxLength={40} placeholder="Supplement toevoegen, bv. Creatine of magnesium" onChange={(e) => setNewSupp(e.target.value)} aria-label="Nieuw supplement" />
-                    <button type="submit" className="btn" disabled={!newSupp.trim()}>Voeg toe</button>
+                    <input className="input" style={{ flex: 1 }} value={newSupp} maxLength={40} placeholder={t('Supplement toevoegen, bv. Creatine of magnesium')} onChange={(e) => setNewSupp(e.target.value)} aria-label={t('Nieuw supplement')} />
+                    <button type="submit" className="btn" disabled={!newSupp.trim()}>{t('Voeg toe')}</button>
                   </form>
                 </>
               )}
@@ -140,7 +144,7 @@ export default function Settings() {
             <>
               {row('Vragen per dag', 'Gemini, gratis tot deze grens', <strong>60</strong>)}
               {row('Gesprek wissen', 'Alle berichten met de coach verwijderen',
-                <button type="button" className="btn" disabled={cleared} onClick={async () => { await clearCoachMessages(user.id); setCleared(true) }}>{cleared ? 'Gewist' : 'Wis gesprek'}</button>)}
+                <button type="button" className="btn" disabled={cleared} onClick={async () => { await clearCoachMessages(user.id); setCleared(true) }}>{cleared ? t('Gewist') : t('Wis gesprek')}</button>)}
             </>
           )}
 
@@ -150,10 +154,10 @@ export default function Settings() {
             <>
               {row('Gebruikersnaam', null, <span className="muted">{profile.username}</span>)}
               {row('E-mail', null, <span className="muted">{user?.email}</span>)}
-              {row('Afmelden', null, <button type="button" className="btn" onClick={signOut}>Log uit</button>)}
+              {row('Afmelden', null, <button type="button" className="btn" onClick={signOut}>{t('Log uit')}</button>)}
               <p className="viewer-credit">
-                3D-model: <a href="https://github.com/LluisV/Z-Anatomy" target="_blank" rel="noreferrer">Z-Anatomy</a>, CC BY-SA 4.0, en <a href="https://dbarchive.biosciencedbc.jp/en/bodyparts3d/" target="_blank" rel="noreferrer">BodyParts3D</a>, © The Database Center for Life Science, CC BY-SA 2.1 Japan, vereenvoudigd en per spiergroep samengevoegd.
-                Oefenbeelden: <a href="https://github.com/yuhonas/free-exercise-db" target="_blank" rel="noreferrer">Free Exercise DB</a>, public domain.
+                {t('3D-model')}: <a href="https://github.com/LluisV/Z-Anatomy" target="_blank" rel="noreferrer">Z-Anatomy</a>, CC BY-SA 4.0, {t('en')} <a href="https://dbarchive.biosciencedbc.jp/en/bodyparts3d/" target="_blank" rel="noreferrer">BodyParts3D</a>, © The Database Center for Life Science, CC BY-SA 2.1 Japan, {t('vereenvoudigd en per spiergroep samengevoegd.')}
+                {t('Oefenbeelden')}: <a href="https://github.com/yuhonas/free-exercise-db" target="_blank" rel="noreferrer">Free Exercise DB</a>, public domain.
               </p>
             </>
           )}
@@ -161,13 +165,13 @@ export default function Settings() {
 
         {(cat === 'supplementen' || cat === 'weergave') && (
           <aside className="section preview" key={'p' + cat}>
-            <span className="kpi-label">Zo ziet het eruit</span>
+            <span className="kpi-label">{t('Zo ziet het eruit')}</span>
             {cat === 'supplementen' ? (
               <>
-                {profile.drink_enabled && <div className="preview-drink"><strong>{profile.drink_name ?? 'Yanga'}</strong><span className="muted small">bijvullen over {Math.min(4, profile.drink_minutes ?? 20)} min</span></div>}
+                {profile.drink_enabled && <div className="preview-drink"><strong>{profile.drink_name ?? 'Yanga'}</strong><span className="muted small">{t('bijvullen over {n} min', { n: Math.min(4, profile.drink_minutes ?? 20) })}</span></div>}
                 <div className="preview-chips">
-                  {(profile.supplements ?? []).map((name, i) => <span key={name} className={'chip' + (i === 0 ? ' on' : '')}>{i === 0 ? `${name} genomen` : name}</span>)}
-                  {!profile.supplements_enabled && <span className="muted small">Staat uit</span>}
+                  {(profile.supplements ?? []).map((name, i) => <span key={name} className={'chip' + (i === 0 ? ' on' : '')}>{i === 0 ? t('{x} genomen', { x: name }) : name}</span>)}
+                  {!profile.supplements_enabled && <span className="muted small">{t('Staat uit')}</span>}
                 </div>
               </>
             ) : (
@@ -211,22 +215,22 @@ function HevySettings({ userId }) {
   return (
     <>
       <div className="set-row">
-        <div><strong>Bestand importeren <Info>In Hevy: Profiel › Instellingen › Exporteren en importeren › Workouts exporteren.</Info></strong></div>
-        <button type="button" className="btn btn-primary" disabled={busy} onClick={() => fileRef.current?.click()}>{busy ? 'Importeren…' : 'Kies bestand'}</button>
+        <div><strong>{t('Bestand importeren')} <Info>{t('In Hevy: Profiel › Instellingen › Exporteren en importeren › Workouts exporteren.')}</Info></strong></div>
+        <button type="button" className="btn btn-primary" disabled={busy} onClick={() => fileRef.current?.click()}>{busy ? t('Importeren…') : t('Kies bestand')}</button>
         <input ref={fileRef} type="file" accept=".csv,text/csv" hidden onChange={pick} />
       </div>
       {result && <p className="muted">{result}</p>}
       {err && <p className="error">{err}</p>}
 
       <div className="set-row">
-        <div><strong>Link voor je iPhone <Info>Voor de opdracht “Naar Gym” in de app Opdrachten. Die stuurt je workouts vanuit Hevy door. Stappen op gym.quintedev.be/hevy. Een nieuwe link zet de oude uit.</Info></strong>{keyDate && <span className="muted small">Gemaakt op {new Date(keyDate).toLocaleDateString('nl-BE')}</span>}</div>
-        <button type="button" className="btn" onClick={makeKey}>{keyDate ? 'Nieuwe link' : 'Maak link'}</button>
+        <div><strong>{t('Link voor je iPhone')} <Info>{t('Voor de opdracht “Naar Gym” in de app Opdrachten. Die stuurt je workouts vanuit Hevy door. Stappen op gym.quintedev.be/hevy. Een nieuwe link zet de oude uit.')}</Info></strong>{keyDate && <span className="muted small">{t('Gemaakt op {d}', { d: new Date(keyDate).toLocaleDateString(locale()) })}</span>}</div>
+        <button type="button" className="btn" onClick={makeKey}>{keyDate ? t('Nieuwe link') : t('Maak link')}</button>
       </div>
       {key && (
         <div className="hevy-key">
           <code>{hevyShortcutUrl(key)}</code>
-          <button type="button" className="btn btn-plain" onClick={() => copy(hevyShortcutUrl(key), 'key')}>{copied === 'key' ? 'Gekopieerd' : 'Kopieer'}</button>
-          <span className="muted small">Je ziet deze link maar één keer. Deel hem niet.</span>
+          <button type="button" className="btn btn-plain" onClick={() => copy(hevyShortcutUrl(key), 'key')}>{copied === 'key' ? t('Gekopieerd') : t('Kopieer')}</button>
+          <span className="muted small">{t('Je ziet deze link maar één keer. Deel hem niet.')}</span>
         </div>
       )}
     </>

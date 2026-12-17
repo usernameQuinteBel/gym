@@ -91,13 +91,16 @@ Deno.serve(async (req) => {
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) return json({ error: 'Niet ingelogd' }, 401)
 
-  let body: { message?: string; image_path?: string | null; context?: string; mode?: string; note?: string; previous?: { good?: string; improve?: string; date?: string } }
+  let body: { lang?: string; message?: string; image_path?: string | null; context?: string; mode?: string; note?: string; previous?: { good?: string; improve?: string; date?: string } }
   try { body = await req.json() } catch { return json({ error: 'Ongeldige aanvraag' }, 400) }
   const message = (body.message ?? '').trim().slice(0, 2000)
   const imagePath = body.image_path || null
   const context = (body.context ?? '').slice(0, 6000)
   if (!message && !imagePath) return json({ error: 'Leeg bericht' }, 400)
   if (imagePath && !imagePath.startsWith(`${user.id}/`)) return json({ error: 'Foto hoort niet bij jou' }, 403)
+
+  // Engels gekozen in de app: antwoorden in het Engels
+  const LANG = body.lang === 'en' ? '\n\nIMPORTANT: the user chose English. Write every answer, and every value in your JSON output, in English.' : ''
 
   if (body.mode === 'assess') {
     if (!imagePath) return json({ error: 'Geen foto' }, 400)
@@ -114,7 +117,7 @@ Deno.serve(async (req) => {
       'Is er geen lichaam te zien, zeg dat dan in beide velden.',
     ].filter(Boolean).join('\n\n')
     const r = await gemini(apiKey, {
-      system_instruction: { parts: [{ text: `${SYSTEM}\n\nTrainingsdata:\n${context || 'geen data meegegeven'}` }] },
+      system_instruction: { parts: [{ text: `${SYSTEM}${LANG}\n\nTrainingsdata:\n${context || 'geen data meegegeven'}` }] },
       contents: [{ role: 'user', parts: [
         { inline_data: { mime_type: file.type || 'image/jpeg', data: encodeBase64(new Uint8Array(await file.arrayBuffer())) } },
         { text: prompt },
@@ -170,7 +173,7 @@ Deno.serve(async (req) => {
   const undo = () => supabase.from('coach_messages').delete().eq('id', asked.id)
 
   const r = await gemini(apiKey, {
-    system_instruction: { parts: [{ text: `${SYSTEM}\n\nTrainingsdata van vandaag:\n${context || 'geen data meegegeven'}` }] },
+    system_instruction: { parts: [{ text: `${SYSTEM}${LANG}\n\nTrainingsdata van vandaag:\n${context || 'geen data meegegeven'}` }] },
     contents,
     generationConfig: { maxOutputTokens: 4096 },
   })

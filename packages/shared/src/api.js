@@ -394,7 +394,7 @@ export function formatDuration(ms) {
   const h = Math.floor(total / 3600)
   const m = Math.floor((total % 3600) / 60)
   const s = total % 60
-  if (h) return `${h}u ${String(m).padStart(2, '0')}m`
+  if (h) return `${h}${t('u')} ${String(m).padStart(2, '0')}m`
   return `${m}:${String(s).padStart(2, '0')}`
 }
 
@@ -412,9 +412,9 @@ export function repRangeFor(profile) {
 export function parseRepRange(minText, maxText) {
   const min = Number(String(minText).trim())
   const max = Number(String(maxText).trim())
-  if (!Number.isInteger(min) || !Number.isInteger(max)) return { error: 'Gebruik gehele getallen.' }
-  if (min < 1 || max > 50) return { error: 'Kies tussen 1 en 50 reps.' }
-  if (min > max) return { error: 'Het minimum is groter dan het maximum.' }
+  if (!Number.isInteger(min) || !Number.isInteger(max)) return { error: t('Gebruik gehele getallen.') }
+  if (min < 1 || max > 50) return { error: t('Kies tussen 1 en 50 reps.') }
+  if (min > max) return { error: t('Het minimum is groter dan het maximum.') }
   return { range: [min, max] }
 }
 

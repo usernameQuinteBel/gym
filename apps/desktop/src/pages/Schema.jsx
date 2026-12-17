@@ -7,14 +7,15 @@ import { detectRoutine } from '@gym/shared/routine'
 import { useTraining } from '../lib'
 import ExImg from '../components/ExImg'
 import Info from '../components/Info'
+import { dateFormat, t, locale } from '@gym/shared/i18n'
 
 // Het schema komt uit wat je echt doet in Hevy: je workouts (als lege sjablonen)
 // en op welke dagen je ze doet. Aanpassen doe je in Hevy.
-const WEEKDAYS = ['Maandag', 'Dinsdag', 'Woensdag', 'Donderdag', 'Vrijdag', 'Zaterdag', 'Zondag']
-const SHORT = ['ma', 'di', 'wo', 'do', 'vr', 'za', 'zo']
+const WEEKDAYS = () => ['Maandag', 'Dinsdag', 'Woensdag', 'Donderdag', 'Vrijdag', 'Zaterdag', 'Zondag'].map((d) => t(d))
+const SHORT = () => ['ma', 'di', 'wo', 'do', 'vr', 'za', 'zo'].map((d) => t(d))
 const GROUPS = [['Borst', ['chest']], ['Rug', ['back']], ['Schouders', ['shoulders']], ['Armen', ['biceps', 'triceps', 'forearms']], ['Benen', ['quads', 'hamstrings', 'glutes', 'calves', 'adductors']], ['Buik', ['abs']]]
-const dateFmt = new Intl.DateTimeFormat('nl-BE', { day: 'numeric', month: 'long' })
-const kg = (v) => `${String(Math.round(v * 10) / 10).replace('.', ',')} kg`
+const dateFmt = dateFormat({ day: 'numeric', month: 'long' })
+const kg = (v) => `${(Math.round(v * 10) / 10).toLocaleString(locale())} kg`
 const reps = (e) => (e.repMin == null ? '' : e.repMin === e.repMax ? `${e.repMin}` : `${e.repMin}–${e.repMax}`)
 
 export default function Schema() {
@@ -52,8 +53,8 @@ export default function Schema() {
     <div className="page">
       <header className="page-head page-head-row">
         <div className="title-line">
-          <h1>Schema</h1>
-          {plan && <span className="muted">Uit je workouts van {dateFmt.format(plan.from)} tot {dateFmt.format(plan.to)}</span>}
+          <h1>{t('Schema')}</h1>
+          {plan && <span className="muted">{t('Uit je workouts van {a} tot {b}', { a: dateFmt.format(plan.from), b: dateFmt.format(plan.to) })}</span>}
         </div>
       </header>
 
@@ -62,8 +63,8 @@ export default function Schema() {
 
       {sessions && !plan && (
         <section className="section empty-card">
-          <h2>Nog geen workouts</h2>
-          <p className="muted">Je schema verschijnt hier zodra je workouts uit Hevy binnenkomen. <Link to="/instellingen">Hevy koppelen</Link></p>
+          <h2>{t('Nog geen workouts')}</h2>
+          <p className="muted">{t('Je schema verschijnt hier zodra je workouts uit Hevy binnenkomen.')} <Link to="/instellingen">{t('Hevy koppelen')}</Link></p>
         </section>
       )}
 
@@ -71,20 +72,20 @@ export default function Schema() {
         <div className="schema-layout">
           <div className="schema-main">
             <div className="week-grid">
-              {WEEKDAYS.map((wd, d) => {
+              {WEEKDAYS().map((wd, d) => {
                 const r = byKey[plan.week[d]]
                 return (
                   <button key={wd} type="button" className={'week-col section' + (r && r.key === focus?.key ? ' selected' : '') + (r ? '' : ' rest')}
                     onClick={() => r && setFocusKey(r.key)} disabled={!r}>
                     <span className="kpi-label">{wd}</span>
-                    <strong className="week-name">{r ? r.name : 'Rust'}</strong>
-                    {r && <span className="muted small wk-count" title={`${r.days[d]} keer in ${plan.weeks} weken`}>{r.days[d]} van {plan.weeks} wk</span>}
+                    <strong className="week-name">{r ? r.name : t('Rust')}</strong>
+                    {r && <span className="muted small wk-count" title={t('{a} keer in {b} weken', { a: r.days[d], b: plan.weeks })}>{t('{a} van {b} wk', { a: r.days[d], b: plan.weeks })}</span>}
                     {r && (
                       <ul className="week-items">
                         {r.exercises.slice(0, 5).map((e) => (
                           <li key={e.exercise.id} title={e.exercise.name}><ExImg exercise={e.exercise} size="100%" radius={10} className="week-img" /><span>{e.exercise.name}</span></li>
                         ))}
-                        {r.exercises.length > 5 && <li className="faint small">+{r.exercises.length - 5} meer</li>}
+                        {r.exercises.length > 5 && <li className="faint small">+{r.exercises.length - 5} {t('meer')}</li>}
                       </ul>
                     )}
                   </button>
@@ -93,13 +94,13 @@ export default function Schema() {
             </div>
 
             <section className="section">
-              <div className="section-head"><h2>Je workouts</h2><span className="muted small">Zoals je ze de laatste keren deed</span></div>
+              <div className="section-head"><h2>{t('Je workouts')}</h2><span className="muted small">{t('Zoals je ze de laatste keren deed')}</span></div>
               <div className="tpl-grid">
                 {plan.routines.map((r) => (
                   <article key={r.key} className={'tpl' + (r.key === focus?.key ? ' on' : '')} onClick={() => setFocusKey(r.key)}>
                     <div className="tpl-head">
                       <strong>{r.name}</strong>
-                      <span className="muted small">{r.count}× · {r.days.map((n, d) => (n ? SHORT[d] : null)).filter(Boolean).join(', ')}</span>
+                      <span className="muted small">{r.count}× · {r.days.map((n, d) => (n ? SHORT()[d] : null)).filter(Boolean).join(', ')}</span>
                     </div>
                     <ol className="tpl-list">
                       {r.exercises.map((e) => (
@@ -117,14 +118,14 @@ export default function Schema() {
             </section>
 
             <section className="section volume-card">
-              <h2>Werksets per spiergroep per week</h2>
+              <h2>{t('Werksets per spiergroep per week')}</h2>
               <div className="volume-row">
                 {volume.map(({ l, v }) => (
                   <div key={l}>
-                    <span className="kpi-label">{l}</span>
+                    <span className="kpi-label">{t(l)}</span>
                     <span className="kpi-value">{v}</span>
                     <span className="meter"><i style={{ width: `${Math.min(1, v / 20) * 100}%` }} /></span>
-                    <span className="muted small">{v < 10 ? 'te weinig' : v > 22 ? 'veel' : 'goed'}</span>
+                    <span className="muted small">{t(v < 10 ? 'te weinig' : v > 22 ? 'veel' : 'goed')}</span>
                   </div>
                 ))}
               </div>
@@ -132,12 +133,12 @@ export default function Schema() {
           </div>
 
           <aside className="section sugg-panel">
-            <h2>Toevoegen aan {focus?.name} <Info>Oefeningen voor spieren die in deze workout weinig sets krijgen. Zet ze in Hevy in je routine.</Info></h2>
+            <h2>{t('Toevoegen aan')} {focus?.name} <Info>{t('Oefeningen voor spieren die in deze workout weinig sets krijgen. Zet ze in Hevy in je routine.')}</Info></h2>
             <div className="day-tabs">
               {plan.routines.map((r) => <button key={r.key} type="button" className={'chip' + (r.key === focus?.key ? ' on' : '')} onClick={() => setFocusKey(r.key)}>{r.name}</button>)}
             </div>
             {!exercises && <div className="skeleton" style={{ height: 120 }} />}
-            {exercises && !suggestions.length && <p className="muted small">Deze workout dekt zijn spieren al goed.</p>}
+            {exercises && !suggestions.length && <p className="muted small">{t('Deze workout dekt zijn spieren al goed.')}</p>}
             <ul className="plain-list">
               {suggestions.map((sg) => (
                 <li key={sg.exercise.id}>

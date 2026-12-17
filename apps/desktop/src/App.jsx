@@ -1,5 +1,6 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { AuthProvider } from '@gym/shared/auth'
+import { useLang } from '@gym/shared/i18n'
 import Layout from './components/Layout'
 import TitleBar from './components/TitleBar'
 import Login from './pages/Login'
@@ -15,11 +16,13 @@ import Coach from './pages/Coach'
 import Settings from './pages/Settings'
 
 export default function App() {
+  // Taal wisselen: alles opnieuw opbouwen in de nieuwe taal
+  const lang = useLang()
   return (
     <AuthProvider>
       <BrowserRouter>
-        <TitleBar />
-        <Routes>
+        <TitleBar key={'t' + lang} />
+        <Routes key={lang}>
           <Route path="/login" element={<Login />} />
           <Route element={<Layout />}>
             <Route path="/" element={<Home />} />

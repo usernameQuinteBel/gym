@@ -391,3 +391,12 @@ button.section { font: inherit; color: inherit; text-align: left; }
 .note-line { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 10px; }
 .note-line .bare-text { font-size: 13px; padding: 6px 8px; }
 .wk-count { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* Taalknop */
+.lang { position: relative; display: inline-flex; margin-left: auto; padding: 2px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface, transparent); }
+.lang button { position: relative; z-index: 1; min-width: 28px; height: 22px; padding: 0 6px; border: 0; border-radius: 999px; background: transparent; color: var(--muted); font: inherit; font-size: 11px; font-weight: 700; letter-spacing: 0.04em; cursor: pointer; transition: color 0.2s; }
+.lang button[aria-pressed="true"], .lang button:hover { color: var(--text); }
+.lang-pill { position: absolute; top: 2px; left: 2px; width: 28px; height: 22px; border-radius: 999px; background: var(--line); box-shadow: 0 1px 2px rgb(0 0 0 / 0.12); transition: transform 0.3s cubic-bezier(.2,.8,.2,1); }
+.lang[data-lang="en"] .lang-pill { transform: translateX(28px); }
+.auth-box .lang { align-self: flex-end; margin-left: 0; }
+.user-line { display: flex; align-items: center; gap: 10px; }

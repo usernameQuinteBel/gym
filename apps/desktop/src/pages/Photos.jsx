@@ -7,8 +7,9 @@ import {
   progressPhotoUrl, updateProgressPhoto, uploadProgressPhoto,
 } from '@gym/shared/coach'
 import { fmt, useTraining } from '../lib'
+import { dateFormat, t } from '@gym/shared/i18n'
 
-const longDate = new Intl.DateTimeFormat('nl-BE', { day: 'numeric', month: 'long', year: 'numeric' })
+const longDate = dateFormat({ day: 'numeric', month: 'long', year: 'numeric' })
 const asDate = (day) => new Date(`${day}T12:00:00`)
 
 export default function Photos() {
@@ -87,14 +88,14 @@ export default function Photos() {
   return (
     <div className="page">
       <header className="page-head page-head-row">
-        <h1>Foto's</h1>
-        <button type="button" className="btn btn-primary" onClick={() => fileRef.current?.click()} disabled={!!draft}>Foto toevoegen</button>
+        <h1>{t("Foto's")}</h1>
+        <button type="button" className="btn btn-primary" onClick={() => fileRef.current?.click()} disabled={!!draft}>{t('Foto toevoegen')}</button>
         <input ref={fileRef} type="file" accept="image/*" hidden onChange={pick} />
       </header>
 
       {error && <p className="error">{error}</p>}
       {!photos && !error && <div className="loading"><div className="spinner" /></div>}
-      {photos && !photos.length && !draft && <p className="empty">Nog geen foto's. Voeg er een toe; de coach beoordeelt ze en houdt je vooruitgang bij.</p>}
+      {photos && !photos.length && !draft && <p className="empty">{t("Nog geen foto's. Voeg er een toe; de coach beoordeelt ze en houdt je vooruitgang bij.")}</p>}
 
       {(!!photos?.length || draft) && (
         <div className="photos-layout">
@@ -119,20 +120,20 @@ export default function Photos() {
               <div className="photo-stage"><img src={draft.preview} alt="" /></div>
               <aside className="photo-info">
                 <section className="section card-tight">
-                  <h2>Nieuwe foto</h2>
+                  <h2>{t('Nieuwe foto')}</h2>
                   <div className="field">
-                    <span>Datum</span>
+                    <span>{t('Datum')}</span>
                     {draft.otherDate
                       ? <input type="date" className="input" value={draft.taken_on} max={localDay()} onChange={(e) => setDraft({ ...draft, taken_on: e.target.value || localDay() })} />
-                      : <p className="date-line">Vandaag <button type="button" className="link-btn" onClick={() => setDraft({ ...draft, otherDate: true })}>Andere datum</button></p>}
+                      : <p className="date-line">{t('Vandaag')} <button type="button" className="link-btn" onClick={() => setDraft({ ...draft, otherDate: true })}>{t('Andere datum')}</button></p>}
                   </div>
-                  <label className="field"><span>Notitie</span>
-                    <textarea className="input" rows={3} maxLength={1000} value={draft.note} placeholder="Optioneel, bv. wat je vandaag getraind hebt"
+                  <label className="field"><span>{t('Notitie')}</span>
+                    <textarea className="input" rows={3} maxLength={1000} value={draft.note} placeholder={t('Optioneel, bv. wat je vandaag getraind hebt')}
                       onChange={(e) => setDraft({ ...draft, note: e.target.value })} />
                   </label>
                   <div className="head-actions">
-                    <button type="button" className="btn btn-primary" onClick={save} disabled={busy}>{busy ? 'Uploaden…' : 'Opslaan en beoordelen'}</button>
-                    <button type="button" className="btn btn-plain" onClick={() => { URL.revokeObjectURL(draft.preview); setDraft(null) }}>Annuleren</button>
+                    <button type="button" className="btn btn-primary" onClick={save} disabled={busy}>{busy ? t('Uploaden…') : t('Opslaan en beoordelen')}</button>
+                    <button type="button" className="btn btn-plain" onClick={() => { URL.revokeObjectURL(draft.preview); setDraft(null) }}>{t('Annuleren')}</button>
                   </div>
                 </section>
               </aside>
@@ -158,8 +159,8 @@ export default function Photos() {
   )
 }
 
-const dayMonth = new Intl.DateTimeFormat('nl-BE', { day: 'numeric', month: 'short' })
-const monthFmt = new Intl.DateTimeFormat('nl-BE', { month: 'long', year: 'numeric' })
+const dayMonth = dateFormat({ day: 'numeric', month: 'short' })
+const monthFmt = dateFormat({ month: 'long', year: 'numeric' })
 
 function PhotoDetail({ photo, assessing, onAssess, onChange, onDelete, onAsk }) {
   const [fields, setFields] = useState({ note: photo.note ?? '', good: photo.good ?? '', improve: photo.improve ?? '' })
@@ -185,29 +186,29 @@ function PhotoDetail({ photo, assessing, onAssess, onChange, onDelete, onAsk }) 
       <aside className="photo-info">
         <section className="section card-tight">
           <h2>{longDate.format(asDate(photo.taken_on))}</h2>
-          <span className="muted">{snap.workoutsPerWeek != null ? `${fmt(snap.workoutsPerWeek, 1)} workouts per week` : 'Geen trainingsgegevens bij deze foto'}{snap.goal ? ` · ${snap.goal}` : ''}</span>
+          <span className="muted">{snap.workoutsPerWeek != null ? t('{n} workouts per week', { n: fmt(snap.workoutsPerWeek, 1) }) : t('Geen trainingsgegevens bij deze foto')}{snap.goal ? ` · ${snap.goal}` : ''}</span>
         </section>
         {[['good', 'Goed'], ['improve', 'Werkpunten']].map(([key, label]) => (
           <section key={key} className="section card-tight assess-card">
-            <h2>{label}</h2>
+            <h2>{t(label)}</h2>
             {assessing
               ? <div className="skeleton" style={{ height: 120 }} />
-              : <textarea className="bare-text assess-text" maxLength={1000} value={fields[key]} placeholder={assessing ? '' : 'Nog geen beoordeling'}
+              : <textarea className="bare-text assess-text" maxLength={1000} value={fields[key]} placeholder={assessing ? '' : t('Nog geen beoordeling')}
                   onChange={(e) => setFields({ ...fields, [key]: e.target.value })} onBlur={() => saveField(key)} />}
           </section>
         ))}
         <section className="section card-tight note-card">
-          <label className="note-line"><span className="kpi-label">Notitie</span>
-            <input className="bare-text" maxLength={1000} value={fields.note} placeholder="Optioneel"
+          <label className="note-line"><span className="kpi-label">{t('Notitie')}</span>
+            <input className="bare-text" maxLength={1000} value={fields.note} placeholder={t('Optioneel')}
               onChange={(e) => setFields({ ...fields, note: e.target.value })} onBlur={() => saveField('note')} />
           </label>
           {error && <p className="error">{error}</p>}
           <div className="head-actions wrap">
-            <button type="button" className="btn" onClick={onAssess} disabled={assessing}>{assessing ? 'Beoordelen…' : 'Opnieuw beoordelen'}</button>
-            <button type="button" className="btn btn-plain" onClick={onAsk}>Vraag de coach</button>
+            <button type="button" className="btn" onClick={onAssess} disabled={assessing}>{assessing ? t('Beoordelen…') : t('Opnieuw beoordelen')}</button>
+            <button type="button" className="btn btn-plain" onClick={onAsk}>{t('Vraag de coach')}</button>
             {confirm
-              ? <button type="button" className="btn btn-danger" onClick={onDelete}>Zeker verwijderen</button>
-              : <button type="button" className="btn btn-plain" onClick={() => setConfirm(true)}>Verwijderen</button>}
+              ? <button type="button" className="btn btn-danger" onClick={onDelete}>{t('Zeker verwijderen')}</button>
+              : <button type="button" className="btn btn-plain" onClick={() => setConfirm(true)}>{t('Verwijderen')}</button>}
           </div>
         </section>
       </aside>

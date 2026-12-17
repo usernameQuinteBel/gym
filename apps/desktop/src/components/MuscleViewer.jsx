@@ -8,6 +8,7 @@ import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment
 // Delen zonder spiergroep: huid (hoofd, handen, voeten), restspieren en het lichaam eronder
 const PASSIVE = new Set(['other', 'skin', 'body', 'bone', 'eye', 'iris'])
 import { MUSCLE_NAMES, MUSCLE_GROUP_OF } from '@gym/shared/muscles'
+import { t } from '@gym/shared/i18n'
 
 // 3D-spiermodel: geometrie uit BodyParts3D (© The Database Center for Life
 // Science, CC BY 4.0), vereenvoudigd en samengevoegd per spiergroep.
@@ -301,7 +302,7 @@ export default function MuscleViewer({ levels = {}, focus = null, onSelect, onHo
     <div className="viewer" style={{ height }}>
       <div ref={mountRef} className="viewer-canvas" />
       {!ready && !error && <div className="viewer-overlay"><div className="spinner" /></div>}
-      {error && <div className="viewer-overlay error">Model kon niet laden: {error}</div>}
+      {error && <div className="viewer-overlay error">{t('Model kon niet laden')}: {error}</div>}
       <div ref={tipRef} className="viewer-tip" hidden={focus || !hover} aria-live="polite">
         {hover && <><strong>{MUSCLE_NAMES[hover]}</strong>{describe && <span>{describe(hover)}</span>}</>}
       </div>

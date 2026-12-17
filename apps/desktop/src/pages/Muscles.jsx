@@ -6,6 +6,7 @@ import { fineLoad, fineStrengthChange } from '@gym/shared/stats'
 import { RANGES, fmt, levelsFor, useTraining } from '../lib'
 import Segmented from '../components/Segmented'
 import MuscleViewer from '../components/MuscleViewer'
+import { t } from '@gym/shared/i18n'
 
 // Drie kolommen zoals in Figma (02 Spieren); kaarten zo hoog als hun inhoud
 const COLUMNS = [
@@ -35,15 +36,15 @@ export default function Muscles() {
   const describe = (id) => {
     const r = d?.byId[id]
     if (!r) return null
-    const sets = `${fmt(r.perWeek, 1)} sets per week`
-    return r.change == null ? sets : `${sets} · kracht ${r.change > 0 ? '+' : ''}${fmt(r.change, 1)}%`
+    const sets = t('{n} sets per week', { n: fmt(r.perWeek, 1) })
+    return r.change == null ? sets : `${sets} · ${t('kracht')} ${r.change > 0 ? '+' : ''}${fmt(r.change, 1)}%`
   }
 
   return (
     <div className="page">
       <header className="page-head page-head-row">
-        <h1>Spieren</h1>
-        <Segmented label="Periode" value={days} onChange={setDays} options={RANGES.filter((r) => r.days <= 30).map((r) => ({ value: r.days, label: r.label }))} />
+        <h1>{t('Spieren')}</h1>
+        <Segmented label={t('Periode')} value={days} onChange={setDays} options={RANGES.filter((r) => r.days <= 30).map((r) => ({ value: r.days, label: t(r.label) }))} />
       </header>
 
       {error && <p className="error">{error}</p>}

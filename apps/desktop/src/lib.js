@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react'
 import { useAuth } from '@gym/shared/auth'
 import { fetchTrainingData } from '@gym/shared/stats'
+import { dateFormat, locale } from '@gym/shared/i18n'
 
 export const DAY = 24 * 60 * 60 * 1000
-export const fmt = (n, d = 0) => Number(n || 0).toLocaleString('nl-BE', { maximumFractionDigits: d })
-export const dateFmt = new Intl.DateTimeFormat('nl-BE', { weekday: 'short', day: 'numeric', month: 'short' })
+export const fmt = (n, d = 0) => Number(n || 0).toLocaleString(locale(), { maximumFractionDigits: d })
+export const dateFmt = dateFormat({ weekday: 'short', day: 'numeric', month: 'short' })
 
 // Laadt alle afgeronde sessies van de laatste `days` dagen
 export function useTraining(days) {

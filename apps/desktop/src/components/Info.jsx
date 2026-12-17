@@ -1,9 +1,11 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
+import { t } from '@gym/shared/i18n'
 
 // Info-icoon. De uitleg staat in een portal op document.body, zodat geen kaart
 // met overflow hem afknipt, en schuift binnen het venster als er weinig plaats is.
-export default function Info({ children, label = 'Uitleg' }) {
+export default function Info({ children, label }) {
+  label = label ?? t('Uitleg')
   const btn = useRef(null)
   const tip = useRef(null)
   const [open, setOpen] = useState(false)

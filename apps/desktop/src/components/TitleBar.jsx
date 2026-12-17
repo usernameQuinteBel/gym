@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Logo } from './Icons'
+import { t } from '@gym/shared/i18n'
 
 const isNative = () => typeof window !== 'undefined' && '__TAURI_INTERNALS__' in window
 
@@ -32,15 +33,15 @@ export default function TitleBar() {
     <header className="titlebar" onMouseDown={drag}>
       <span className="titlebar-brand"><Logo size={16} /> Gym</span>
       <div className="titlebar-buttons">
-        <button type="button" aria-label="Minimaliseren" onClick={() => win?.minimize()}>
+        <button type="button" aria-label={t('Minimaliseren')} onClick={() => win?.minimize()}>
           <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M0 5h10" stroke="currentColor" /></svg>
         </button>
-        <button type="button" aria-label={max ? 'Verkleinen' : 'Maximaliseren'} onClick={() => win?.toggleMaximize()}>
+        <button type="button" aria-label={max ? t('Verkleinen') : t('Maximaliseren')} onClick={() => win?.toggleMaximize()}>
           {max
             ? <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M2.5 0.5h7v7M0.5 2.5h7v7h-7z" fill="none" stroke="currentColor" /></svg>
             : <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><rect x="0.5" y="0.5" width="9" height="9" fill="none" stroke="currentColor" /></svg>}
         </button>
-        <button type="button" className="close" aria-label="Sluiten" onClick={() => win?.close()}>
+        <button type="button" className="close" aria-label={t('Sluiten')} onClick={() => win?.close()}>
           <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M0 0l10 10M10 0L0 10" stroke="currentColor" /></svg>
         </button>
       </div>

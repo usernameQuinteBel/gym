@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'react'
+import { dateFormat, t, getLang } from '@gym/shared/i18n'
 
-const monthFmt = new Intl.DateTimeFormat('nl-BE', { month: 'long', year: 'numeric' })
-const DAYS = ['ma', 'di', 'wo', 'do', 'vr', 'za', 'zo']
+const monthFmt = dateFormat({ month: 'long', year: 'numeric' })
+const DAYS = () => (getLang() === 'en' ? ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'] : ['ma', 'di', 'wo', 'do', 'vr', 'za', 'zo'])
 const key = (d) => `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`
 
 // Maandkalender; dagen met een workout zijn gevuld
@@ -29,12 +30,12 @@ export default function Calendar({ sessions }) {
   return (
     <div className="calendar">
       <div className="calendar-head">
-        <button type="button" className="btn btn-plain icon" onClick={() => { setOffset((o) => o - 1); setPicked(null) }} aria-label="Vorige maand">‹</button>
+        <button type="button" className="btn btn-plain icon" onClick={() => { setOffset((o) => o - 1); setPicked(null) }} aria-label={t('Vorige maand')}>‹</button>
         <span className="calendar-title">{monthFmt.format(first)} <span className="muted">· {count}</span></span>
-        <button type="button" className="btn btn-plain icon" onClick={() => { setOffset((o) => o + 1); setPicked(null) }} disabled={offset >= 0} aria-label="Volgende maand">›</button>
+        <button type="button" className="btn btn-plain icon" onClick={() => { setOffset((o) => o + 1); setPicked(null) }} disabled={offset >= 0} aria-label={t('Volgende maand')}>›</button>
       </div>
       <div className="calendar-grid" role="grid">
-        {DAYS.map((d) => <span key={d} className="calendar-dow">{d}</span>)}
+        {DAYS().map((d) => <span key={d} className="calendar-dow">{d}</span>)}
         {cells.map((d, i) => {
           if (!d) return <span key={i} />
           const k = key(d)

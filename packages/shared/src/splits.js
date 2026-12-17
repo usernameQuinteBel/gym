@@ -1,3 +1,4 @@
+import { t } from './i18n.js'
 import { supabase } from './supabase.js'
 import { MUSCLE_LIST, MUSCLE_NAMES, MUSCLES_IN_GROUP, muscleWeights } from './muscles.js'
 
@@ -138,7 +139,7 @@ function stem(name) {
 export function reasonFor(muscle, needs) {
   if (!muscle) return ''
   const n = needs[muscle]
-  return `${MUSCLE_NAMES[muscle]}${n?.weak ? ' · zwak punt' : ''}`
+  return `${MUSCLE_NAMES[muscle]}${n?.weak ? ` · ${t('zwak punt')}` : ''}`
 }
 
 // ---------- Opslaan en laden ----------

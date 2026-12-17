@@ -8,6 +8,7 @@ import MuscleViewer from '../components/MuscleViewer'
 import BarChart from '../components/BarChart'
 import { ChevronLeftIcon } from '../components/Icons'
 import BackLink from '../components/BackLink'
+import { t } from '@gym/shared/i18n'
 
 export default function MuscleDetail() {
   const { muscle } = useParams()
@@ -56,21 +57,21 @@ export default function MuscleDetail() {
         {!d ? <div className="loading"><div className="spinner" /></div> : (
           <div className="side-stack">
             <div className="stat-row">
-              <div><span>Sets per week</span><b>{fmt(d.perWeek, 1)}</b></div>
-              <div><span>Volume, 30 dagen</span><b>{fmt(d.volume)}<small>kg</small></b></div>
-              <div><span>Kracht, 12 weken</span><b>{d.change ? `${d.change.pct > 0 ? '+' : ''}${fmt(d.change.pct, 1)}%` : '—'}</b></div>
+              <div><span>{t('Sets per week')}</span><b>{fmt(d.perWeek, 1)}</b></div>
+              <div><span>{t('Volume, 30 dagen')}</span><b>{fmt(d.volume)}<small>kg</small></b></div>
+              <div><span>{t('Kracht, 12 weken')}</span><b>{d.change ? `${d.change.pct > 0 ? '+' : ''}${fmt(d.change.pct, 1)}%` : '—'}</b></div>
             </div>
 
             <section className="section">
-              <div className="section-head"><h2>Sets per week</h2></div>
+              <div className="section-head"><h2>{t('Sets per week')}</h2></div>
               <BarChart data={d.weekly} />
             </section>
 
             <section className="section">
-              <div className="section-head"><h2>Oefeningen</h2></div>
+              <div className="section-head"><h2>{t('Oefeningen')}</h2></div>
               {d.main.length ? (
                 <table className="table">
-                  <thead><tr><th>Oefening</th><th className="right">Beste set</th><th className="right">1RM</th><th className="right">Verandering</th><th className="right">Laatst</th></tr></thead>
+                  <thead><tr><th>{t('Oefening')}</th><th className="right">{t('Beste set')}</th><th className="right">1RM</th><th className="right">{t('Verandering')}</th><th className="right">{t('Laatst')}</th></tr></thead>
                   <tbody>
                     {d.main.map((e) => (
                       <tr key={e.id} className="row-link" onClick={() => navigate(`/oefeningen/${e.id}`)}>
@@ -83,8 +84,8 @@ export default function MuscleDetail() {
                     ))}
                   </tbody>
                 </table>
-              ) : <p className="empty">Nog niets gelogd.</p>}
-              {!!d.helps.length && <p className="muted" style={{ fontSize: 13 }}>Werkt ook mee bij {d.helps.map((e) => e.name).join(', ')}.</p>}
+              ) : <p className="empty">{t('Nog niets gelogd.')}</p>}
+              {!!d.helps.length && <p className="muted" style={{ fontSize: 13 }}>{t('Werkt ook mee bij')} {d.helps.map((e) => e.name).join(', ')}.</p>}
             </section>
           </div>
         )}
