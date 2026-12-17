@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { scrollToEl } from '../smooth'
+import { themed, useDark } from './Media'
 
 const reduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
@@ -13,7 +14,9 @@ function WindowBar() {
 }
 
 // Sectie die vastblijft terwijl het venster vanzelf uitgroeit tot de volle breedte
-export function Showcase({ src, poster, label, title, text }) {
+export function Showcase({ src: src0, poster: poster0, label, title, text }) {
+  const dark = useDark()
+  const src = themed(src0, dark), poster = themed(poster0, dark)
   const sec = useRef(null)
   const vid = useRef(null)
   useEffect(() => {
@@ -50,7 +53,9 @@ export function Showcase({ src, poster, label, title, text }) {
 }
 
 // Tekststappen links, één groot venster rechts dat vanzelf van video wisselt
-export function Story({ steps }) {
+export function Story({ steps: steps0 }) {
+  const dark = useDark()
+  const steps = steps0.map((s) => ({ ...s, video: themed(s.video, dark), poster: themed(s.poster, dark) }))
   const [active, setActive] = useState(0)
   const items = useRef([])
   const vids = useRef([])
@@ -93,7 +98,7 @@ export function Story({ steps }) {
     const s = steps[active].start ?? 0
     try { v.currentTime = s } catch { /* nog niet geladen */ }
     if (!reduced()) v.play().catch(() => {})
-  }, [active, steps])
+  }, [active, dark])
 
   const go = (i) => { const el = items.current[i]; if (el) scrollToEl(el, -(window.innerHeight / 2 - el.offsetHeight / 2)) }
 

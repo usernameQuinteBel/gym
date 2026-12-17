@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import { WINDOWS_DOWNLOAD } from '../downloads'
-import { AppVideo, ArrowIcon, WindowsIcon, useReveal } from '../components/Media'
+import { AppVideo, ArrowIcon, WindowsIcon, themed, useDark, useReveal } from '../components/Media'
 import { CountUp, Tilt, Words, useScrollVars } from '../components/Motion'
 import { Showcase, Story } from '../components/Story'
 
@@ -35,6 +35,7 @@ const STEPS = [
 ]
 
 export default function Home() {
+  const dark = useDark()
   useReveal()
   useScrollVars()
   return (
@@ -87,7 +88,7 @@ export default function Home() {
           {MORE.map((m) => (
             <Tilt as={Link} key={m.title} to="/app" className="card">
               <span className="card-shine" aria-hidden="true" />
-              <img src={m.img} alt="" loading="lazy" width="1360" height="840" />
+              <img src={themed(m.img, dark)} alt="" loading="lazy" width="1360" height="840" />
               <div className="card-body">
                 <h3>{m.title} <ArrowIcon /></h3>
                 <p>{m.text}</p>

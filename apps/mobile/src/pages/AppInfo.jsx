@@ -1,43 +1,87 @@
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { WINDOWS_DOWNLOAD } from '../downloads'
-import { AppShot, WindowsIcon } from '../components/Media'
+import { AppShot, ArrowIcon, WindowsIcon, useReveal } from '../components/Media'
+import { Words } from '../components/Motion'
+import { scrollToEl } from '../smooth'
 
 const PARTS = [
-  ['Home', 'Het 3D-lichaam kleurt per spier volgens het aantal sets van de laatste 7 of 30 dagen. Ernaast staan je kalender, de cijfers van deze week en je laatste workout.'],
-  ['Spieren', '39 spieren met hun sets per week. Klik op een spier en je ziet het volume, hoe je kracht de laatste 12 weken veranderde en welke oefeningen hem vooral trainen.'],
-  ['Groei', 'Je kracht per spiergroep, je werksets per week, je records en de oefeningen waarin je het meest vooruitgaat.'],
-  ['Schema', 'Gym leest uit Hevy welke workouts je op welke dag doet. Per workout zie je de oefeningen, sets en kilo’s, en welke spieren weinig sets krijgen.'],
-  ['Workouts', 'Alles wat je gedaan hebt, per dag, met de sets, de kilo’s en je records.'],
-  ['Foto’s', 'Voortgangsfoto’s naast elkaar. De AI-coach schrijft bij elke foto wat goed gaat en wat beter kan aan je lichaam.'],
-  ['Coach', 'Een chat met een AI-coach die je trainingen, je doel en je rep-bereik kent. Vraag bijvoorbeeld welk gewicht je nu pakt op de bench.'],
-  ['Instellingen', 'Licht of donker, een eigen accentkleur, je doel en rep-bereik, je supplementen en de koppeling met Hevy.'],
+  ['home', 'Home', 'Het 3D-lichaam kleurt per spier volgens je sets van de laatste 7 of 30 dagen. Ernaast staan je kalender, de cijfers van deze week en je laatste workout.', '/img/app-home.webp'],
+  ['spieren', 'Spieren', '39 spieren met hun sets per week. Klik op een spier voor het volume, hoe je kracht de laatste 12 weken veranderde en welke oefeningen hem vooral trainen.', '/img/app-spieren.webp'],
+  ['groei', 'Groei', 'Je kracht per spiergroep, je werksets per week, je records en de oefeningen waarin je het meest vooruitgaat.', '/img/app-groei.webp'],
+  ['schema', 'Schema', 'Gym leest uit Hevy welke workouts je op welke dag doet. Per workout zie je de oefeningen, sets en kilo’s, en welke spieren weinig sets krijgen.', '/img/app-schema.webp'],
+  ['workouts', 'Workouts', 'Alles wat je gedaan hebt, per dag, met elke set, elk gewicht en je records.', '/img/app-workouts.webp'],
+  ['coach', 'Coach', 'Een AI-coach die je trainingen, je doel en je rep-bereik kent. Vraag welk gewicht je nu pakt op de bench of hoe je bredere schouders krijgt.', '/img/app-coach.webp'],
+  ['fotos', 'Foto’s', 'Voortgangsfoto’s naast elkaar. De coach schrijft bij elke foto wat goed gaat en wat beter kan aan je lichaam.', null],
+  ['instellingen', 'Instellingen', 'Licht of donker, een eigen accentkleur, je doel en rep-bereik, je supplementen en de koppeling met Hevy.', '/img/app-instellingen.webp'],
+]
+
+const INSTALL = [
+  ['Download', 'Haal Gym-Windows-setup.exe binnen, ongeveer 4 MB.'],
+  ['Open het bestand', 'Toont Windows “Windows heeft uw pc beschermd”, klik dan op Meer informatie en daarna op Toch uitvoeren. De app is niet bij Microsoft geregistreerd.'],
+  ['Log in', 'Met het account dat je op deze site maakt.'],
+  ['Koppel Hevy', 'Eén keer op je iPhone, daarna komen je workouts vanzelf binnen.'],
 ]
 
 export default function AppInfo() {
+  useReveal()
+  const [active, setActive] = useState(PARTS[0][0])
+  const refs = useRef({})
+  useEffect(() => {
+    const io = new IntersectionObserver((es) => es.forEach((e) => e.isIntersecting && setActive(e.target.id)), { rootMargin: '-40% 0px -55% 0px' })
+    Object.values(refs.current).forEach((el) => el && io.observe(el))
+    return () => io.disconnect()
+  }, [])
+
   return (
-    <article className="page">
-      <h1>De app</h1>
-      <p className="lead">Gym draait op je pc. Je workouts komen uit Hevy, en de app rekent uit wat ze met elke spier doen.</p>
+    <>
+      <header className="page-hero">
+        <h1><Words text="Alles wat de app doet" /></h1>
+        <p className="lead">Gym draait op je pc. Je workouts komen uit Hevy, en de app rekent uit wat ze met elke spier doen.</p>
+        <div className="actions">
+          <a className="btn btn-primary btn-big" href={WINDOWS_DOWNLOAD}><WindowsIcon /> Download voor Windows</a>
+          <a className="btn btn-ghost btn-big" href="#installeren" onClick={(e) => { e.preventDefault(); scrollToEl(document.getElementById('installeren'), -90) }}>Installeren <ArrowIcon /></a>
+        </div>
+      </header>
 
-      <dl className="parts">
-        {PARTS.map(([t, d]) => (
-          <div key={t}>
-            <dt>{t}</dt>
-            <dd>{d}</dd>
-          </div>
-        ))}
-      </dl>
+      <div className="tour">
+        <nav className="tour-nav" aria-label="Onderdelen van de app">
+          {PARTS.map(([id, t]) => (
+            <a key={id} href={`#${id}`} className={active === id ? 'on' : ''}
+              onClick={(e) => { e.preventDefault(); scrollToEl(refs.current[id], -100) }}>{t}</a>
+          ))}
+        </nav>
+        <div className="tour-parts">
+          {PARTS.map(([id, t, d, img], i) => (
+            <section key={id} id={id} ref={(el) => (refs.current[id] = el)} className={'tour-part reveal' + (img ? '' : ' no-img')}>
+              <div className="tour-text">
+                <span className="story-num">{String(i + 1).padStart(2, '0')}</span>
+                <h2>{t}</h2>
+                <p>{d}</p>
+              </div>
+              {img && <AppShot src={img} alt={`De pagina ${t} in Gym`} />}
+            </section>
+          ))}
+        </div>
+      </div>
 
-      <AppShot src="/img/app-home.webp" alt="Startscherm van Gym met het 3D-lichaam en de workouts van deze week" />
-
-      <h2>Installeren</h2>
-      <ol className="steps-plain">
-        <li>Download de installer (Gym-Windows-setup.exe).</li>
-        <li>Open het bestand. Toont Windows een blauw venster “Windows heeft uw pc beschermd”, klik dan op <b>Meer informatie</b> en daarna op <b>Toch uitvoeren</b>. Dat komt omdat de app niet bij Microsoft geregistreerd is.</li>
-        <li>Log in met het account dat je op deze site <a href="/registreren">maakt</a>.</li>
-        <li><Link to="/hevy">Koppel Hevy</Link> zodat je workouts binnenkomen.</li>
-      </ol>
-      <div className="actions"><a className="btn btn-primary btn-big" href={WINDOWS_DOWNLOAD}><WindowsIcon /> Download voor Windows</a></div>
-    </article>
+      <section id="installeren" className="install">
+        <h2 className="reveal">Installeren</h2>
+        <ol className="install-steps">
+          {INSTALL.map(([t, d], i) => (
+            <li key={t} className="reveal" style={{ '--d': `${i * 90}ms` }}>
+              <span className="how-num">{i + 1}</span>
+              <h3>{t}</h3>
+              <p>{d}</p>
+            </li>
+          ))}
+        </ol>
+        <div className="actions reveal">
+          <a className="btn btn-primary btn-big" href={WINDOWS_DOWNLOAD}><WindowsIcon /> Download voor Windows</a>
+          <Link className="btn btn-ghost btn-big" to="/registreren">Account maken</Link>
+          <Link className="btn btn-ghost btn-big" to="/hevy">Hevy koppelen <ArrowIcon /></Link>
+        </div>
+      </section>
+    </>
   )
 }

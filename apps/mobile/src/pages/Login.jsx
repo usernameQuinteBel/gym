@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom'
 import { useAuth } from '@gym/shared/auth'
+import AuthShell, { PasswordField } from '../components/AuthShell'
+import { Words } from '../components/Motion'
 
 export default function Login() {
   const { session, signIn } = useAuth()
@@ -23,16 +25,16 @@ export default function Login() {
   }
 
   return (
-    <article className="page narrow">
-      <h1>Inloggen</h1>
+    <AuthShell>
+      <h1><Words text="Inloggen" /></h1>
       <p className="lead">Met hetzelfde account als in de app.</p>
       <form className="form" onSubmit={submit}>
         <label>E-mail<input type="email" autoComplete="email" inputMode="email" placeholder="naam@voorbeeld.be" value={email} onChange={(e) => setEmail(e.target.value)} required /></label>
-        <label>Wachtwoord<input type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} required /></label>
+        <PasswordField label="Wachtwoord" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} required />
         {error && <p className="error">{error}</p>}
-        <button type="submit" className="btn btn-primary" disabled={busy}>{busy ? 'Bezig…' : 'Inloggen'}</button>
+        <button type="submit" className="btn btn-primary btn-big" disabled={busy}>{busy ? 'Bezig…' : 'Inloggen'}</button>
       </form>
-      <p>Nog geen account? <Link to={`/registreren?terug=${back}`}>Maak er een</Link>.</p>
-    </article>
+      <p className="auth-alt">Nog geen account? <Link to={`/registreren?terug=${back}`}>Maak er een</Link>.</p>
+    </AuthShell>
   )
 }

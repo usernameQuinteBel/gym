@@ -1,71 +1,125 @@
+import { useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import HevyLink from '../components/HevyLink'
+import { useReveal } from '../components/Media'
+import { Words } from '../components/Motion'
+
+const SEND = [
+  ['Exporteer in Hevy', <>Ga naar <b>Profiel</b>, tik op het tandwiel, kies <b>Export &amp; Import Data</b> en dan <b>Export Workouts</b>.</>],
+  ['Kies Naar Gym', <>Tik in het deelmenu op <b>Naar Gym</b>. Staat hij er niet, veeg door de rij of tik op <b>Wijzig acties</b>.</>],
+  ['Klaar', <>Na een paar seconden krijg je een melding, bijvoorbeeld “3 nieuwe workouts”. Wat er al stond, wordt overgeslagen.</>],
+]
+
+const FAQ = [
+  ['“Je sleutel klopt niet”', 'De link is oud of niet helemaal geplakt. Maak in stap 4 een nieuwe link en plak die opnieuw in het vakje URL.'],
+  ['“Dit lijkt geen Hevy-export”', <>Je deelde een ander bestand. Gebruik <b>Export Workouts</b>, niet <b>Export Measurements</b>.</>],
+  ['Geen “Invoer opdracht” bij Kies variabele', 'Stap 2 staat nog niet aan.'],
+  ['Liever zonder opdracht', <>Bewaar de export in Bestanden en upload hem bij <Link to="/account">Account</Link>, of in de app bij Instellingen › Hevy.</>],
+]
+
+// Lijn langs de stappen die zich vult tijdens het scrollen
+function useLine(selector) {
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const el = document.querySelector(selector)
+    if (!el) return
+    let raf = 0
+    const run = () => {
+      raf = 0
+      const r = el.getBoundingClientRect()
+      const p = (window.innerHeight * 0.6 - r.top) / r.height
+      el.style.setProperty('--p', Math.max(0, Math.min(1, p)).toFixed(3))
+      el.querySelectorAll(':scope > li').forEach((li) => li.classList.toggle('done', li.getBoundingClientRect().top < window.innerHeight * 0.6))
+    }
+    const on = () => { if (!raf) raf = requestAnimationFrame(run) }
+    run(); window.addEventListener('scroll', on, { passive: true })
+    return () => { window.removeEventListener('scroll', on); cancelAnimationFrame(raf) }
+  }, [selector])
+}
 
 export default function Hevy() {
+  useReveal()
+  useLine('.timeline')
   return (
-    <article className="page">
-      <h1>Hevy koppelen</h1>
-      <p className="lead">
-        Je maakt één keer een opdracht op je iPhone. Daarna deel je je Hevy-export met die opdracht,
-        en je workouts staan in Gym.
-      </p>
-      <p>Doe alles op je iPhone. Je hebt de gratis versie van Hevy genoeg, en de app Opdrachten staat standaard op je iPhone.</p>
+    <>
+      <header className="page-hero split">
+        <div>
+          <h1><Words text="Hevy koppelen" /></h1>
+          <p className="lead">Eén keer een opdracht maken op je iPhone. Daarna deel je je Hevy-export met die opdracht, en je workouts staan in Gym.</p>
+          <ul className="chips">
+            <li>Gratis versie van Hevy</li>
+            <li>App Opdrachten, staat al op je iPhone</li>
+            <li>5 minuten</li>
+          </ul>
+        </div>
+        <figure className="phone-wrap">
+          <img className="phone-shot" src="/img/opdracht-klaar.webp" width="555" height="955" alt="De opdracht Naar Gym met drie blokken: Ontvang uit Deelpaneel, Haal inhoud van URL op, en Toon melding met Inhoud van URL" />
+          <figcaption>Zo ziet de opdracht eruit als ze klaar is. Alleen het vakje URL is hier nog leeg.</figcaption>
+        </figure>
+      </header>
 
-      <h2>Zo ziet de opdracht eruit als ze klaar is</h2>
-      <img className="phone" src="/img/opdracht-klaar.webp" width="555" height="955" alt="De opdracht Naar Gym met drie blokken: Ontvang uit Deelpaneel, Haal inhoud van URL op, en Toon melding met Inhoud van URL" />
-      <p>Drie blokken. Alleen het vakje <b>URL</b> is hier nog leeg: daar komt jouw link (stap 4). Hieronder staat per blok wat je moet doen.</p>
+      <section className="guide-sec">
+        <h2 className="reveal">De opdracht maken</h2>
+        <ol className="timeline">
+          <span className="timeline-line" aria-hidden="true"><i /></span>
+          <li className="reveal">
+            <h3>Maak de opdracht</h3>
+            <p>Open <b>Opdrachten</b> en tik rechtsboven op <b>+</b>. Tik bovenaan op de naam, kies <b>Wijzig naam</b> en typ <b>Naar Gym</b>.</p>
+          </li>
+          <li className="reveal">
+            <h3>Laat ze bestanden ontvangen</h3>
+            <p>Tik onderaan op <b>ⓘ</b>, zet <b>Toon in deelpaneel</b> aan en tik op <b>Gereed</b>. Bovenaan staat nu <b>Ontvang … uit Deelpaneel</b>.</p>
+          </li>
+          <li className="reveal">
+            <h3>Voeg de actie toe</h3>
+            <p>Typ onderaan bij <b>Zoek taken</b> het woord <b>URL</b> en tik op <b>Haal inhoud van URL op</b>.</p>
+          </li>
+          <li className="reveal key-step">
+            <h3>Plak je link in het vakje URL</h3>
+            <p>Maak hier je link en tik op <b>Kopieer link</b>. Ga terug naar Opdrachten, tik op het blauwe vakje <b>URL</b> en plak.</p>
+            <HevyLink back="/hevy" />
+          </li>
+          <li className="reveal">
+            <h3>Stel de actie in</h3>
+            <p>Tik op het pijltje naast <b>op</b> en zet:</p>
+            <dl className="kv">
+              <div><dt>Methode</dt><dd>POST</dd></div>
+              <div><dt>Kopteksten</dt><dd>niets</dd></div>
+              <div><dt>Vraag om hoofdtekst</dt><dd>Bestand</dd></div>
+              <div><dt>Bestand</dt><dd><b>Kies variabele</b> › <b>Invoer opdracht</b></dd></div>
+            </dl>
+          </li>
+          <li className="reveal">
+            <h3>Toon het resultaat</h3>
+            <p>Voeg <b>Toon melding</b> toe. Tik op de tekst erin, wis die en kies de variabele <b>Inhoud van URL</b>. Tik op <b>Gereed</b>.</p>
+          </li>
+        </ol>
+      </section>
 
-      <ol className="guide">
-        <li>
-          <h2>Maak de opdracht</h2>
-          <p>Open de app <b>Opdrachten</b> en tik rechtsboven op <b>+</b>. Tik bovenaan op de naam, kies <b>Wijzig naam</b> en typ <b>Naar Gym</b>.</p>
-        </li>
-        <li>
-          <h2>Laat ze bestanden ontvangen</h2>
-          <p>Tik onderaan op <b>ⓘ</b> en zet <b>Toon in deelpaneel</b> aan. Tik op <b>Gereed</b>. Bovenaan je opdracht staat nu het blok <b>Ontvang … uit Deelpaneel</b>.</p>
-        </li>
-        <li>
-          <h2>Voeg de actie toe</h2>
-          <p>Typ onderaan bij <b>Zoek taken</b> het woord <b>URL</b> en tik op <b>Haal inhoud van URL op</b>.</p>
-        </li>
-        <li>
-          <h2>Plak je link in het vakje URL</h2>
-          <p>Maak hier je link en tik op <b>Kopieer link</b>. Ga terug naar Opdrachten, tik in de actie op het blauwe vakje <b>URL</b> en plak.</p>
-          <HevyLink back="/hevy" />
-          <p className="note">Je sleutel zit in de link. Bij <b>Kopteksten</b> vul je niets in.</p>
-        </li>
-        <li>
-          <h2>Stel de actie in</h2>
-          <p>Tik op het pijltje naast <b>op</b> en zet:</p>
-          <table className="settings">
-            <tbody>
-              <tr><th>Methode</th><td>POST</td></tr>
-              <tr><th>Kopteksten</th><td>niets</td></tr>
-              <tr><th>Vraag om hoofdtekst</th><td>Bestand</td></tr>
-              <tr><th>Bestand</th><td>tik op <b>Kies variabele</b> en kies <b>Invoer opdracht</b></td></tr>
-            </tbody>
-          </table>
-        </li>
-        <li>
-          <h2>Toon het resultaat</h2>
-          <p>Zoek de actie <b>Toon melding</b> en tik erop. Tik in die actie op de tekst, wis die, en kies onderaan de variabele <b>Inhoud van URL</b>. Tik op <b>Gereed</b>.</p>
-        </li>
-      </ol>
+      <section className="send">
+        <h2 className="reveal">Workouts sturen</h2>
+        <div className="send-cards">
+          {SEND.map(([t, d], i) => (
+            <article key={t} className="send-card reveal" style={{ '--d': `${i * 90}ms` }}>
+              <span className="how-num">{i + 1}</span>
+              <h3>{t}</h3>
+              <p>{d}</p>
+            </article>
+          ))}
+        </div>
+      </section>
 
-      <h2>Workouts sturen</h2>
-      <ol className="steps-plain">
-        <li>Open Hevy, ga naar <b>Profiel</b>, tik op het tandwiel, kies <b>Export &amp; Import Data</b> en dan <b>Export Workouts</b>.</li>
-        <li>In het deelmenu tik je op <b>Naar Gym</b>. Zie je hem niet, veeg dan door de rij met acties of tik op <b>Wijzig acties</b> om hem toe te voegen.</li>
-        <li>Na een paar seconden krijg je een melding, bijvoorbeeld “12 workouts geïmporteerd”. De volgende keer worden workouts die al in Gym staan overgeslagen.</li>
-      </ol>
-
-      <h2>Werkt het niet?</h2>
-      <dl className="parts">
-        <div><dt>“Je sleutel klopt niet”</dt><dd>De link is oud of niet helemaal geplakt. Maak in stap 4 een nieuwe link en plak die opnieuw in het vakje URL.</dd></div>
-        <div><dt>“Dit lijkt geen Hevy-export”</dt><dd>Je deelde een ander bestand. Gebruik <b>Export Workouts</b>, niet <b>Export Measurements</b>.</dd></div>
-        <div><dt>Geen “Invoer opdracht” bij Kies variabele</dt><dd>Stap 2 staat nog niet aan.</dd></div>
-        <div><dt>Liever zonder opdracht</dt><dd>Bewaar de export in Bestanden en upload hem bij <Link to="/account">Account</Link>, of in de app bij Instellingen › Hevy.</dd></div>
-      </dl>
-    </article>
+      <section className="faq">
+        <h2 className="reveal">Werkt het niet?</h2>
+        <div className="faq-list reveal">
+          {FAQ.map(([q, a]) => (
+            <details key={q}>
+              <summary>{q}<span className="faq-plus" aria-hidden="true" /></summary>
+              <div className="faq-a"><p>{a}</p></div>
+            </details>
+          ))}
+        </div>
+      </section>
+    </>
   )
 }

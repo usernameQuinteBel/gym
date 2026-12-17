@@ -1,9 +1,28 @@
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 
+// Donkere versie van een video of screenshot als de site donker staat
+const HAS_DARK = new Set(['tour', 'spieren', 'schema', 'workouts', 'groei', 'app-home', 'app-spieren', 'app-groei', 'app-schema', 'app-workouts', 'app-coach', 'app-instellingen'])
+const darkQuery = () => window.matchMedia('(prefers-color-scheme: dark)')
+export function useDark() {
+  const [dark, setDark] = useState(() => darkQuery().matches)
+  useEffect(() => {
+    const q = darkQuery(); const on = () => setDark(q.matches)
+    q.addEventListener('change', on); return () => q.removeEventListener('change', on)
+  }, [])
+  return dark
+}
+export function themed(path, dark) {
+  if (!dark || !path) return path
+  const m = path.match(/^(.*\/)([^/]+)\.(mp4|webp)$/)
+  return m && HAS_DARK.has(m[2]) ? `${m[1]}${m[2]}-dark.${m[3]}` : path
+}
+
 // Video van de app in een vensterrand. Speelt alleen als hij in beeld is.
 // Klik erop en hij groeit uit tot bijna het hele scherm.
-export function AppVideo({ src, poster, label }) {
+export function AppVideo({ src: src0, poster: poster0, label }) {
+  const dark = useDark()
+  const src = themed(src0, dark), poster = themed(poster0, dark)
   const ref = useRef(null)
   const fig = useRef(null)
   const [big, setBig] = useState(null)
@@ -85,7 +104,8 @@ const ExpandIcon = () => (
   <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M9.5 2.5h4v4M6.5 13.5h-4v-4M13.5 2.5 9 7M2.5 13.5 7 9" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
 )
 
-export function AppShot({ src, alt }) {
+export function AppShot({ src: src0, alt }) {
+  const src = themed(src0, useDark())
   return (
     <figure className="window">
       <WindowBar />
