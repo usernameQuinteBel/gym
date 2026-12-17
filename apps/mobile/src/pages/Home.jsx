@@ -1,6 +1,6 @@
 import { Suspense, lazy, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { WINDOWS_DOWNLOAD } from '../downloads'
+import { WINDOWS_DOWNLOAD, releaseLine, useRelease, useTitle } from '../downloads'
 import { AppVideo, ArrowIcon, WindowsIcon, themed, useDark, useReveal } from '../components/Media'
 import { CountUp, Tilt, Words, useScrollVars } from '../components/Motion'
 import { Showcase, Story } from '../components/Story'
@@ -51,6 +51,14 @@ function DemoSection() {
   )
 }
 
+const FAQ = [
+  ['Kost het iets?', 'Nee. De app, de site en de koppeling met Hevy zijn gratis, en de gratis versie van Hevy is genoeg.'],
+  ['Werkt het op een Mac of op mijn gsm?', 'De app is voor Windows 10 en 11. Op je gsm log je in Hevy, en via deze site koppel je die met de app.'],
+  ['Ik heb Android, geen iPhone', 'De opdracht om automatisch door te sturen is voor iPhone. Met Android exporteer je in Hevy en upload je het bestand bij Account, of in de app bij Instellingen › Hevy.'],
+  ['Moet ik Hevy Pro hebben?', 'Nee. Gym gebruikt de export van Hevy, en die zit in de gratis versie.'],
+  ['Waarom waarschuwt Windows bij het installeren?', 'De app is niet bij Microsoft geregistreerd. Klik op Meer informatie en daarna op Toch uitvoeren.'],
+]
+
 const STEPS = [
   ['Train met Hevy', 'Log je sets zoals altijd in de gratis Hevy-app op je gsm.'],
   ['Deel naar Gym', 'Exporteer je workouts en kies in het deelmenu de opdracht “Naar Gym”.'],
@@ -58,6 +66,8 @@ const STEPS = [
 ]
 
 export default function Home() {
+  useTitle(null)
+  const rel = useRelease()
   const dark = useDark()
   useReveal()
   useScrollVars()
@@ -72,7 +82,7 @@ export default function Home() {
             <a className="btn btn-primary btn-big" href={WINDOWS_DOWNLOAD}><WindowsIcon /> Download voor Windows</a>
             <Link className="btn btn-ghost btn-big" to="/app">Zo werkt het <ArrowIcon /></Link>
           </div>
-          <p className="note">Windows 10 en 11 · gratis · 4 MB</p>
+          <p className="note">{releaseLine(rel)}</p>
         </div>
         <div className="hero-media" data-scroll="leave">
           <AppVideo src="/media/tour.mp4" poster="/media/tour.webp" label="Een rondleiding door Gym: start, spieren, schema, workouts en groei" />
@@ -119,6 +129,18 @@ export default function Home() {
                 <p>{m.text}</p>
               </div>
             </Tilt>
+          ))}
+        </div>
+      </section>
+
+      <section className="faq home-faq">
+        <h2 className="reveal">Vragen</h2>
+        <div className="faq-list reveal">
+          {FAQ.map(([q, a]) => (
+            <details key={q}>
+              <summary>{q}<span className="faq-plus" aria-hidden="true" /></summary>
+              <div className="faq-a"><p>{a}</p></div>
+            </details>
           ))}
         </div>
       </section>

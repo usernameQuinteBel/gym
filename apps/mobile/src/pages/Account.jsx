@@ -3,10 +3,11 @@ import { Link } from 'react-router-dom'
 import { useAuth } from '@gym/shared/auth'
 import { importHevyFile } from '@gym/shared/hevy'
 import HevyLink from '../components/HevyLink'
-import { WINDOWS_DOWNLOAD } from '../downloads'
+import { WINDOWS_DOWNLOAD, useTitle } from '../downloads'
 import { ArrowIcon, WindowsIcon, useReveal } from '../components/Media'
 
 export default function Account() {
+  useTitle('Account')
   useReveal()
   const { profile, user, signOut } = useAuth()
   const fileRef = useRef(null)

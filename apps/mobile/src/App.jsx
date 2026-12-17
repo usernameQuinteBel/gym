@@ -7,6 +7,7 @@ import Hevy from './pages/Hevy'
 import Login from './pages/Login'
 import Register from './pages/Register'
 import Account from './pages/Account'
+import NotFound from './pages/NotFound'
 
 function OnlyLoggedIn({ children }) {
   const { session, loading } = useAuth()
@@ -30,7 +31,7 @@ export default function App() {
             <Route path="/login" element={<Navigate to="/inloggen" replace />} />
             <Route path="/register" element={<Navigate to="/registreren" replace />} />
             <Route path="/profile" element={<Navigate to="/account" replace />} />
-            <Route path="*" element={<Navigate to="/" replace />} />
+            <Route path="*" element={<NotFound />} />
           </Route>
         </Routes>
       </BrowserRouter>

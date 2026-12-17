@@ -1,10 +1,12 @@
 import { useState } from 'react'
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom'
+import { useTitle } from '../downloads'
 import { useAuth } from '@gym/shared/auth'
 import AuthShell, { PasswordField } from '../components/AuthShell'
 import { Words } from '../components/Motion'
 
 export default function Login() {
+  useTitle('Inloggen')
   const { session, signIn } = useAuth()
   const navigate = useNavigate()
   const [email, setEmail] = useState('')

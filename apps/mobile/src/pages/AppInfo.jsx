@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { WINDOWS_DOWNLOAD } from '../downloads'
+import { WINDOWS_DOWNLOAD, releaseLine, useRelease, useTitle } from '../downloads'
 import { AppShot, ArrowIcon, WindowsIcon, useReveal } from '../components/Media'
 import { Words } from '../components/Motion'
 import { scrollToEl } from '../smooth'
@@ -17,16 +17,21 @@ const PARTS = [
 ]
 
 const INSTALL = [
-  ['Download', 'Haal Gym-Windows-setup.exe binnen, ongeveer 4 MB.'],
+  ['Download', 'Haal Gym-Windows-setup.exe binnen, een klein bestand van een paar MB.'],
   ['Open het bestand', 'Toont Windows “Windows heeft uw pc beschermd”, klik dan op Meer informatie en daarna op Toch uitvoeren. De app is niet bij Microsoft geregistreerd.'],
   ['Log in', 'Met het account dat je op deze site maakt.'],
   ['Koppel Hevy', 'Eén keer op je iPhone, daarna komen je workouts vanzelf binnen.'],
 ]
 
 export default function AppInfo() {
+  useTitle('De app')
+  const rel = useRelease()
   useReveal()
   const [active, setActive] = useState(PARTS[0][0])
   const refs = useRef({})
+  useEffect(() => {
+    if (location.hash) { const el = document.getElementById(location.hash.slice(1)); if (el) setTimeout(() => scrollToEl(el, -90), 350) }
+  }, [])
   useEffect(() => {
     const io = new IntersectionObserver((es) => es.forEach((e) => e.isIntersecting && setActive(e.target.id)), { rootMargin: '-40% 0px -55% 0px' })
     Object.values(refs.current).forEach((el) => el && io.observe(el))
@@ -42,6 +47,7 @@ export default function AppInfo() {
           <a className="btn btn-primary btn-big" href={WINDOWS_DOWNLOAD}><WindowsIcon /> Download voor Windows</a>
           <a className="btn btn-ghost btn-big" href="#installeren" onClick={(e) => { e.preventDefault(); scrollToEl(document.getElementById('installeren'), -90) }}>Installeren <ArrowIcon /></a>
         </div>
+        <p className="note">{releaseLine(rel)}</p>
       </header>
 
       <div className="tour">
@@ -82,6 +88,12 @@ export default function AppInfo() {
           <Link className="btn btn-ghost btn-big" to="/hevy">Hevy koppelen <ArrowIcon /></Link>
         </div>
       </section>
+
+      <p className="credits reveal">
+        3D-model: <a href="https://github.com/LluisV/Z-Anatomy" target="_blank" rel="noreferrer">Z-Anatomy</a> (CC BY-SA 4.0)
+        en <a href="https://dbarchive.biosciencedbc.jp/en/bodyparts3d/" target="_blank" rel="noreferrer">BodyParts3D</a> (CC BY 4.0).
+        Oefenbeelden: <a href="https://github.com/yuhonas/free-exercise-db" target="_blank" rel="noreferrer">Free Exercise DB</a>.
+      </p>
     </>
   )
 }

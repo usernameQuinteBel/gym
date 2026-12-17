@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Link, Navigate, useSearchParams } from 'react-router-dom'
+import { useTitle } from '../downloads'
 import { useAuth } from '@gym/shared/auth'
 import AuthShell, { PasswordField } from '../components/AuthShell'
 import { Words } from '../components/Motion'
@@ -7,6 +8,7 @@ import { Words } from '../components/Motion'
 const USERNAME_RE = /^[a-zA-Z0-9_.]{3,30}$/
 
 export default function Register() {
+  useTitle('Account maken')
   const { session, signUp } = useAuth()
   const [username, setUsername] = useState('')
   const [email, setEmail] = useState('')

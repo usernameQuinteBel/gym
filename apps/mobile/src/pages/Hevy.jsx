@@ -1,3 +1,4 @@
+import { useTitle } from '../downloads'
 import { useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import HevyLink from '../components/HevyLink'
@@ -38,6 +39,7 @@ function useLine(selector) {
 }
 
 export default function Hevy() {
+  useTitle('Hevy koppelen')
   useReveal()
   useLine('.timeline')
   return (
