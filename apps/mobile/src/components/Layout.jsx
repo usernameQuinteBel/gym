@@ -3,11 +3,13 @@ import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { useAuth } from '@gym/shared/auth'
 import { WINDOWS_DOWNLOAD } from '../downloads'
 import { WindowsIcon } from './Media'
+import { scrollTop, startSmooth } from '../smooth'
 
 export default function Layout() {
   const { session } = useAuth()
   const { pathname } = useLocation()
-  useEffect(() => { window.scrollTo(0, 0) }, [pathname])
+  useEffect(() => { startSmooth() }, [])
+  useEffect(() => { scrollTop() }, [pathname])
   const [scrolled, setScrolled] = useState(false)
   useEffect(() => {
     const on = () => setScrolled(window.scrollY > 8)
@@ -28,7 +30,7 @@ export default function Layout() {
           </nav>
         </div>
       </header>
-      <main className="wrap main">
+      <main className="wrap main page-in" key={pathname}>
         <Outlet />
       </main>
       <footer className="foot">

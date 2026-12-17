@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { scrollToEl } from '../smooth'
 
 const reduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
@@ -94,7 +95,7 @@ export function Story({ steps }) {
     if (!reduced()) v.play().catch(() => {})
   }, [active, steps])
 
-  const go = (i) => items.current[i]?.scrollIntoView({ behavior: reduced() ? 'auto' : 'smooth', block: 'center' })
+  const go = (i) => { const el = items.current[i]; if (el) scrollToEl(el, -(window.innerHeight / 2 - el.offsetHeight / 2)) }
 
   return (
     <section ref={wrap} className="story">
@@ -118,7 +119,7 @@ export function Story({ steps }) {
             <div className="story-stage">
               {steps.map((s, i) => (
                 <video key={s.title} ref={(el) => (vids.current[i] = el)} className={i === active ? 'on' : ''}
-                  src={s.video} poster={s.poster} muted loop playsInline preload="metadata" aria-label={s.label} width="1360" height="840" />
+                  src={s.video} poster={s.poster} muted loop playsInline preload="auto" aria-label={s.label} width="1360" height="840" />
               ))}
             </div>
           </figure>

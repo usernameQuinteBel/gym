@@ -24,7 +24,7 @@ const STORY = [
 
 const MORE = [
   { title: 'Coach', text: 'Vraag welk gewicht je nu pakt of waarom je bench niet stijgt. De coach kent je workouts.', img: '/img/app-coach.webp' },
-  { title: 'Workouts', text: 'Alles wat je deed, per dag, met sets, kilo’s en records.', img: '/img/app-workouts.webp' },
+  { title: 'Start', text: 'Je lichaam, je kalender en je laatste workout zodra je de app opent.', img: '/img/app-home.webp' },
   { title: 'Licht of donker', text: 'Volgt Windows of kies zelf, met een eigen accentkleur.', img: '/img/app-instellingen.webp' },
 ]
 
@@ -51,7 +51,7 @@ export default function Home() {
           <p className="note">Windows 10 en 11 · gratis · 4 MB</p>
         </div>
         <div className="hero-media" data-scroll="leave">
-          <AppVideo src="/media/spieren.mp4" poster="/media/spieren.webp" label="Gym in gebruik: over de spieren bewegen en het lichaam draaien" />
+          <AppVideo src="/media/tour.mp4" poster="/media/tour.webp" label="Een rondleiding door Gym: start, spieren, schema, workouts en groei" />
         </div>
       </section>
 
@@ -61,8 +61,8 @@ export default function Home() {
         <div><CountUp to={30} suffix=" dagen" /><span>terugkijken, of alleen deze week</span></div>
       </section>
 
-      <Showcase src="/media/nav.mp4" poster="/img/app-home.webp" label="Het startscherm van Gym en het menu"
-        title="Alles op één scherm" text="Je lichaam, je week en je laatste workout, meteen als je de app opent." />
+      <Showcase src="/media/workouts.mp4" poster="/media/workouts.webp" label="Door je workouts klikken, met elke set en elk gewicht"
+        title="Elke workout tot op de set" text="Duur, volume, werksets en records, met elk gewicht en elke herhaling uit Hevy." />
 
       <Story steps={STORY} />
 
@@ -78,6 +78,7 @@ export default function Home() {
             </li>
           ))}
         </ol>
+        <Link className="text-link reveal" to="/hevy">Hevy koppelen <ArrowIcon /></Link>
       </section>
 
       <section className="more reveal">
@@ -94,15 +95,6 @@ export default function Home() {
             </Tilt>
           ))}
         </div>
-      </section>
-
-      <section className="hevy-band reveal">
-        <div>
-          <h2>Je blijft gewoon Hevy gebruiken</h2>
-          <p>Gym heeft geen eigen logscherm, dus je wisselt niet van app in de gym. De koppeling maak je één keer op je iPhone, in de app Opdrachten.</p>
-          <Link className="text-link" to="/hevy">Hevy koppelen <ArrowIcon /></Link>
-        </div>
-        <img src="/img/opdracht-klaar.webp" alt="De opdracht Naar Gym in de app Opdrachten" loading="lazy" className="phone-shot" />
       </section>
 
       <section className="cta reveal">

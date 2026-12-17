@@ -307,3 +307,15 @@ img { max-width: 100%; height: auto; display: block; }
   .story-step { opacity: 1; transform: none; }
   .story-stage video { transition: none; filter: none; }
 }
+
+/* ---------- Zachter ---------- */
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+.lenis.lenis-stopped { overflow: hidden; }
+.page-in { animation: pagein 0.5s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes pagein { from { opacity: 0; transform: translateY(10px); } }
+/* Scroll-gekoppelde vensters volgen de scroll zelf; geen extra vertraging erop */
+.hero-media .window, .feature-media .window, .showcase-win { transition: box-shadow 0.35s ease; }
+.window video { transform: translateZ(0); backface-visibility: hidden; }
+video { background: var(--soft); }
+@media (prefers-reduced-motion: reduce) { .page-in { animation: none; } }
