@@ -551,3 +551,65 @@ video { background: var(--soft); }
 .lost { min-height: calc(100vh - 360px); display: flex; flex-direction: column; justify-content: center; gap: 20px; position: relative; }
 .lost-code { font-size: clamp(120px, 22vw, 260px); font-weight: 800; letter-spacing: -0.06em; line-height: 0.9; color: transparent; -webkit-text-stroke: 2px var(--line); animation: rise 0.8s ease both; }
 .lost h1 { font-size: clamp(28px, 4vw, 44px); letter-spacing: -0.02em; }
+
+/* ---------- Meer beweging ---------- */
+/* Paginawissel: oude pagina zakt weg, nieuwe komt omhoog */
+::view-transition-old(root) { animation: vt-out 0.28s cubic-bezier(.4,0,1,1) both; }
+::view-transition-new(root) { animation: vt-in 0.45s cubic-bezier(0,0,.2,1) both; }
+@keyframes vt-out { to { opacity: 0; transform: translateY(-12px) scale(0.995); filter: blur(3px); } }
+@keyframes vt-in { from { opacity: 0; transform: translateY(18px); filter: blur(4px); } }
+.top { view-transition-name: top; }
+::view-transition-old(top), ::view-transition-new(top) { animation: none; }
+
+/* Schuivende lijn onder het menu */
+.nav { position: relative; }
+.nav a:not(.btn)::after { display: none; }
+.nav-bar { position: absolute; left: 0; bottom: -8px; height: 2px; border-radius: 2px; background: var(--ink); opacity: 0; transition: transform 0.35s cubic-bezier(.2,.8,.2,1), width 0.35s cubic-bezier(.2,.8,.2,1), opacity 0.2s; pointer-events: none; }
+.nav-bar.on { opacity: 1; }
+
+/* Voortgang van de pagina */
+.progress { position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--ink); transform: scaleX(var(--sp, 0)); transform-origin: left; opacity: 0.85; pointer-events: none; }
+
+/* Knoppen trekken naar de muis, met een golf bij klikken */
+.btn { position: relative; overflow: hidden; isolation: isolate; }
+.btn:hover { transform: translate(var(--bx, 0), calc(var(--by, 0) - 1px)); }
+.ripple { position: absolute; z-index: -1; border-radius: 50%; background: currentColor; opacity: 0.18; transform: scale(0); animation: ripple 0.65s ease-out forwards; pointer-events: none; }
+@keyframes ripple { to { transform: scale(1); opacity: 0; } }
+.demo-preset, .story-dots button { overflow: hidden; }
+
+/* Titels schuiven omhoog uit een masker */
+h2.reveal, .reveal > h2, .reveal .feature-text h2 { clip-path: inset(0 0 0 0); }
+h2.reveal:not(.in), .reveal:not(.in) > h2 { clip-path: inset(0 0 100% 0); }
+h2.reveal, .reveal > h2 { transition: clip-path 0.9s cubic-bezier(.2,.8,.2,1), opacity 0.7s ease, transform 0.7s ease; }
+
+/* Lijsten komen één voor één */
+.faq-list.reveal details { opacity: 0; transform: translateY(10px); transition: opacity 0.5s ease, transform 0.5s ease; }
+.faq-list.reveal.in details { opacity: 1; transform: none; }
+.faq-list.reveal.in details:nth-child(2) { transition-delay: 60ms; } .faq-list.reveal.in details:nth-child(3) { transition-delay: 120ms; }
+.faq-list.reveal.in details:nth-child(4) { transition-delay: 180ms; } .faq-list.reveal.in details:nth-child(5) { transition-delay: 240ms; }
+.cards .card { opacity: 0; transform: translateY(24px); transition: opacity 0.6s ease, transform 0.6s ease, box-shadow 0.25s ease, border-color 0.2s; }
+.more.in .cards .card { opacity: 1; transform: rotateX(var(--rx)) rotateY(var(--ry)); }
+.more.in .cards .card:nth-child(2) { transition-delay: 90ms, 90ms, 0s, 0s; } .more.in .cards .card:nth-child(3) { transition-delay: 180ms, 180ms, 0s, 0s; }
+
+/* Feiten en kaders lichten op bij hover */
+.facts > div { transition: background-color 0.25s; border-radius: 4px; }
+.facts > div:hover strong { transform: translateY(-2px); }
+.facts strong { display: inline-block; transition: transform 0.25s ease; }
+.tour-part .window img, .tour-part .window { transition: transform 0.5s cubic-bezier(.2,.8,.2,1), box-shadow 0.35s ease; }
+.tour-part:hover .window { transform: translateY(-6px) scale(1.01); }
+
+/* Avatar op Account met een ring die draait */
+.avatar { position: relative; }
+.avatar::after { content: ""; position: absolute; inset: -5px; border-radius: 50%; border: 2px solid transparent; border-top-color: var(--ink); border-right-color: color-mix(in srgb, var(--ink) 30%, transparent); animation: spin 3s linear infinite; }
+
+/* 404 ademt */
+.lost-code { animation: rise 0.8s ease both, breathe 5s 1s ease-in-out infinite; }
+@keyframes breathe { 50% { -webkit-text-stroke-color: var(--muted); letter-spacing: -0.045em; } }
+
+@media (prefers-reduced-motion: reduce) {
+  h2.reveal, .reveal > h2 { clip-path: none !important; }
+  .faq-list.reveal details, .cards .card { opacity: 1; transform: none; }
+  .avatar::after, .lost-code { animation: none; }
+  .progress { display: none; }
+}
+.more.in .cards .card:hover { transform: rotateX(var(--rx)) rotateY(var(--ry)) translateY(-4px); }

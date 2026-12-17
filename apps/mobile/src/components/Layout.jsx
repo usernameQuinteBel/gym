@@ -1,15 +1,33 @@
-import { useEffect, useState } from 'react'
-import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '@gym/shared/auth'
 import { WINDOWS_DOWNLOAD } from '../downloads'
 import { WindowsIcon } from './Media'
 import { getLenis, scrollTop, startSmooth } from '../smooth'
+import { useButtonFx, usePageTransitions, useScrollProgress } from '../fx'
 
 export default function Layout() {
   const { session } = useAuth()
   const { pathname } = useLocation()
   const [scrolled, setScrolled] = useState(false)
   const [open, setOpen] = useState(false)
+  const navigate = useNavigate()
+  const topRef = useRef(null)
+  const navRef = useRef(null)
+  const [bar, setBar] = useState(null)
+  usePageTransitions(navigate)
+  useButtonFx()
+  useScrollProgress(topRef)
+
+  // Eén lijn onder het menu die naar de actieve of aangewezen link schuift
+  const place = (el) => {
+    if (!el || !navRef.current) return setBar((b) => b && { ...b, on: false })
+    const n = navRef.current.getBoundingClientRect(), r = el.getBoundingClientRect()
+    setBar({ x: r.left - n.left, w: r.width, on: true })
+  }
+  const toActive = () => place(navRef.current?.querySelector('a.active:not(.btn)'))
+  useLayoutEffect(() => { toActive() }, [pathname])
+  useEffect(() => { addEventListener('resize', toActive); return () => removeEventListener('resize', toActive) })
   useEffect(() => { startSmooth() }, [])
   useEffect(() => { scrollTop(); setOpen(false) }, [pathname])
   useEffect(() => {
@@ -37,10 +55,12 @@ export default function Layout() {
   return (
     <>
       <a className="skip" href="#inhoud">Naar de inhoud</a>
-      <header className={'top' + (scrolled ? ' scrolled' : '') + (open ? ' menu-open' : '')}>
+      <header ref={topRef} className={'top' + (scrolled ? ' scrolled' : '') + (open ? ' menu-open' : '')}>
         <div className="wrap top-inner">
           <Link to="/" className="brand">Gym</Link>
-          <nav className="nav" aria-label="Hoofdmenu">
+          <nav ref={navRef} className="nav" aria-label="Hoofdmenu"
+            onMouseOver={(e) => { const a = e.target.closest('a:not(.btn)'); if (a) place(a) }} onMouseLeave={toActive}>
+            {bar && <span className={'nav-bar' + (bar.on ? ' on' : '')} style={{ transform: `translateX(${bar.x}px)`, width: bar.w }} aria-hidden="true" />}
             {links}
             <a className="btn btn-primary btn-small" href={WINDOWS_DOWNLOAD}><WindowsIcon /> Download</a>
           </nav>
@@ -48,6 +68,7 @@ export default function Layout() {
             <i /><i />
           </button>
         </div>
+        <span className="progress" aria-hidden="true" />
       </header>
       <div id="gsm-menu" className={'sheet' + (open ? ' open' : '')} aria-hidden={!open}>
         <nav aria-label="Menu">
