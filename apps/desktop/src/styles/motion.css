@@ -94,3 +94,16 @@
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 1ms !important; animation-delay: 0ms !important; transition-duration: 1ms !important; }
 }
+
+/* Hovers: doorschijnend, zonder glanslaag, overal hetzelfde */
+:root { --hover-soft: rgba(24, 26, 40, 0.05); --active-soft: rgba(24, 26, 40, 0.085); }
+:root[data-theme='dark'] { --hover-soft: rgba(255, 255, 255, 0.06); --active-soft: rgba(255, 255, 255, 0.1); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme='light']) { --hover-soft: rgba(255, 255, 255, 0.06); --active-soft: rgba(255, 255, 255, 0.1); } }
+.nav-hover { background: var(--hover-soft); box-shadow: none; }
+.nav-hover.jump { transition: opacity var(--t-fast) ease; }
+.nav-pill { background: var(--active-soft); box-shadow: none; }
+.row-link:hover, .growth-row:hover, .list-item:hover, .cat-item:hover, .muscle-row:hover, .muscle-row.active,
+.rows li.clickable:hover, .table tbody tr.row-link:hover td, .ex-search-list button:hover, .btn-plain:hover,
+.bare-text:hover, .check:hover, .day-pick:hover, .info-btn:hover, .titlebar-buttons button:hover { background: var(--hover-soft); box-shadow: none; }
+.list-item.selected, .cat-item.selected, .growth-row.selected, .rows li.selected { background: var(--active-soft); box-shadow: none; }
+.titlebar-buttons button.close:hover { background: #C42B1C; color: #fff; }

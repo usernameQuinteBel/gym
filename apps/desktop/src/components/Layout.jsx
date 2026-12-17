@@ -49,9 +49,12 @@ export default function Layout() {
   if (loading) return <div className="loading"><div className="spinner" /></div>
   if (!session) return <Navigate to="/login" replace />
 
+  // Grijze hover alleen op een link die niet actief is; komt de muis net binnen,
+  // dan verschijnt hij meteen op zijn plek in plaats van vanaf de vorige link te schuiven
   const onOver = (e) => {
     const a = e.target.closest('.nav a')
-    if (a) setHover({ ...box(a, sideRef.current), on: true })
+    if (!a || a.classList.contains('active')) return setHover((h) => h && { ...h, on: false })
+    setHover((h) => ({ ...box(a, sideRef.current), on: true, jump: !h?.on }))
   }
   const link = ({ isActive }) => (isActive ? 'active' : '')
   // Bovenste deel van het pad bepaalt de pagina; subpagina's (bv. /spieren/x) animeren niet opnieuw
@@ -60,7 +63,7 @@ export default function Layout() {
   return (
     <div className="shell">
       <aside className="sidebar" ref={sideRef} onMouseOver={onOver} onMouseLeave={() => setHover((h) => h && { ...h, on: false })}>
-        {hover && <span className={'nav-hover' + (hover.on ? ' on' : '')} style={{ transform: `translateY(${hover.top}px)`, height: hover.height, left: hover.left, width: hover.width }} aria-hidden="true" />}
+        {hover && <span className={'nav-hover' + (hover.on ? ' on' : '') + (hover.jump ? ' jump' : '')} style={{ transform: `translateY(${hover.top}px)`, height: hover.height, left: hover.left, width: hover.width }} aria-hidden="true" />}
         {active && <span className="nav-pill" style={{ transform: `translateY(${active.top}px)`, height: active.height, left: active.left, width: active.width }} aria-hidden="true" />}
         <nav className="nav" aria-label={t('Hoofdmenu')}>
           {NAV.map(({ to, label, Icon, end }) => (
