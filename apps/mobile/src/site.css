@@ -613,3 +613,17 @@ h2.reveal, .reveal > h2 { transition: clip-path 0.9s cubic-bezier(.2,.8,.2,1), o
   .progress { display: none; }
 }
 .more.in .cards .card:hover { transform: rotateX(var(--rx)) rotateY(var(--ry)) translateY(-4px); }
+
+/* ---------- Taalknop ---------- */
+.lang { position: relative; display: inline-flex; padding: 3px; border-radius: 999px; border: 1px solid var(--line); background: var(--soft); }
+.lang button { position: relative; z-index: 1; min-width: 34px; height: 26px; padding: 0 8px; border: 0; border-radius: 999px; background: transparent; color: var(--muted); font: inherit; font-size: 12px; font-weight: 700; letter-spacing: 0.04em; cursor: pointer; transition: color 0.25s; }
+.lang button[aria-pressed="true"] { color: var(--ink); }
+.lang button:hover { color: var(--ink); }
+.lang-pill { position: absolute; top: 3px; left: 3px; width: 34px; height: 26px; border-radius: 999px; background: var(--bg); box-shadow: 0 1px 3px rgba(0,0,0,0.15); transition: transform 0.35s cubic-bezier(.2,.8,.2,1); }
+.lang[data-lang="en"] .lang-pill { transform: translateX(34px); }
+.lang-big { align-self: flex-start; }
+.lang-big button { min-width: 52px; height: 36px; font-size: 14px; }
+.lang-big .lang-pill { width: 52px; height: 36px; }
+.lang-big[data-lang="en"] .lang-pill { transform: translateX(52px); }
+.foot-left { display: inline-flex; align-items: center; gap: 14px; }
+.nav .lang { margin-left: 4px; }

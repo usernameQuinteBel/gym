@@ -16,7 +16,8 @@
     "./machines": "./src/machines.js",
     "./accent": "./src/accent.js",
     "./hevy": "./src/hevy.js",
-    "./routine": "./src/routine.js"
+    "./routine": "./src/routine.js",
+    "./i18n": "./src/i18n.js"
   },
   "peerDependencies": {
     "react": "*",

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { L, locale } from '@gym/shared/i18n'
 
 // Vaste link naar de nieuwste Windows-installer (gebouwd door GitHub Actions)
 export const WINDOWS_DOWNLOAD = 'https://github.com/usernameQuinteBel/gym/releases/latest/download/Gym-Windows-setup.exe'
@@ -23,14 +24,14 @@ export function useRelease() {
 }
 
 export function releaseLine(rel) {
-  const parts = ['Windows 10 en 11', 'gratis']
-  if (rel?.size) parts.push(`${(rel.size / 1048576).toLocaleString('nl-BE', { maximumFractionDigits: 1 })} MB`)
-  if (rel?.version) parts.push(`versie ${rel.version}`)
-  if (rel?.date) parts.push(`bijgewerkt op ${new Date(rel.date).toLocaleDateString('nl-BE', { day: 'numeric', month: 'long' })}`)
+  const parts = [L('Windows 10 en 11', 'Windows 10 and 11'), L('gratis', 'free')]
+  if (rel?.size) parts.push(`${(rel.size / 1048576).toLocaleString(locale(), { maximumFractionDigits: 1 })} MB`)
+  if (rel?.version) parts.push(`${L('versie', 'version')} ${rel.version}`)
+  if (rel?.date) parts.push(`${L('bijgewerkt op', 'updated')} ${new Date(rel.date).toLocaleDateString(locale(), { day: 'numeric', month: 'long' })}`)
   return parts.join(' · ')
 }
 
 // Titel van het tabblad per pagina
 export function useTitle(t) {
-  useEffect(() => { document.title = t ? `${t} · Gym` : 'Gym, de app voor je pc' }, [t])
+  useEffect(() => { document.title = t ? `${t} · Gym` : L('Gym, de app voor je pc', 'Gym, the app for your PC') }, [t])
 }

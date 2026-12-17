@@ -1,3 +1,4 @@
+import { onLocalize, t } from './i18n.js'
 // Fijne spierindeling (zelfde ids als de tabel public.muscles en de meshes in het 3D-model)
 export const MUSCLE_LIST = [
   { id: 'pec_upper', name: 'Bovenste borst', group: 'chest' },
@@ -42,6 +43,8 @@ export const MUSCLE_LIST = [
 ]
 export const MUSCLE_NAMES = Object.fromEntries(MUSCLE_LIST.map((m) => [m.id, m.name]))
 export const MUSCLE_GROUP_OF = Object.fromEntries(MUSCLE_LIST.map((m) => [m.id, m.group]))
+const NL_NAMES = MUSCLE_LIST.map((m) => m.name)
+onLocalize(() => MUSCLE_LIST.forEach((m, i) => { m.name = t(NL_NAMES[i]); MUSCLE_NAMES[m.id] = m.name }))
 export const MUSCLES_IN_GROUP = MUSCLE_LIST.reduce((acc, m) => ((acc[m.group] ??= []).push(m.id), acc), {})
 
 // Gewicht per spier voor één set van een oefening.

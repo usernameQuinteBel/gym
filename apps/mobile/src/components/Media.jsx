@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
+import { L, locale } from '@gym/shared/i18n'
 
 // Donkere versie van een video of screenshot als de site donker staat
 const HAS_DARK = new Set(['tour', 'spieren', 'schema', 'workouts', 'groei', 'app-home', 'app-spieren', 'app-groei', 'app-schema', 'app-workouts', 'app-coach', 'app-instellingen'])
@@ -37,11 +38,11 @@ export function AppVideo({ src: src0, poster: poster0, label }) {
   const open = () => setBig({ rect: fig.current.getBoundingClientRect(), time: ref.current?.currentTime ?? 0 })
   return (
     <>
-      <figure ref={fig} className="window zoomable" onClick={open} role="button" tabIndex={0} aria-label={`${label}, groter bekijken`}
+      <figure ref={fig} className="window zoomable" onClick={open} role="button" tabIndex={0} aria-label={`${label}, ${L('groter bekijken', 'view larger')}`}
         onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), open())}>
         <WindowBar />
         <video ref={ref} src={src} poster={poster} muted loop playsInline preload="metadata" aria-label={label} width="1360" height="840" />
-        <span className="zoom-hint" aria-hidden="true"><ExpandIcon /> Groter</span>
+        <span className="zoom-hint" aria-hidden="true"><ExpandIcon /> {L('Groter', 'Enlarge')}</span>
       </figure>
       {big && <Lightbox src={src} poster={poster} label={label} from={big.rect} time={big.time} onClose={() => setBig(null)} />}
     </>
@@ -94,7 +95,7 @@ function WindowBar({ onClose }) {
       <span className="window-title">Gym</span>
       <span className="window-ctrl" aria-hidden={!onClose}>
         <i /><i />
-        {onClose ? <button type="button" className="window-close" onClick={onClose} aria-label="Sluiten">×</button> : <i />}
+        {onClose ? <button type="button" className="window-close" onClick={onClose} aria-label={L('Sluiten', 'Close')}>×</button> : <i />}
       </span>
     </div>
   )

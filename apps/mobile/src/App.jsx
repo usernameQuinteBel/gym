@@ -1,5 +1,6 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { AuthProvider, useAuth } from '@gym/shared/auth'
+import { useLang } from '@gym/shared/i18n'
 import Layout from './components/Layout'
 import Home from './pages/Home'
 import AppInfo from './pages/AppInfo'
@@ -16,10 +17,11 @@ function OnlyLoggedIn({ children }) {
 }
 
 export default function App() {
+  const lang = useLang()
   return (
     <AuthProvider>
       <BrowserRouter>
-        <Routes>
+        <Routes key={lang}>
           <Route element={<Layout />}>
             <Route path="/" element={<Home />} />
             <Route path="/app" element={<AppInfo />} />

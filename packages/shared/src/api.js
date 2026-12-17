@@ -1,4 +1,5 @@
 import { supabase } from './supabase.js'
+import { onLocalize, t } from './i18n.js'
 
 export const MUSCLES = {
   chest: 'Borst',
@@ -27,6 +28,13 @@ export const EQUIPMENT = {
   kettlebell: 'Kettlebell',
   other: 'Ander',
 }
+
+// Namen volgen de gekozen taal
+const NL_MUSCLES = { ...MUSCLES }, NL_EQUIPMENT = { ...EQUIPMENT }
+onLocalize(() => {
+  for (const k in NL_MUSCLES) MUSCLES[k] = t(NL_MUSCLES[k])
+  for (const k in NL_EQUIPMENT) EQUIPMENT[k] = t(NL_EQUIPMENT[k])
+})
 
 function check({ data, error }) {
   if (error) throw error

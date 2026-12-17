@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { scrollToEl } from '../smooth'
 import { themed, useDark } from './Media'
+import { L, locale } from '@gym/shared/i18n'
 
 const reduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
@@ -128,7 +129,7 @@ export function Story({ steps: steps0 }) {
               ))}
             </div>
           </figure>
-          <div className="story-dots" role="tablist" aria-label="Onderdelen">
+          <div className="story-dots" role="tablist" aria-label={L('Onderdelen', 'Parts')}>
             {steps.map((s, i) => (
               <button key={s.title} type="button" role="tab" aria-selected={i === active} className={i === active ? 'on' : ''} onClick={() => go(i)}>
                 <span>{s.short}</span>

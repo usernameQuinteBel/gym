@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '@gym/shared/auth'
 import { hasImportKey, hevyShortcutUrl, newImportKey } from '@gym/shared/hevy'
+import { L, locale } from '@gym/shared/i18n'
 
 // Je persoonlijke link voor de opdracht "Naar Gym". De sleutel zit in de link.
 export default function HevyLink({ back = '/account' }) {
@@ -16,10 +17,10 @@ export default function HevyLink({ back = '/account' }) {
   if (!session) {
     return (
       <div className="box">
-        <p>Log in om je persoonlijke link te maken.</p>
+        <p>{L('Log in om je persoonlijke link te maken.', 'Sign in to make your personal link.')}</p>
         <div className="actions">
-          <Link className="btn btn-primary" to={`/inloggen?terug=${back}`}>Inloggen</Link>
-          <Link className="btn" to={`/registreren?terug=${back}`}>Account maken</Link>
+          <Link className="btn btn-primary" to={`/inloggen?terug=${back}`}>{L('Inloggen', 'Sign in')}</Link>
+          <Link className="btn" to={`/registreren?terug=${back}`}>{L('Account maken', 'Create account')}</Link>
         </div>
       </div>
     )
@@ -40,15 +41,15 @@ export default function HevyLink({ back = '/account' }) {
         <>
           <p className="link-out" onClick={(e) => window.getSelection()?.selectAllChildren(e.currentTarget)}>{link}</p>
           <div className="actions">
-            <button type="button" className="btn btn-primary" onClick={copy}>{copied ? 'Gekopieerd' : 'Kopieer link'}</button>
+            <button type="button" className="btn btn-primary" onClick={copy}>{copied ? L('Gekopieerd', 'Copied') : L('Kopieer link', 'Copy link')}</button>
           </div>
-          <p className="note">Je ziet deze link maar één keer: plak hem meteen in het vakje URL. Deel hem met niemand, want met de link kan iemand workouts in jouw account zetten.</p>
+          <p className="note">{L('Je ziet deze link maar één keer: plak hem meteen in het vakje URL. Deel hem met niemand, want met de link kan iemand workouts in jouw account zetten.', 'You only see this link once: paste it into the URL field right away. Don’t share it, because anyone with the link can add workouts to your account.')}</p>
         </>
       ) : (
         <>
-          <p>{made ? `Je hebt al een link sinds ${new Date(made).toLocaleDateString('nl-BE')}. Een nieuwe maken zet de oude uit.` : 'Maak je link en kopieer hem. Hij werkt alleen voor jouw account.'}</p>
+          <p>{made ? L(`Je hebt al een link sinds ${new Date(made).toLocaleDateString(locale())}. Een nieuwe maken zet de oude uit.`, `You have had a link since ${new Date(made).toLocaleDateString(locale())}. Making a new one turns the old one off.`) : L('Maak je link en kopieer hem. Hij werkt alleen voor jouw account.', 'Make your link and copy it. It only works for your account.')}</p>
           <div className="actions">
-            <button type="button" className="btn btn-primary" onClick={make}>{made ? 'Maak een nieuwe link' : 'Maak mijn link'}</button>
+            <button type="button" className="btn btn-primary" onClick={make}>{made ? L('Maak een nieuwe link', 'Make a new link') : L('Maak mijn link', 'Make my link')}</button>
           </div>
         </>
       )}
