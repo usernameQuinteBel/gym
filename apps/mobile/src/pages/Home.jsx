@@ -1,3 +1,4 @@
+import { Suspense, lazy, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { WINDOWS_DOWNLOAD } from '../downloads'
 import { AppVideo, ArrowIcon, WindowsIcon, themed, useDark, useReveal } from '../components/Media'
@@ -27,6 +28,28 @@ const MORE = [
   { title: 'Start', text: 'Je lichaam, je kalender en je laatste workout zodra je de app opent.', img: '/img/app-home.webp' },
   { title: 'Licht of donker', text: 'Volgt Windows of kies zelf, met een eigen accentkleur.', img: '/img/app-instellingen.webp' },
 ]
+
+const BodyDemo = lazy(() => import('../components/BodyDemo'))
+
+// Laadt het 3D-model pas als je in de buurt scrolt
+function DemoSection() {
+  const ref = useRef(null)
+  const [near, setNear] = useState(false)
+  useEffect(() => {
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setNear(true); io.disconnect() } }, { rootMargin: '600px 0px' })
+    io.observe(ref.current)
+    return () => io.disconnect()
+  }, [])
+  return (
+    <section ref={ref} className="demo-sec reveal">
+      <div className="demo-head">
+        <h2>Probeer het lichaam</h2>
+        <p>Dit is hetzelfde 3D-model als in de app. Draai het rond, wijs een spier aan, en kies een voorbeelddag.</p>
+      </div>
+      {near ? <Suspense fallback={<div className="demo demo-wait" />}><BodyDemo /></Suspense> : <div className="demo demo-wait" />}
+    </section>
+  )
+}
 
 const STEPS = [
   ['Train met Hevy', 'Log je sets zoals altijd in de gratis Hevy-app op je gsm.'],
@@ -66,6 +89,8 @@ export default function Home() {
         title="Elke workout tot op de set" text="Duur, volume, werksets en records, met elk gewicht en elke herhaling uit Hevy." />
 
       <Story steps={STORY} />
+
+      <DemoSection />
 
       <section className="how" data-scroll="through">
         <h2 className="reveal">Zo komen je workouts binnen</h2>

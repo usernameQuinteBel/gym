@@ -1,0 +1,5 @@
+muscles.glb is afgeleid van:
+- "Z-Anatomy - The open source atlas of anatomy - CC-BY-SA 4.0" (https://github.com/LluisV/Z-Anatomy)
+- "BodyParts3D - The Database Center for Life Science - CC-BY-SA 2.1 Japan"
+Aanpassingen: selectie van spieren, botten, ogen en huidregio's, vereenvoudigd en per spiergroep samengevoegd.
+Dit afgeleide model valt onder CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/).
