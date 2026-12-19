@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom'
 import { L, locale } from '@gym/shared/i18n'
 
 // Donkere versie van een video of screenshot als de site donker staat
-const HAS_DARK = new Set(['tour', 'spieren', 'schema', 'workouts', 'groei', 'app-home', 'app-spieren', 'app-groei', 'app-schema', 'app-workouts', 'app-coach', 'app-instellingen'])
+const HAS_DARK = new Set(['tour', 'spieren', 'schema', 'workouts', 'groei', 'app-home', 'app-spieren', 'app-groei', 'app-schema', 'app-workouts', 'app-coach', 'app-instellingen', 'app-vrienden'])
 const darkQuery = () => window.matchMedia('(prefers-color-scheme: dark)')
 export function useDark() {
   const [dark, setDark] = useState(() => darkQuery().matches)
