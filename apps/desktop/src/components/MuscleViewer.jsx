@@ -246,14 +246,15 @@ export default function MuscleViewer({ levels = {}, focus = null, onSelect, onHo
           : name === 'iris' ? neutral.clone().lerp(black, 0.55)
           : name === 'skin' ? neutral.clone().lerp(white, 0.2)
           : PASSIVE.has(name) ? neutral.clone() : lvl[levels[name] ?? 0].clone()
+        const on = name === active || MUSCLE_GROUP_OF[name] === active
         const xray = active && DEEP.has(active) && name !== active
         m.material.opacity = xray ? 0.28 : 1
         m.material.depthWrite = !xray
-        m.renderOrder = name === active ? 2 : 0
+        m.renderOrder = on ? 2 : 0
         if (!active) {
           m.material.color.copy(base)
           m.material.emissive.copy(black)
-        } else if (name === active) {
+        } else if (on) {
           m.material.color.copy(accent)
           m.material.emissive.copy(glow)
         } else {

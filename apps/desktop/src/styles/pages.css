@@ -548,3 +548,51 @@ button.section { font: inherit; color: inherit; text-align: left; }
 .wv-workouts { flex: 1; grid-auto-rows: 1fr; align-content: stretch; }
 .wv-workouts .wk { height: 100%; box-sizing: border-box; }
 .wv-workouts { gap: 20px; }
+
+/* ---------- Spieren: per week (G2) ---------- */
+.mg-counts { grid-template-columns: repeat(4, 1fr); padding: 6px; gap: 0; }
+.mg-count { display: flex; flex-direction: column; gap: 4px; align-items: flex-start; text-align: left; border: 0; background: transparent; color: inherit; font: inherit; border-radius: 15px; cursor: pointer; transition: background-color var(--t-fast) ease; }
+.mg-count + .mg-count { border-left: 0; }
+.mg-count:hover { background: var(--hover-soft); }
+.mg-count.on { background: var(--active-soft); }
+.mg-count .kpi-label { display: inline-flex; align-items: center; gap: 8px; }
+.mg-count .kpi-value small { margin-left: 6px; }
+.dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.dot.s-good, .mg-bar i.s-good { background: var(--good); }
+.dot.s-ok { background: var(--muted); }
+.dot.s-low, .mg-bar i.s-low { background: #D68A1F; }
+.dot.s-none { background: var(--danger); }
+.kpi-value.s-good { color: var(--good); }
+.kpi-value.s-low { color: #B26A00; }
+.kpi-value.s-none { color: var(--danger); }
+.mg-grid { display: grid; grid-template-columns: minmax(260px, 1.1fr) repeat(3, minmax(0, 1fr)); gap: 20px; align-items: stretch; min-height: calc(100vh - 330px); }
+.mg-body { display: flex; flex-direction: column; padding: 12px; min-height: 480px; }
+.mg-body .viewer { flex: 1; min-height: 380px; border: 0; background: transparent; box-shadow: none; }
+.mg-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 8px 8px 4px; }
+.mg-scale { display: inline-flex; gap: 4px; }
+.mg-scale i { width: 20px; height: 9px; border-radius: 3px; }
+.mg-scale .lvl-0 { background: var(--lvl-0); } .mg-scale .lvl-1 { background: var(--lvl-1); } .mg-scale .lvl-2 { background: var(--lvl-2); }
+.mg-scale .lvl-3 { background: var(--lvl-3); } .mg-scale .lvl-4 { background: var(--lvl-4); } .mg-scale .lvl-5 { background: var(--lvl-5); }
+.mg-col { display: flex; flex-direction: column; gap: 4px; padding: 16px 10px; transition: opacity var(--t) ease; }
+.mg-col.dim { opacity: 0.4; }
+.mg-block { display: flex; flex-direction: column; gap: 2px; }
+.mg-block.sub { margin-top: 10px; padding-top: 12px; border-top: 1px solid var(--line); }
+.mg-head { display: flex; align-items: center; gap: 8px; padding: 2px 10px 8px; font-size: 13px; font-weight: 600; }
+.mg-head .faint { margin-left: auto; font-weight: 500; }
+.mg-empty { padding: 4px 10px; }
+.mg-row { display: flex; flex-direction: column; gap: 6px; width: 100%; padding: 10px; border: 0; border-radius: 12px; background: transparent; color: var(--text); font: inherit; text-align: left; cursor: pointer; transition: background-color var(--t-fast) ease; }
+.mg-row:hover, .mg-row.active { background: var(--hover-soft); }
+.mg-top { display: flex; align-items: baseline; gap: 8px; }
+.mg-name { font-size: 13px; font-weight: 500; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mg-sets { font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.mg-delta { font-size: 11px; font-weight: 600; min-width: 22px; text-align: right; color: var(--muted); }
+.mg-delta.up { color: var(--good); }
+.mg-delta.down { color: var(--danger); }
+.mg-bar { position: relative; height: 5px; border-radius: 3px; background: var(--hover-soft); }
+.mg-bar::after { content: ''; position: absolute; left: 50%; top: -3px; bottom: -3px; width: 1px; background: var(--faint); }
+.mg-bar i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 3px; background: var(--muted); }
+.mg-sub { font-size: 11px; color: var(--faint); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mg-sub.tip { color: #B26A00; }
+:root[data-theme='dark'] .mg-sub.tip, :root[data-theme='dark'] .kpi-value.s-low { color: #F0B35A; }
+@media (max-width: 1200px) { .mg-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .mg-body { grid-column: 1 / -1; } }
+.mg-body .viewer, .native-linux .mg-body .viewer { background: transparent !important; border: 0 !important; box-shadow: none !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
