@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '@gym/shared/auth'
 import { localDay } from '@gym/shared'
@@ -7,6 +7,7 @@ import {
   progressPhotoUrl, updateProgressPhoto, uploadProgressPhoto,
 } from '@gym/shared/coach'
 import { fmt, useTraining } from '../lib'
+import { sessionsBetween, strengthChange } from '@gym/shared/stats'
 import { dateFormat, t } from '@gym/shared/i18n'
 
 const longDate = dateFormat({ day: 'numeric', month: 'long', year: 'numeric' })
@@ -20,6 +21,7 @@ export default function Photos() {
   const [error, setError] = useState('')
   const [draft, setDraft] = useState(null) // nieuwe foto: { file, preview, taken_on, note, good, improve }
   const [openId, setOpenId] = useState(null)
+  const [beforeId, setBeforeId] = useState(null)
   const [busy, setBusy] = useState(false)
   const [assessing, setAssessing] = useState(null) // id van foto die beoordeeld wordt
   const fileRef = useRef(null)
@@ -77,16 +79,33 @@ export default function Photos() {
     }
   }
 
-  const open = photos?.find((p) => p.id === openId) ?? (draft ? null : photos?.[0])
-  const months = []
-  for (const p of photos ?? []) {
-    const m = monthFmt.format(asDate(p.taken_on))
-    if (months.at(-1)?.m !== m) months.push({ m, items: [] })
-    months.at(-1).items.push(p)
+  // Tijdlijn oud naar nieuw; voor en na kies je in de tijdlijn
+  const line = [...(photos ?? [])].sort((a, b) => a.taken_on.localeCompare(b.taken_on) || a.created_at.localeCompare(b.created_at))
+  const after = line.find((p) => p.id === openId) ?? line.at(-1)
+  const before = line.find((p) => p.id === beforeId && p !== after) ?? (line.length > 1 ? line[0] === after ? null : line[0] : null)
+  const choose = (p) => {
+    setDraft(null)
+    if (after && p.taken_on < after.taken_on) setBeforeId(p.id)
+    else if (p !== after) { if (after && before == null) setBeforeId(after.id); setOpenId(p.id) }
   }
+  // Gemiddelde tijd tussen foto's, voor de volgende
+  const gaps = line.slice(1).map((p, i) => asDate(p.taken_on) - asDate(line[i].taken_on))
+  const avgGap = gaps.length ? gaps.reduce((a, b) => a + b, 0) / gaps.length : null
+  const nextAt = avgGap && line.length ? new Date(asDate(line.at(-1).taken_on).getTime() + avgGap) : null
+
+  const diff = useMemo(() => {
+    if (!before || !after || !sessions) return null
+    const a = asDate(before.taken_on), b = asDate(after.taken_on)
+    const between = sessionsBetween(sessions, a, new Date(b.getTime() + 864e5))
+    const weeks = Math.max(1, (b - a) / (7 * 864e5))
+    const sets = between.reduce((n, s) => n + s.exercise_logs.reduce((m, l) => m + l.sets.filter((x) => x.set_type !== 'warmup').length, 0), 0)
+    const ch = strengthChange(between)
+    const vals = Object.values(ch).map((c) => c.pct)
+    return { weeks: Math.round(weeks), workouts: between.length, perWeek: between.length / weeks, sets: sets / weeks, strength: vals.length ? vals.reduce((x, y) => x + y, 0) / vals.length : null }
+  }, [before, after, sessions])
 
   return (
-    <div className="page">
+    <div className="page photos-page">
       <header className="page-head page-head-row">
         <h1>{t("Foto's")}</h1>
         <button type="button" className="btn btn-primary" onClick={() => fileRef.current?.click()} disabled={!!draft}>{t('Foto toevoegen')}</button>
@@ -98,28 +117,31 @@ export default function Photos() {
       {photos && !photos.length && !draft && <p className="empty">{t("Nog geen foto's. Voeg er een toe; de coach beoordeelt ze en houdt je vooruitgang bij.")}</p>}
 
       {(!!photos?.length || draft) && (
-        <div className="photos-layout">
-          <section className="section timeline">
-            {months.map(({ m, items }) => (
-              <div key={m} className="tl-month">
-                <span className="kpi-label">{m}</span>
-                <div className="tl-grid">
-                  {items.map((p) => (
-                    <button key={p.id} type="button" className={'photo-thumb' + (open?.id === p.id ? ' selected' : '')} onClick={() => { setDraft(null); setOpenId(p.id) }}>
-                      <SignedImg path={p.image_path} />
-                      <span>{dayMonth.format(asDate(p.taken_on))}</span>
+        <div className="ph">
+          {!!line.length && (
+            <section className="section ph-line">
+              <div className="ph-line-head"><strong>{t('Tijdlijn')}</strong><span className="faint small">{t('Klik een foto als voor of na')}</span></div>
+              <div className="ph-strip">
+                {line.map((p) => {
+                  const tag = p === before ? t('Voor') : p === after ? t('Na') : null
+                  return (
+                    <button key={p.id} type="button" className={'ph-thumb' + (tag ? ' on' : '')} onClick={() => choose(p)}>
+                      <span className="ph-img"><SignedImg path={p.image_path} />{tag && <span className="ph-tag">{tag}</span>}</span>
+                      <span className="ph-date">{dayMonth.format(asDate(p.taken_on))}</span>
                     </button>
-                  ))}
-                </div>
+                  )
+                })}
+                <button type="button" className="ph-thumb ph-add" onClick={() => fileRef.current?.click()} disabled={!!draft}><span className="ph-img">+ {t('foto')}</span></button>
+                {nextAt && <p className="ph-next muted small">{t('Volgende foto rond {d}.', { d: dayMonth.format(nextAt) })}</p>}
               </div>
-            ))}
-          </section>
+            </section>
+          )}
 
-          {draft ? (
-            <>
-              <div className="photo-stage"><img src={draft.preview} alt="" /></div>
-              <aside className="photo-info">
-                <section className="section card-tight">
+          <div className="ph-grid">
+            {draft ? (
+              <section className="section ph-pair">
+                <div className="ph-one"><img src={draft.preview} alt="" /></div>
+                <div className="ph-draft">
                   <h2>{t('Nieuwe foto')}</h2>
                   <div className="field">
                     <span>{t('Datum')}</span>
@@ -135,24 +157,45 @@ export default function Photos() {
                     <button type="button" className="btn btn-primary" onClick={save} disabled={busy}>{busy ? t('Uploaden…') : t('Opslaan en beoordelen')}</button>
                     <button type="button" className="btn btn-plain" onClick={() => { URL.revokeObjectURL(draft.preview); setDraft(null) }}>{t('Annuleren')}</button>
                   </div>
+                </div>
+              </section>
+            ) : (
+              <section className="section ph-pair">
+                {before && <figure className="ph-fig"><SignedImg path={before.image_path} /><figcaption><strong>{longDate.format(asDate(before.taken_on))}</strong><span className="faint">{t('voor')}</span></figcaption></figure>}
+                {after && <figure className="ph-fig"><SignedImg path={after.image_path} /><figcaption><strong>{longDate.format(asDate(after.taken_on))}</strong><span className="faint">{before ? t('na') : ''}</span></figcaption></figure>}
+                {!before && <p className="ph-hint muted small">{t('Voeg nog een foto toe om te vergelijken.')}</p>}
+              </section>
+            )}
+
+            <div className="ph-side">
+              {diff && (
+                <section className="section card-tight">
+                  <h2 className="ph-h">{t('Verschil in {n} weken', { n: diff.weeks })}</h2>
+                  <div className="ph-tiles">
+                    <div><span className="kpi-label">{t('Kracht')}</span><b className={diff.strength > 0 ? 'up' : diff.strength < 0 ? 'down' : ''}>{diff.strength == null ? '–' : `${diff.strength > 0 ? '+' : ''}${fmt(diff.strength, 1)}%`}</b></div>
+                    <div><span className="kpi-label">{t('Workouts')}</span><b>{diff.workouts}</b><small>{t('{n} per week', { n: fmt(diff.perWeek, 1) })}</small></div>
+                    <div><span className="kpi-label">{t('Werksets per week')}</span><b>{fmt(diff.sets, 0)}</b><small>{t('gemiddeld')}</small></div>
+                    <div><span className="kpi-label">{t("Foto's")}</span><b>{line.filter((p) => p.taken_on >= before.taken_on && p.taken_on <= after.taken_on).length}</b><small>{t('in die periode')}</small></div>
+                  </div>
                 </section>
-              </aside>
-            </>
-          ) : open && (
-            <PhotoDetail
-              key={open.id}
-              photo={open}
-              assessing={assessing === open.id}
-              onAssess={() => assess(open)}
-              onChange={(fields) => setPhotos((list) => list.map((p) => (p.id === open.id ? { ...p, ...fields } : p)))}
-              onDelete={async () => {
-                await deleteProgressPhoto(open)
-                setPhotos((list) => list.filter((p) => p.id !== open.id))
-                setOpenId(null)
-              }}
-              onAsk={() => navigate('/coach', { state: { photo: open } })}
-            />
-          )}
+              )}
+              {after && !draft && (
+                <PhotoCoach
+                  key={after.id}
+                  photo={after}
+                  assessing={assessing === after.id}
+                  onAssess={() => assess(after)}
+                  onChange={(fields) => setPhotos((list) => list.map((p) => (p.id === after.id ? { ...p, ...fields } : p)))}
+                  onDelete={async () => {
+                    await deleteProgressPhoto(after)
+                    setPhotos((list) => list.filter((p) => p.id !== after.id))
+                    setOpenId(null)
+                  }}
+                  onAsk={() => navigate('/coach', { state: { photo: after } })}
+                />
+              )}
+            </div>
+          </div>
         </div>
       )}
     </div>
@@ -160,59 +203,41 @@ export default function Photos() {
 }
 
 const dayMonth = dateFormat({ day: 'numeric', month: 'short' })
-const monthFmt = dateFormat({ month: 'long', year: 'numeric' })
+const points = (txt) => (txt ?? '').split('\n').map((l) => l.replace(/^\s*[-•·]\s*/, '').trim()).filter(Boolean)
 
-function PhotoDetail({ photo, assessing, onAssess, onChange, onDelete, onAsk }) {
-  const [fields, setFields] = useState({ note: photo.note ?? '', good: photo.good ?? '', improve: photo.improve ?? '' })
+function PhotoCoach({ photo, assessing, onAssess, onChange, onDelete, onAsk }) {
+  const [note, setNote] = useState(photo.note ?? '')
   const [confirm, setConfirm] = useState(false)
   const [error, setError] = useState('')
-  useEffect(() => {
-    setFields({ note: photo.note ?? '', good: photo.good ?? '', improve: photo.improve ?? '' })
-  }, [photo.note, photo.good, photo.improve])
-  const snap = photo.snapshot ?? {}
-
-  const saveField = async (key) => {
-    const value = fields[key].trim() || null
-    if (value === (photo[key] ?? null)) return
-    try {
-      await updateProgressPhoto(photo.id, { [key]: value })
-      onChange({ [key]: value })
-    } catch (e) { setError(e.message) }
+  useEffect(() => { setNote(photo.note ?? '') }, [photo.note])
+  const saveNote = async () => {
+    const value = note.trim() || null
+    if (value === (photo.note ?? null)) return
+    try { await updateProgressPhoto(photo.id, { note: value }); onChange({ note: value }) } catch (e) { setError(e.message) }
   }
-
   return (
-    <>
-      <div className="photo-stage"><SignedImg path={photo.image_path} /></div>
-      <aside className="photo-info">
-        <section className="section card-tight">
-          <h2>{longDate.format(asDate(photo.taken_on))}</h2>
-          <span className="muted">{snap.workoutsPerWeek != null ? t('{n} workouts per week', { n: fmt(snap.workoutsPerWeek, 1) }) : t('Geen trainingsgegevens bij deze foto')}{snap.goal ? ` · ${snap.goal}` : ''}</span>
-        </section>
-        {[['good', 'Goed'], ['improve', 'Werkpunten']].map(([key, label]) => (
-          <section key={key} className="section card-tight assess-card">
-            <h2>{t(label)}</h2>
-            {assessing
-              ? <div className="skeleton" style={{ height: 120 }} />
-              : <textarea className="bare-text assess-text" maxLength={1000} value={fields[key]} placeholder={assessing ? '' : t('Nog geen beoordeling')}
-                  onChange={(e) => setFields({ ...fields, [key]: e.target.value })} onBlur={() => saveField(key)} />}
-          </section>
-        ))}
-        <section className="section card-tight note-card">
-          <label className="note-line"><span className="kpi-label">{t('Notitie')}</span>
-            <input className="bare-text" maxLength={1000} value={fields.note} placeholder={t('Optioneel')}
-              onChange={(e) => setFields({ ...fields, note: e.target.value })} onBlur={() => saveField('note')} />
-          </label>
-          {error && <p className="error">{error}</p>}
-          <div className="head-actions wrap">
-            <button type="button" className="btn" onClick={onAssess} disabled={assessing}>{assessing ? t('Beoordelen…') : t('Opnieuw beoordelen')}</button>
-            <button type="button" className="btn btn-plain" onClick={onAsk}>{t('Vraag de coach')}</button>
-            {confirm
-              ? <button type="button" className="btn btn-danger" onClick={onDelete}>{t('Zeker verwijderen')}</button>
-              : <button type="button" className="btn btn-plain" onClick={() => setConfirm(true)}>{t('Verwijderen')}</button>}
-          </div>
-        </section>
-      </aside>
-    </>
+    <section className="section card-tight ph-coach">
+      <div className="coach-week-head">
+        <h2 className="ph-h">{t('Wat de coach ziet')}</h2>
+        <button type="button" className="btn btn-plain" onClick={onAssess} disabled={assessing}>{assessing ? t('Beoordelen…') : t('Opnieuw')}</button>
+      </div>
+      {assessing ? <div className="skeleton" style={{ height: 140 }} /> : (photo.good || photo.improve) ? (
+        <>
+          <div className="ph-pts good"><span className="dot s-good" /><strong>{t('Goed')}</strong><ul>{points(photo.good).map((p, i) => <li key={i}>{p}</li>)}</ul></div>
+          <div className="ph-pts improve"><span className="dot s-low" /><strong>{t('Werkpunten')}</strong><ul>{points(photo.improve).map((p, i) => <li key={i}>{p}</li>)}</ul></div>
+        </>
+      ) : <p className="muted small">{t('Nog geen beoordeling')}</p>}
+      <label className="note-line"><span className="kpi-label">{t('Notitie')}</span>
+        <input className="bare-text" maxLength={1000} value={note} placeholder={t('Optioneel')} onChange={(e) => setNote(e.target.value)} onBlur={saveNote} />
+      </label>
+      {error && <p className="error">{error}</p>}
+      <div className="head-actions wrap">
+        <button type="button" className="btn btn-plain" onClick={onAsk}>{t('Vraag de coach')}</button>
+        {confirm
+          ? <button type="button" className="btn btn-danger" onClick={onDelete}>{t('Zeker verwijderen')}</button>
+          : <button type="button" className="btn btn-plain" onClick={() => setConfirm(true)}>{t('Verwijderen')}</button>}
+      </div>
+    </section>
   )
 }
 

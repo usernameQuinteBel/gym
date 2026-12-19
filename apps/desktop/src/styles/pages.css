@@ -705,3 +705,47 @@ button.section { font: inherit; color: inherit; text-align: left; }
 .sd-box li strong { font-size: 13px; font-weight: 500; }
 .sd-box li small { font-size: 11px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 @media (max-width: 1200px) { .sd-week { grid-template-columns: repeat(4, minmax(0, 1fr)); } .sd-boxes { grid-template-columns: 1fr; } }
+
+/* ---------- Foto's: vergelijken met tijdlijn (B2) ---------- */
+.ph { display: flex; flex-direction: column; gap: 20px; }
+.ph-line { padding: 14px 18px; display: flex; flex-direction: column; gap: 10px; }
+.ph-line-head { display: flex; align-items: baseline; gap: 12px; font-size: 13px; }
+.ph-strip { display: flex; align-items: flex-start; gap: 12px; overflow-x: auto; padding-bottom: 2px; }
+.ph-thumb { display: flex; flex-direction: column; gap: 6px; padding: 0; border: 0; background: transparent; color: var(--muted); font: inherit; font-size: 11px; cursor: pointer; flex-shrink: 0; }
+.ph-img { position: relative; display: grid; place-items: center; width: 84px; height: 84px; border-radius: 10px; overflow: hidden; background: var(--hover-soft); border: 2px solid transparent; transition: border-color var(--t-fast) ease, transform var(--t-fast) var(--ease); }
+.ph-img img, .ph-img .img-wait { width: 100%; height: 100%; object-fit: cover; display: block; }
+.ph-thumb:hover .ph-img { transform: translateY(-2px); }
+.ph-thumb.on .ph-img { border-color: var(--text); }
+.ph-thumb.on .ph-date { color: var(--text); font-weight: 600; }
+.ph-tag { position: absolute; left: 4px; top: 4px; padding: 2px 6px; border-radius: 8px; background: var(--accent); color: var(--on-accent); font-size: 10px; font-weight: 600; }
+.ph-add .ph-img { border: 1px dashed var(--line); background: transparent; color: var(--faint); font-size: 12px; font-weight: 500; }
+.ph-next { align-self: center; margin: 0 0 0 12px; max-width: 280px; }
+.ph-grid { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(300px, 1fr); gap: 20px; align-items: stretch; min-height: calc(100vh - 360px); }
+.ph-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 12px; min-height: 460px; }
+.ph-fig { margin: 0; display: flex; flex-direction: column; gap: 10px; min-height: 0; }
+.ph-fig img, .ph-fig .img-wait { flex: 1; width: 100%; min-height: 0; object-fit: cover; border-radius: 14px; background: var(--hover-soft); }
+.ph-fig figcaption { display: flex; justify-content: space-between; font-size: 13px; padding: 0 4px 4px; }
+.ph-hint { align-self: center; justify-self: center; }
+.ph-one { min-height: 0; }
+.ph-one img { width: 100%; height: 100%; object-fit: cover; border-radius: 14px; }
+.ph-draft { display: flex; flex-direction: column; gap: 12px; padding: 8px; }
+.ph-side { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+.ph-h { font-size: 13px; margin: 0; }
+.ph-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+.ph-tiles div { display: flex; flex-direction: column; gap: 2px; padding: 12px; border-radius: 12px; background: var(--hover-soft); }
+.ph-tiles b { font-size: 20px; font-variant-numeric: tabular-nums; }
+.ph-tiles b.up { color: var(--good); }
+.ph-tiles b.down { color: var(--danger); }
+.ph-tiles small { font-size: 11px; color: var(--faint); }
+.ph-coach { flex: 1; display: flex; flex-direction: column; gap: 12px; }
+.ph-pts { display: grid; grid-template-columns: 8px 1fr; align-items: center; column-gap: 8px; row-gap: 4px; font-size: 13px; }
+.ph-pts .dot { margin: 0; }
+.ph-pts.good strong { color: var(--good); }
+.ph-pts.improve strong { color: #B26A00; }
+:root[data-theme='dark'] .ph-pts.improve strong { color: #F0B35A; }
+.ph-pts ul { grid-column: 2; margin: 0; padding-left: 14px; display: flex; flex-direction: column; gap: 3px; }
+@media (max-width: 1100px) { .ph-grid { grid-template-columns: 1fr; } }
+.ph-grid { min-height: 0; height: max(460px, calc(100vh - 330px)); }
+.ph-pair { min-height: 0; height: 100%; grid-template-rows: minmax(0, 1fr); }
+.ph-side { overflow-y: auto; }
+@media (max-width: 1100px) { .ph-grid { height: auto; } .ph-pair { height: 520px; } }
