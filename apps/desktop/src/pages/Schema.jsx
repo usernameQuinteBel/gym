@@ -1,43 +1,43 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { listExercises } from '@gym/shared'
-import { fineLoad, fineStrengthChange } from '@gym/shared/stats'
-import { muscleNeeds, reasonFor, suggestExercises } from '@gym/shared/splits'
-import { applyWeekPlan, detectRoutine } from '@gym/shared/routine'
+import { MUSCLES, estimate1RM } from '@gym/shared'
+import { MAP_MUSCLES, muscleLoad, sessionsBetween, startOfWeek } from '@gym/shared/stats'
+import { applyWeekPlan, detectRoutine, routineKey } from '@gym/shared/routine'
 import { useAuth } from '@gym/shared/auth'
-import { useTraining } from '../lib'
-import Info from '../components/Info'
-import { dateFormat, t, locale } from '@gym/shared/i18n'
+import { fmt, useTraining } from '../lib'
+import { dateFormat, t } from '@gym/shared/i18n'
 
-// Het schema komt uit wat je echt doet in Hevy: je workouts (als lege sjablonen)
-// en op welke dagen je ze doet. Per dag kan je zelf een workout of rust kiezen
-// (klikken of een workout naar een dag slepen); dat wordt in je profiel bewaard.
-const WEEKDAYS = () => ['Maandag', 'Dinsdag', 'Woensdag', 'Donderdag', 'Vrijdag', 'Zaterdag', 'Zondag'].map((d) => t(d))
+// Schema per week: wat er per dag gepland staat, wat je echt deed, en welke spieren uit je schema je haalde.
+// Je plan komt uit je Hevy-workouts; per dag kan je zelf een workout of rust kiezen (in je profiel bewaard).
+const WEEKS_BACK = 8
 const SHORT = () => ['ma', 'di', 'wo', 'do', 'vr', 'za', 'zo'].map((d) => t(d))
-const GROUPS = [['Borst', ['chest']], ['Rug', ['back']], ['Schouders', ['shoulders']], ['Armen', ['biceps', 'triceps', 'forearms']], ['Benen', ['quads', 'hamstrings', 'glutes', 'calves', 'adductors']], ['Buik', ['abs']]]
-const dateFmt = dateFormat({ day: 'numeric', month: 'long' })
-const kg = (v) => `${(Math.round(v * 10) / 10).toLocaleString(locale())} kg`
+const LONG = () => ['maandag', 'dinsdag', 'woensdag', 'donderdag', 'vrijdag', 'zaterdag', 'zondag'].map((d) => t(d))
+const weekFmt = dateFormat({ day: 'numeric', month: 'long' })
+const sameDay = (a, b) => a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate()
+const work = (l) => l.sets.filter((x) => x.set_type !== 'warmup')
+const best = (l) => {
+  let b = null
+  for (const x of work(l)) { const e = estimate1RM(x.weight_kg, x.reps); if (e && (!b || e > b.e)) b = { w: Number(x.weight_kg) || 0, r: x.reps, e } }
+  return b
+}
 const reps = (e) => (e.repMin == null ? '' : e.repMin === e.repMax ? `${e.repMin}` : `${e.repMin}–${e.repMax}`)
+const TR = { up: '↑', down: '↓', same: '=', new: '•' }
+const BADGE = { done: '✓ Gedaan', missed: '✕ Gemist', today: 'Vandaag', planned: 'Gepland', rest: 'Rust', extra: '✓ Extra' }
+const weekStartFor = (off) => { const d = startOfWeek(new Date()); d.setDate(d.getDate() - off * 7); return d }
 
 export default function Schema() {
-  const { sessions, error } = useTraining(120)
-  const [exercises, setExercises] = useState(null)
-  const [focusKey, setFocusKey] = useState(null)
+  const { sessions, error } = useTraining(120 + WEEKS_BACK * 7)
   const { profile, updateProfile } = useAuth()
+  const [offset, setOffset] = useState(0)
   const [pick, setPick] = useState(null)
-  const [dropDay, setDropDay] = useState(null)
   const [saveErr, setSaveErr] = useState('')
   const manual = profile?.week_plan ?? null
-  useEffect(() => { listExercises().then(setExercises).catch(() => setExercises([])) }, [])
 
   const plan = useMemo(() => (sessions ? detectRoutine(sessions) : null), [sessions])
-  const recent = useMemo(() => (plan ? sessions.filter((s) => s.start >= plan.from) : []), [plan, sessions])
-  const needs = useMemo(() => (plan ? muscleNeeds(fineLoad(recent), fineStrengthChange(sessions), plan.weeks) : null), [plan, recent, sessions])
-  const used = useMemo(() => new Set((sessions ?? []).flatMap((s) => s.exercise_logs.map((l) => l.exercise_id))), [sessions])
   const byKey = useMemo(() => Object.fromEntries((plan?.routines ?? []).map((r) => [r.key, r])), [plan])
-  const focus = byKey[focusKey] ?? plan?.routines[0]
   const days = useMemo(() => (plan ? applyWeekPlan(plan, manual) : []), [plan, manual])
   const hasManual = !!manual?.some((x) => x)
+
   const setDay = async (d, value) => {
     const next = Array.from({ length: 7 }, (_, i) => manual?.[i] ?? null)
     next[d] = value
@@ -46,40 +46,86 @@ export default function Schema() {
   }
   useEffect(() => {
     if (pick == null) return
-    const close = (e) => { if (!e.target.closest('.day-menu, .day-edit')) setPick(null) }
+    const close = (e) => { if (!e.target.closest('.day-menu, .day-edit, .sd-add')) setPick(null) }
     const key = (e) => e.key === 'Escape' && setPick(null)
     document.addEventListener('pointerdown', close); document.addEventListener('keydown', key)
     return () => { document.removeEventListener('pointerdown', close); document.removeEventListener('keydown', key) }
   }, [pick])
 
-  // Voorstellen voor de gekozen workout: spieren die achterblijven, binnen de spiergroepen van die workout
-  const suggestions = useMemo(() => {
-    if (!focus || !needs || !exercises?.length) return []
-    const groups = [...new Set(focus.exercises.map((e) => e.exercise.muscle_group))]
-    const exclude = new Set(focus.exercises.map((e) => e.exercise.id))
-    return suggestExercises({ groups, exercises, needs, used, exclude, count: 4 })
-  }, [focus, needs, exercises, used])
+  const week = useMemo(() => {
+    if (!plan) return null
+    const from = weekStartFor(offset)
+    const to = new Date(from); to.setDate(to.getDate() + 7)
+    const today = new Date()
+    const inWeek = sessionsBetween(sessions, from, to)
+    const cols = Array.from({ length: 7 }, (_, d) => {
+      const date = new Date(from); date.setDate(from.getDate() + d)
+      const r = byKey[days[d]?.key]
+      const onDay = inWeek.filter((s) => sameDay(s.start, date))
+      const s = (r && onDay.find((x) => routineKey(x.name) === r.key)) ?? onDay[0] ?? null
+      const past = date < new Date(today.getFullYear(), today.getMonth(), today.getDate())
+      const status = s ? (r ? 'done' : 'extra') : !r ? 'rest' : sameDay(date, today) ? 'today' : past ? 'missed' : 'planned'
+      // Plan per oefening, met wat je die dag deed en of het beter was dan de vorige keer
+      const idx = s ? sessions.indexOf(s) : -1
+      const result = (id) => {
+        const log = s?.exercise_logs.find((l) => l.exercise_id === id)
+        if (!log || !work(log).length) return null
+        const b = best(log)
+        let prev = null
+        for (let i = idx - 1; i >= 0 && !prev; i--) { const pl = sessions[i].exercise_logs.find((l) => l.exercise_id === id); if (pl) prev = best(pl) }
+        return { b, trend: !prev || !b ? 'new' : b.e > prev.e * 1.005 ? 'up' : b.e < prev.e * 0.995 ? 'down' : 'same' }
+      }
+      const planned = (r?.exercises ?? []).map((e) => ({ id: e.exercise.id, name: e.exercise.name, plan: `${e.sets} × ${reps(e) || '–'}`, res: result(e.exercise.id) }))
+      const extra = s ? s.exercise_logs.filter((l) => work(l).length && !planned.some((p) => p.id === l.exercise_id)).map((l) => ({ id: l.exercise_id, name: l.exercises.name, plan: t('extra'), res: result(l.exercise_id) })) : []
+      return { d, date, r, s, status, items: [...planned, ...extra] }
+    })
 
-  // Werksets per spiergroep per week, uit wat je echt deed
-  const volume = useMemo(() => {
-    const sets = Object.fromEntries(GROUPS.map(([l]) => [l, 0]))
-    for (const s of recent) for (const l of s.exercise_logs) {
-      const g = GROUPS.find(([, m]) => m.includes(l.exercises.muscle_group))
-      if (g) sets[g[0]] += l.sets.filter((x) => x.set_type !== 'warmup').length
+    // Spieren uit je schema: geplande sets (hoofdspier telt 1, meewerkend 0,5) tegenover wat je deed
+    const planSets = Object.fromEntries(MAP_MUSCLES.map((m) => [m, 0]))
+    const planDays = Object.fromEntries(MAP_MUSCLES.map((m) => [m, new Set()]))
+    // Alleen dagen die al voorbij zijn (of gedaan) tellen mee, anders lijkt een lopende week gemist
+    for (const c of cols.filter((x) => x.status !== 'planned' && x.status !== 'today')) for (const e of c.r?.exercises ?? []) {
+      const g = e.exercise.muscle_group
+      if (planSets[g] !== undefined) { planSets[g] += e.sets; planDays[g].add(c.d) }
+      for (const m of e.exercise.secondary_muscles ?? []) if (planSets[m] !== undefined && m !== g) planSets[m] += e.sets * 0.5
     }
-    return GROUPS.map(([l]) => ({ l, v: Math.round(sets[l] / (plan?.weeks || 1)) }))
-  }, [recent, plan])
+    const done = muscleLoad(inWeek)
+    const trainedOn = (g) => cols.filter((c) => c.s?.exercise_logs.some((l) => l.exercises.muscle_group === g && work(l).length)).map((c) => c.s.name)
+    const groups = { hit: [], near: [], miss: [] }
+    const outside = []
+    for (const g of MAP_MUSCLES) {
+      if (g === 'neck') continue
+      const p = Math.round(planSets[g] * 2) / 2
+      const v = Math.round(done[g].sets * 2) / 2
+      if (p < 1) { outside.push(g); continue }
+      const missedDays = cols.filter((c) => (c.status === 'missed') && planDays[g].has(c.d)).map((c) => LONG()[c.d])
+      const k = v >= p * 0.9 ? 'hit' : v >= p * 0.5 ? 'near' : 'miss'
+      const why = k === 'hit' ? [...new Set(trainedOn(g))].join(', ') || t('{n} sets', { n: fmt(v, 1) })
+        : k === 'miss' && missedDays.length ? missedDays.join(', ')
+        : t('{a} van {b} sets', { a: fmt(v, 1), b: fmt(p, 1) })
+      groups[k].push({ g, why })
+    }
+    const plannedDays = cols.filter((c) => c.r)
+    const missed = cols.filter((c) => c.status === 'missed')
+    return { from, cols, groups, outside, plannedCount: plannedDays.length, doneCount: plannedDays.filter((c) => c.status === 'done').length, missed, isPast: offset > 0 }
+  }, [plan, sessions, byKey, days, offset])
+
+  const splitName = [...new Set(days.map((x) => x.key).filter(Boolean))].map((k) => byKey[k]?.name).filter(Boolean).join(' / ')
+  const label = offset === 0 ? t('deze week') : offset === 1 ? t('vorige week') : ''
+  const missWhy = week?.missed.length ? t('Door de gemiste {d}', { d: week.missed.map((c) => LONG()[c.d]).join(' en ') }) : t('Minder dan de helft gedaan')
 
   return (
-    <div className="page">
+    <div className="page schema-page">
       <header className="page-head page-head-row">
         <div className="title-line">
           <h1>{t('Schema')}</h1>
-          {plan && <span className="muted">{t('Uit je workouts van {a} tot {b}', { a: dateFmt.format(plan.from), b: dateFmt.format(plan.to) })}</span>}
+          {splitName && <span className="muted">{splitName}</span>}
         </div>
+        {hasManual && <button type="button" className="btn" onClick={async () => { setSaveErr(''); try { await updateProfile({ week_plan: null }) } catch (e) { setSaveErr(e.message) } }}>{t('Alles automatisch')}</button>}
       </header>
 
       {error && <p className="error">{error}</p>}
+      {saveErr && <p className="error">{saveErr}</p>}
       {!sessions && !error && <div className="loading"><div className="spinner" /></div>}
 
       {sessions && !plan && (
@@ -89,117 +135,86 @@ export default function Schema() {
         </section>
       )}
 
-      {plan && (
-        <div className="schema-layout">
-          <div className="schema-main">
-            <div className="week-bar">
-              <span className="muted small">{t('Klik op een dag of sleep een workout erheen om je week zelf in te delen.')}</span>
-              {hasManual && <button type="button" className="btn btn-plain" onClick={async () => { setSaveErr(''); try { await updateProfile({ week_plan: null }) } catch (e) { setSaveErr(e.message) } }}>{t('Alles automatisch')}</button>}
+      {week && (
+        <div className="wv">
+          <div className="wv-picker">
+            <div className="wv-step">
+              <button type="button" className="btn btn-plain icon" aria-label={t('Vorige week')} disabled={offset >= WEEKS_BACK} onClick={() => setOffset(offset + 1)}>‹</button>
+              <h2>{t('Week van {d}', { d: weekFmt.format(week.from) })}</h2>
+              {label && <span className="faint">{label}</span>}
+              <button type="button" className="btn btn-plain icon" aria-label={t('Volgende week')} disabled={offset === 0} onClick={() => setOffset(offset - 1)}>›</button>
             </div>
-            {saveErr && <p className="error">{saveErr}</p>}
-            <div className="week-grid">
-              {WEEKDAYS().map((wd, d) => {
-                const { key, manual: own } = days[d] ?? {}
-                const r = byKey[key]
-                return (
-                  <div key={wd} role="button" tabIndex={0}
-                    className={'week-col section' + (r && r.key === focus?.key ? ' selected' : '') + (r ? '' : ' rest') + (dropDay === d ? ' drop' : '')}
-                    onClick={(e) => { if (e.target.closest('.day-menu, .day-edit')) return; if (r) setFocusKey(r.key); else setPick(d) }}
-                    onKeyDown={(e) => { if (e.key === 'Enter') (r ? setFocusKey(r.key) : setPick(d)) }}
-                    onDragOver={(e) => { if (e.dataTransfer.types.includes('text/gym-routine')) { e.preventDefault(); setDropDay(d) } }}
-                    onDragLeave={() => setDropDay((x) => (x === d ? null : x))}
-                    onDrop={(e) => { e.preventDefault(); setDropDay(null); const k = e.dataTransfer.getData('text/gym-routine'); if (k) setDay(d, k) }}>
-                    <div className="week-col-head">
-                      <span className="kpi-label">{wd}</span>
-                      <button type="button" className="day-edit" aria-label={t('Dag aanpassen')} aria-expanded={pick === d} onClick={() => setPick(pick === d ? null : d)}>
-                        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M10.5 2.5l3 3L6 13H3v-3l7.5-7.5Z" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" /></svg>
-                      </button>
-                    </div>
-                    <strong className="week-name">{r ? r.name : t('Rust')}</strong>
-                    <span className="muted small wk-count" title={own ? t('Zelf gekozen') : r ? t('{a} keer in {b} weken', { a: r.days[d], b: plan.weeks }) : ''}>
-                      {own ? t('Zelf gekozen') : r ? t('{a} van {b} wk', { a: r.days[d], b: plan.weeks }) : t('Klik om te kiezen')}
-                    </span>
-                    {pick === d && (
-                      <div className="day-menu" role="menu">
-                        {plan.routines.map((x) => (
-                          <button key={x.key} type="button" role="menuitemradio" aria-checked={x.key === key} className={x.key === key ? 'on' : ''} onClick={() => setDay(d, x.key)}>
-                            <span>{x.name}</span><small className="faint">{x.count}×</small>
-                          </button>
-                        ))}
-                        <button type="button" role="menuitemradio" aria-checked={!r} className={!r ? 'on' : ''} onClick={() => setDay(d, 'rest')}><span>{t('Rust')}</span></button>
-                        {own && <button type="button" className="auto" onClick={() => setDay(d, null)}><span>{t('Automatisch')}</span><small className="faint">{byKey[plan.week[d]]?.name ?? t('Rust')}</small></button>}
-                      </div>
-                    )}
-                    {r && (
-                      <ul className="week-items">
-                        {r.exercises.slice(0, 5).map((e) => (
-                          <li key={e.exercise.id} title={e.exercise.name}><span>{e.exercise.name}</span></li>
-                        ))}
-                        {r.exercises.length > 5 && <li className="faint small">+{r.exercises.length - 5} {t('meer')}</li>}
-                      </ul>
-                    )}
-                  </div>
-                )
-              })}
-            </div>
-
-            <section className="section">
-              <div className="section-head"><h2>{t('Je workouts')}</h2><span className="muted small">{t('Zoals je ze de laatste keren deed')}</span></div>
-              <div className="tpl-grid">
-                {plan.routines.map((r) => (
-                  <article key={r.key} className={'tpl' + (r.key === focus?.key ? ' on' : '')} onClick={() => setFocusKey(r.key)}
-                    draggable onDragStart={(e) => { e.dataTransfer.setData('text/gym-routine', r.key); e.dataTransfer.effectAllowed = 'copy' }} onDragEnd={() => setDropDay(null)}
-                    title={t('Sleep naar een dag')}>
-                    <div className="tpl-head">
-                      <strong>{r.name}</strong>
-                      <span className="muted small">{r.count}× · {r.days.map((n, d) => (n ? SHORT()[d] : null)).filter(Boolean).join(', ')}</span>
-                    </div>
-                    <ol className="tpl-list">
-                      {r.exercises.map((e) => (
-                        <li key={e.exercise.id}>
-                          <span className="tpl-name">{e.exercise.name}</span>
-                          <span className="tpl-sets">{e.sets} × {reps(e) || '–'}</span>
-                          <span className="muted small tpl-kg">{e.weight ? kg(e.weight) : ''}</span>
-                        </li>
-                      ))}
-                    </ol>
-                  </article>
-                ))}
+            {!!week.plannedCount && (
+              <div className="sd-progress" aria-label={t('{a} van {b} workouts gedaan', { a: week.doneCount, b: week.plannedCount })}>
+                <span className="muted small">{t('{a} van {b} workouts gedaan', { a: week.doneCount, b: week.plannedCount })}</span>
+                <span className="sd-segs">{week.cols.filter((c) => c.r).map((c) => <i key={c.d} className={'s-' + c.status} />)}</span>
               </div>
-            </section>
-
-            <section className="section volume-card">
-              <h2>{t('Werksets per spiergroep per week')}</h2>
-              <div className="volume-row">
-                {volume.map(({ l, v }) => (
-                  <div key={l}>
-                    <span className="kpi-label">{t(l)}</span>
-                    <span className="kpi-value">{v}</span>
-                    <span className="meter"><i style={{ width: `${Math.min(1, v / 20) * 100}%` }} /></span>
-                    <span className="muted small">{t(v < 10 ? 'te weinig' : v > 22 ? 'veel' : 'goed')}</span>
-                  </div>
-                ))}
-              </div>
-            </section>
+            )}
           </div>
 
-          <aside className="section sugg-panel">
-            <h2>{t('Toevoegen aan')} {focus?.name} <Info>{t('Oefeningen voor spieren die in deze workout weinig sets krijgen. Zet ze in Hevy in je routine.')}</Info></h2>
-            <div className="day-tabs">
-              {plan.routines.map((r) => <button key={r.key} type="button" className={'chip' + (r.key === focus?.key ? ' on' : '')} onClick={() => setFocusKey(r.key)}>{r.name}</button>)}
-            </div>
-            {!exercises && <div className="skeleton" style={{ height: 120 }} />}
-            {exercises && !suggestions.length && <p className="muted small">{t('Deze workout dekt zijn spieren al goed.')}</p>}
-            <ul className="plain-list">
-              {suggestions.map((sg) => (
-                <li key={sg.exercise.id}>
-                  <Link to={`/oefeningen/${sg.exercise.id}`} className="sugg">
-                    <span className="sugg-text"><strong>{sg.exercise.name}</strong><span className="muted small">{reasonFor(sg.muscle, needs)}</span></span>
-                  </Link>
-                </li>
+          <div className="sd-week">
+            {week.cols.map((c) => (
+              <div key={c.d} className={'section sd-day st-' + c.status}>
+                <div className="sd-head">
+                  <span className="kpi-label">{SHORT()[c.d]} {c.date.getDate()}</span>
+                  {offset === 0 && (
+                    <button type="button" className="day-edit" aria-label={t('Dag aanpassen')} aria-expanded={pick === c.d} onClick={() => setPick(pick === c.d ? null : c.d)}>
+                      <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M10.5 2.5l3 3L6 13H3v-3l7.5-7.5Z" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" /></svg>
+                    </button>
+                  )}
+                </div>
+                <strong className="sd-name">{c.r?.name ?? c.s?.name ?? t('Rust')}</strong>
+                <span className={'sd-badge b-' + c.status}>{t(BADGE[c.status])}</span>
+                {pick === c.d && (
+                  <div className="day-menu" role="menu">
+                    {plan.routines.map((x) => (
+                      <button key={x.key} type="button" role="menuitemradio" aria-checked={x.key === days[c.d]?.key} className={x.key === days[c.d]?.key ? 'on' : ''} onClick={() => setDay(c.d, x.key)}>
+                        <span>{x.name}</span><small className="faint">{x.count}×</small>
+                      </button>
+                    ))}
+                    <button type="button" role="menuitemradio" aria-checked={!days[c.d]?.key} className={!days[c.d]?.key ? 'on' : ''} onClick={() => setDay(c.d, 'rest')}><span>{t('Rust')}</span></button>
+                    {days[c.d]?.manual && <button type="button" className="auto" onClick={() => setDay(c.d, null)}><span>{t('Automatisch')}</span><small className="faint">{byKey[plan.week[c.d]]?.name ?? t('Rust')}</small></button>}
+                  </div>
+                )}
+                {c.status === 'rest' ? (
+                  offset === 0 && <button type="button" className="sd-add" onClick={() => setPick(c.d)}>+ {t('workout')}</button>
+                ) : (
+                  <ul className="sd-items">
+                    {c.items.map((e) => (
+                      <li key={e.id} className={e.res ? '' : 'not'}>
+                        <span className="sd-ex" title={e.name}>{e.name.replace(/\s*\(.*\)\s*$/, '')}</span>
+                        <span className="sd-plan">{e.plan}</span>
+                        {e.res ? (
+                          <span className="sd-did"><b className={'t-' + e.res.trend}>{TR[e.res.trend]}</b>{e.res.b ? `${fmt(e.res.b.w, 1)} × ${e.res.b.r}` : ''}</span>
+                        ) : (c.status === 'done' || c.status === 'missed') ? <span className="sd-did faint">{t('niet gedaan')}</span> : null}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            ))}
+          </div>
+
+          <section className="section sd-muscles">
+            <div className="section-head"><h2>{t('Spieren uit je schema')}</h2><span className="faint small">{t('Nek telt niet mee')}{week.outside.length ? ` · ${t('niet in je schema: {m}', { m: week.outside.map((g) => MUSCLES[g].toLowerCase()).join(', ') })}` : ''}</span></div>
+            <div className="sd-boxes">
+              {[['hit', 'Gehaald', week.isPast ? 'Zoals gepland' : 'Zoals gepland tot nu toe', '✓'], ['near', 'Bijna', 'Meer dan de helft', '~'], ['miss', 'Gemist', missWhy, '✕']].map(([k, title, sub, ic]) => (
+                <div key={k} className={'sd-box k-' + k}>
+                  <div className="sd-box-head">
+                    <span className="sd-stripe" />
+                    <div><strong>{t(title)}</strong><span className="muted small">{sub === missWhy ? sub : t(sub)}</span></div>
+                    <b className="sd-count">{week.groups[k].length}</b>
+                  </div>
+                  <ul>
+                    {week.groups[k].map(({ g, why }) => (
+                      <li key={g}><span className="sd-ic">{ic}</span><span><strong>{MUSCLES[g]}</strong><small>{why}</small></span></li>
+                    ))}
+                    {!week.groups[k].length && <li className="faint small">{t('Geen')}</li>}
+                  </ul>
+                </div>
               ))}
-            </ul>
-          </aside>
+            </div>
+          </section>
         </div>
       )}
     </div>

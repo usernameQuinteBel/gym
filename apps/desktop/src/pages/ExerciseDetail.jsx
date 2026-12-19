@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { useAuth } from '@gym/shared/auth'
 import { MUSCLE_NAMES, muscleWeights } from '@gym/shared/muscles'
-import { MUSCLES, estimate1RM, exerciseImageUrl, exerciseStats, getExercise, getExerciseHistory } from '@gym/shared'
+import { MUSCLES, estimate1RM, exerciseStats, getExercise, getExerciseHistory } from '@gym/shared'
 import { dateFmt, fmt } from '../lib'
 import LineChart from '../components/LineChart'
 import Segmented from '../components/Segmented'
@@ -57,13 +57,9 @@ export default function ExerciseDetail() {
               <div className="section-head"><h2>{t('Verloop')}</h2><Segmented label={t('Maat')} value={metric} onChange={setMetric} options={METRICS.map((m) => ({ ...m, label: t(m.label) }))} /></div>
               <LineChart points={points} unit="kg" />
             </section>
-            {ex?.media_slug && (
+            {!!ex?.instructions?.length && (
               <section className="section">
                 <div className="section-head"><h2>{t('Uitvoering')}</h2></div>
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
-                  <img src={exerciseImageUrl(ex, 0)} alt={t('Beginpositie')} className="ex-img" style={{ width: '100%', borderRadius: 8 }} onError={(e) => { e.currentTarget.style.display = 'none' }} />
-                  <img src={exerciseImageUrl(ex, 1)} alt={t('Eindpositie')} className="ex-img" style={{ width: '100%', borderRadius: 8 }} onError={(e) => { e.currentTarget.style.display = 'none' }} />
-                </div>
                 {!!ex.instructions?.length && <ol style={{ margin: 0, paddingLeft: 20, color: 'var(--muted)' }}>{ex.instructions.map((s, i) => <li key={i} style={{ padding: '4px 0' }}>{s}</li>)}</ol>}
               </section>
             )}

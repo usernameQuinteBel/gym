@@ -656,3 +656,52 @@ button.section { font: inherit; color: inherit; text-align: left; }
 .week-items { gap: 6px; }
 .week-items li { display: block; font-size: 12px; padding: 6px 8px; border-radius: 8px; background: var(--hover-soft); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .wo-sets, .wo-prev { padding-left: 22px; }
+
+/* ---------- Schema: week met oefeningen (E2) ---------- */
+.sd-progress { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+.sd-segs { display: flex; gap: 5px; }
+.sd-segs i { width: 46px; height: 6px; border-radius: 3px; background: var(--hover-soft); }
+.sd-segs i.s-done { background: var(--good); }
+.sd-segs i.s-missed { background: var(--danger); opacity: 0.45; }
+.sd-week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 10px; align-items: stretch; }
+.sd-day { position: relative; display: flex; flex-direction: column; gap: 6px; padding: 12px 8px 10px; min-height: 380px; border-radius: 18px; }
+.sd-day.st-rest { background: transparent; box-shadow: none; }
+.sd-day.st-missed { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--danger) 40%, transparent); }
+.sd-head { display: flex; justify-content: space-between; align-items: center; padding: 0 4px; }
+.sd-day:hover .day-edit { opacity: 1; }
+.sd-name { font-size: 15px; padding: 0 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.st-rest .sd-name { color: var(--faint); font-weight: 500; }
+.sd-badge { align-self: flex-start; margin: 0 4px 6px; padding: 3px 8px; border-radius: 11px; font-size: 11px; font-weight: 600; background: var(--hover-soft); color: var(--muted); }
+.sd-badge.b-done, .sd-badge.b-extra { color: var(--good); background: color-mix(in srgb, var(--good) 12%, transparent); }
+.sd-badge.b-missed { color: var(--danger); background: color-mix(in srgb, var(--danger) 12%, transparent); }
+.sd-badge.b-today { color: var(--text); background: var(--active-soft); }
+.sd-items { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.sd-items li { display: flex; flex-direction: column; gap: 2px; padding: 8px; border-radius: 10px; background: var(--hover-soft); min-width: 0; }
+.sd-items li.not { background: transparent; opacity: 0.6; }
+.sd-ex { font-size: 12px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sd-plan { font-size: 10.5px; color: var(--muted); }
+.sd-did { font-size: 11px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.sd-did b { margin-right: 5px; color: var(--muted); }
+.sd-did b.t-up { color: var(--good); }
+.sd-did b.t-down { color: var(--danger); }
+.sd-add { margin: 0 4px; padding: 10px; border: 1px dashed var(--line); border-radius: 10px; background: transparent; color: var(--faint); font: inherit; font-size: 11px; font-weight: 500; cursor: pointer; transition: background-color var(--t-fast) ease, color var(--t-fast) ease; }
+.sd-add:hover { background: var(--hover-soft); color: var(--text); }
+.sd-muscles { padding: 16px; }
+.sd-muscles .section-head { padding: 0 6px 10px; }
+.sd-boxes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.sd-box { --c: var(--muted); padding: 14px; border-radius: 14px; background: color-mix(in srgb, var(--c) 7%, transparent); }
+.sd-box.k-hit { --c: var(--good); }
+.sd-box.k-miss { --c: var(--danger); }
+.sd-box.k-near { background: var(--hover-soft); }
+.sd-box-head { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 12px; }
+.sd-box-head > div { display: flex; flex-direction: column; gap: 2px; flex: 1; }
+.sd-box-head strong { color: var(--c); font-size: 14px; }
+.sd-stripe { width: 4px; height: 32px; border-radius: 2px; background: var(--c); flex-shrink: 0; }
+.sd-count { font-size: 22px; color: var(--c); line-height: 1; }
+.sd-box ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px 12px; }
+.sd-box li { display: flex; gap: 8px; min-width: 0; }
+.sd-ic { color: var(--c); font-weight: 600; font-size: 12px; line-height: 18px; }
+.sd-box li > span:last-child { display: flex; flex-direction: column; min-width: 0; }
+.sd-box li strong { font-size: 13px; font-weight: 500; }
+.sd-box li small { font-size: 11px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 1200px) { .sd-week { grid-template-columns: repeat(4, minmax(0, 1fr)); } .sd-boxes { grid-template-columns: 1fr; } }
