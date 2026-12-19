@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import { LINUX_APPIMAGE, LINUX_DEB, LINUX_RPM, WINDOWS_DOWNLOAD, isLinuxVisitor, useTitle } from '../downloads'
 import { AppShot, ArrowIcon, LinuxIcon, WindowsIcon, useReveal } from '../components/Media'
 import { Words } from '../components/Motion'
 import { scrollToEl } from '../smooth'
 import { L } from '@gym/shared/i18n'
-import { DownloadButton } from '../components/Download'
+import { DownloadButton, OtherOsButton } from '../components/Download'
 
 const PARTS = () => [
   ['home', 'Home', L('Het 3D-lichaam kleurt per spier volgens je sets van de laatste 7 of 30 dagen. Ernaast staan je kalender, de cijfers van deze week en je laatste workout.', 'The 3D body is coloured per muscle by your sets from the last 7 or 30 days. Next to it are your calendar, this week’s numbers and your last workout.'), '/img/app-home.webp'],
@@ -36,11 +36,17 @@ export default function AppInfo() {
   useTitle(L('De app', 'The app'))
   useReveal()
   const [active, setActive] = useState('home')
-  const [os, setOs] = useState(() => (isLinuxVisitor() ? 'linux' : 'windows'))
+  const [os, setOs] = useState(() => (location.hash === '#linux' ? 'linux' : location.hash === '#windows' ? 'windows' : isLinuxVisitor() ? 'linux' : 'windows'))
+  const { hash } = useLocation()
   const refs = useRef({})
+  // #installeren, #linux of #windows: naar de installatie, met het juiste systeem gekozen
   useEffect(() => {
-    if (location.hash) { const el = document.getElementById(location.hash.slice(1)); if (el) setTimeout(() => scrollToEl(el, -90), 350) }
-  }, [])
+    if (!hash) return
+    const id = hash.slice(1)
+    if (id === 'linux' || id === 'windows') setOs(id)
+    const el = document.getElementById(id === 'linux' || id === 'windows' ? 'installeren' : id)
+    if (el) setTimeout(() => scrollToEl(el, -90), 350)
+  }, [hash])
   useEffect(() => {
     const io = new IntersectionObserver((es) => es.forEach((e) => e.isIntersecting && setActive(e.target.id)), { rootMargin: '-40% 0px -55% 0px' })
     Object.values(refs.current).forEach((el) => el && io.observe(el))
@@ -54,6 +60,7 @@ export default function AppInfo() {
         <p className="lead">{L('Gym draait op je pc. Je workouts komen uit Hevy, en de app rekent uit wat ze met elke spier doen.', 'Gym runs on your PC. Your workouts come from Hevy, and the app works out what they do to every muscle.')}</p>
         <div className="actions">
           <DownloadButton />
+          <OtherOsButton />
           <a className="btn btn-ghost btn-big" href="#installeren" onClick={(e) => { e.preventDefault(); scrollToEl(document.getElementById('installeren'), -90) }}>{L('Installeren', 'Install')} <ArrowIcon /></a>
         </div>
       </header>

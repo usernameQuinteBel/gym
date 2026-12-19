@@ -6,7 +6,7 @@ import HevyLink from '../components/HevyLink'
 import { WINDOWS_DOWNLOAD, useTitle } from '../downloads'
 import { ArrowIcon, WindowsIcon, useReveal } from '../components/Media'
 import { L } from '@gym/shared/i18n'
-import { DownloadButton } from '../components/Download'
+import { DownloadButton, OtherOsButton } from '../components/Download'
 
 export default function Account() {
   useTitle('Account')
@@ -60,7 +60,7 @@ export default function Account() {
 
         <section className="acc-card dark reveal" style={{ '--d': '160ms' }}>
           <h2>{L('De app', 'The app')}</h2>
-          <DownloadButton className="btn btn-big btn-invert" />
+          <div className="actions"><DownloadButton className="btn btn-big btn-invert" /><OtherOsButton className="btn btn-big btn-invert-ghost" /></div>
         </section>
       </div>
     </>

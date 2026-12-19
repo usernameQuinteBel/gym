@@ -5,7 +5,7 @@ import { AppVideo, ArrowIcon, WindowsIcon, themed, useDark, useReveal } from '..
 import { CountUp, Tilt, Words, useScrollVars } from '../components/Motion'
 import { Showcase, Story } from '../components/Story'
 import { L } from '@gym/shared/i18n'
-import { DownloadButton } from '../components/Download'
+import { DownloadButton, OtherOsButton } from '../components/Download'
 
 const STORY = () => [
   {
@@ -80,6 +80,7 @@ export default function Home() {
           <p className="lead">{L('Je logt in Hevy op je gsm. Gym toont op een 3D-lichaam welke spieren je genoeg traint en welke achterblijven.', 'You log in Hevy on your phone. Gym shows on a 3D body which muscles you train enough and which ones lag behind.')}</p>
           <div className="actions">
             <DownloadButton />
+            <OtherOsButton />
             <Link className="btn btn-ghost btn-big" to="/app">{L('Zo werkt het', 'How it works')} <ArrowIcon /></Link>
           </div>
         </div>
@@ -150,6 +151,7 @@ export default function Home() {
         </div>
         <div className="actions">
           <DownloadButton />
+            <OtherOsButton />
           <Link className="btn btn-ghost btn-big" to="/registreren">{L('Account maken', 'Create account')}</Link>
         </div>
       </section>

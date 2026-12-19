@@ -1,5 +1,6 @@
 import { L } from '@gym/shared/i18n'
 import { LINUX_APPIMAGE, LINUX_DEB, LINUX_RPM, WINDOWS_DOWNLOAD, isLinuxVisitor } from '../downloads'
+import { Link } from 'react-router-dom'
 import { LinuxIcon, WindowsIcon } from './Media'
 
 // Downloadknop voor het systeem van de bezoeker
@@ -25,4 +26,11 @@ export function OtherDownloads({ className = 'other-dl' }) {
       )}
     </p>
   )
+}
+
+// Knop voor het andere systeem: op Windows naar de Linux-downloads, op Linux naar Windows
+export function OtherOsButton({ className = 'btn btn-ghost btn-big' }) {
+  return isLinuxVisitor()
+    ? <a className={className} href={WINDOWS_DOWNLOAD}><WindowsIcon /> Windows</a>
+    : <Link className={className} to="/app#linux"><LinuxIcon /> Linux</Link>
 }
