@@ -541,3 +541,10 @@ button.section { font: inherit; color: inherit; text-align: left; }
 .wv-strength .growth-track { grid-area: track; }
 .wv-strength .growth-value { grid-area: value; align-self: start; }
 .wv-strength .growth-row + .growth-row { border-top: 1px solid var(--line); border-radius: 0; }
+/* Linker- en rechterkolom eindigen op dezelfde hoogte */
+.wv-grid { align-items: stretch; }
+.wv-strength { display: flex; flex-direction: column; }
+.wv-side { height: 100%; }
+.wv-workouts { flex: 1; grid-auto-rows: 1fr; align-content: stretch; }
+.wv-workouts .wk { height: 100%; box-sizing: border-box; }
+.wv-workouts { gap: 20px; }
