@@ -349,4 +349,6 @@ export default {
   "Beste set: {w} × {r}": "Best set: {w} × {r}",
   "Deed je eerder": "You did this before",
   "Rest van {g}": "Rest of {g}",
+  "vorige keer {w} × {r}": "last time {w} × {r}",
+  "eerste keer": "first time",
 }
