@@ -5,6 +5,7 @@ import { dateFmt, exerciseSummary, fmt, useTraining } from '../lib'
 import BarChart from '../components/BarChart'
 import Segmented from '../components/Segmented'
 import Info from '../components/Info'
+import WeekReview from '../components/WeekReview'
 import { t } from '@gym/shared/i18n'
 
 const PERIODS = [
@@ -44,6 +45,8 @@ export default function Growth() {
 
       {error && <p className="error">{error}</p>}
       {!data && !error && <div className="loading"><div className="spinner" /></div>}
+
+      {data && <WeekReview sessions={sessions} />}
 
       {data && (
         <div className="grid-2 growth-grid">

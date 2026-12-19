@@ -17,7 +17,8 @@
     "./accent": "./src/accent.js",
     "./hevy": "./src/hevy.js",
     "./routine": "./src/routine.js",
-    "./i18n": "./src/i18n.js"
+    "./i18n": "./src/i18n.js",
+    "./week": "./src/week.js"
   },
   "peerDependencies": {
     "react": "*",

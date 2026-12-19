@@ -91,16 +91,61 @@ Deno.serve(async (req) => {
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) return json({ error: 'Niet ingelogd' }, 401)
 
-  let body: { lang?: string; message?: string; image_path?: string | null; context?: string; mode?: string; note?: string; previous?: { good?: string; improve?: string; date?: string } }
+  let body: { lang?: string; week?: string; message?: string; image_path?: string | null; context?: string; mode?: string; note?: string; previous?: { good?: string; improve?: string; date?: string } }
   try { body = await req.json() } catch { return json({ error: 'Ongeldige aanvraag' }, 400) }
-  const message = (body.message ?? '').trim().slice(0, 2000)
-  const imagePath = body.image_path || null
   const context = (body.context ?? '').slice(0, 6000)
-  if (!message && !imagePath) return json({ error: 'Leeg bericht' }, 400)
-  if (imagePath && !imagePath.startsWith(`${user.id}/`)) return json({ error: 'Foto hoort niet bij jou' }, 403)
-
   // Engels gekozen in de app: antwoorden in het Engels
   const LANG = body.lang === 'en' ? '\n\nIMPORTANT: the user chose English. Write every answer, and every value in your JSON output, in English.' : ''
+
+  // Weekbeoordeling voor de Groei-pagina
+  if (body.mode === 'week') {
+    const week = (body.week ?? '').slice(0, 12000)
+    if (!week) return json({ error: 'Geen weekgegevens' }, 400)
+    const prompt = [
+      'Beoordeel deze trainingsweek. Kijk naar het aantal werksets per spier (10 tot 20 per week is goed voor groei, onder 6 is te weinig) en per workout of de gebruiker sterker werd dan de vorige keer.',
+      'Geef:',
+      '- summary: één of twee zinnen over de week als geheel, met cijfers.',
+      '- good: 2 tot 4 korte punten over wat goed ging (spieren die genoeg sets kregen, oefeningen waarin hij sterker werd). Elk punt op een nieuwe regel, beginnend met "- ".',
+      '- improve: 2 tot 4 korte, concrete werkpunten (welke spier te weinig sets kreeg en in welke workout je een oefening of sets toevoegt, of een oefening die achteruitging). Elk punt op een nieuwe regel, beginnend met "- ".',
+      '- workouts: per workout één zin met een oordeel en één concreet advies voor de volgende keer, met de naam precies zoals in de data.',
+      'Is de week nog bezig, beoordeel dan wat er al gedaan is en zeg wat er de rest van de week nog kan.',
+      '',
+      week,
+    ].join('\n')
+    const r = await gemini(apiKey, {
+      system_instruction: { parts: [{ text: `${SYSTEM}${LANG}\n\nTrainingsdata:\n${context || 'geen data meegegeven'}` }] },
+      contents: [{ role: 'user', parts: [{ text: prompt }] }],
+      generationConfig: {
+        maxOutputTokens: 4096,
+        responseMimeType: 'application/json',
+        responseSchema: {
+          type: 'OBJECT',
+          properties: {
+            summary: { type: 'STRING' }, good: { type: 'STRING' }, improve: { type: 'STRING' },
+            workouts: { type: 'ARRAY', items: { type: 'OBJECT', properties: { name: { type: 'STRING' }, note: { type: 'STRING' } }, required: ['name', 'note'] } },
+          },
+          required: ['summary', 'good', 'improve', 'workouts'],
+        },
+      },
+    })
+    if (!r.ok) { const e = geminiError(r); return json({ error: e.error }, e.status) }
+    try {
+      const out = JSON.parse(textOf(r.body).replace(/^```(?:json)?\s*|\s*```$/g, ''))
+      return json({
+        summary: String(out.summary ?? '').slice(0, 600),
+        good: String(out.good ?? '').slice(0, 1200),
+        improve: String(out.improve ?? '').slice(0, 1200),
+        workouts: (Array.isArray(out.workouts) ? out.workouts : []).slice(0, 14).map((w: { name?: string; note?: string }) => ({ name: String(w.name ?? '').slice(0, 80), note: String(w.note ?? '').slice(0, 400) })),
+      })
+    } catch {
+      return json({ error: 'Gemini gaf geen bruikbare beoordeling. Probeer opnieuw.' }, 502)
+    }
+  }
+
+  const message = (body.message ?? '').trim().slice(0, 2000)
+  const imagePath = body.image_path || null
+  if (!message && !imagePath) return json({ error: 'Leeg bericht' }, 400)
+  if (imagePath && !imagePath.startsWith(`${user.id}/`)) return json({ error: 'Foto hoort niet bij jou' }, 403)
 
   if (body.mode === 'assess') {
     if (!imagePath) return json({ error: 'Geen foto' }, 400)
