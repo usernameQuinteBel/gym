@@ -2,7 +2,7 @@
 import { supabase } from './supabase.js'
 
 const check = ({ data, error }) => { if (error) throw error; return data }
-const FIELDS = 'id, username, display_name, avatar_url, share_training, share_photos'
+const FIELDS = 'id, username, display_name, avatar_url, share_training, share_photos, share_body'
 
 export const friendName = (p) => p?.display_name || p?.username || ''
 
@@ -50,4 +50,13 @@ export async function acceptFriendRequest(id) {
 // Weigeren, intrekken of ontvrienden
 export async function removeFriendship(id) {
   check(await supabase.from('friendships').delete().eq('id', id))
+}
+
+// Lengte en gewicht (eigen tabel: alleen jij, of vrienden als je het deelt)
+export async function getBody(userId) {
+  return check(await supabase.from('profile_body').select('height_cm, body_weight_kg').eq('user_id', userId).maybeSingle())
+}
+
+export async function saveBody(userId, fields) {
+  check(await supabase.from('profile_body').upsert({ user_id: userId, ...fields, updated_at: new Date().toISOString() }))
 }

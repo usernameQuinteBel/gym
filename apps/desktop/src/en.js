@@ -290,4 +290,13 @@ export default {
   "Al je sets zonder opwarmsets, per week. Gemiddeld {n} per week. Kies een spiergroep om alleen die te zien.": "All your sets without warm-ups, per week. On average {n} per week. Pick a muscle group to see only that one.",
   "Overzicht": "Overview",
   "Onderdelen": "Sections",
+  "Vul een geldig getal in.": "Enter a valid number.",
+  "Lengte": "Height",
+  "In cm. Vrienden zien dit alleen als je het deelt.": "In cm. Friends only see this if you share it.",
+  "Gewicht": "Weight",
+  "In kg": "In kg",
+  "Lengte en gewicht delen": "Share height and weight",
+  "Met je vrienden": "With your friends",
+  "Lengte en gewicht": "Height and weight",
+  "Vul ze in bij Instellingen, Account": "Fill them in under Settings, Account",
 }

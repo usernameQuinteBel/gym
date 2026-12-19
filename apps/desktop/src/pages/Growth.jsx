@@ -17,7 +17,7 @@ const PERIODS = [
 const sign = (n) => (n > 0 ? '+' : '')
 
 // Groei van jezelf, of van een vriend (userId + friend) zonder coach
-export default function Growth({ userId, friend, title, back, after }) {
+export default function Growth({ userId, friend, title, subtitle, back, after }) {
   const [days, setDays] = useState(84)
   const [muscle, setMuscle] = useState(null)
   const [tab, setTab] = useState('overzicht')
@@ -52,7 +52,7 @@ export default function Growth({ userId, friend, title, back, after }) {
     <div className="page growth-page">
       {back}
       <header className="page-head">
-        <div><h1>{title ?? t('Groei')}</h1></div>
+        <div><h1>{title ?? t('Groei')}</h1>{subtitle && <p className="muted">{subtitle}</p>}</div>
         <Segmented label={t('Periode')} value={days} onChange={setDays} options={PERIODS.map((p) => ({ ...p, label: t(p.label) }))} />
       </header>
 

@@ -136,6 +136,10 @@ export default function Friends() {
                 <div><strong>{t("Voortgangsfoto's")}</strong><span className="muted small">{t('Je foto’s met de notities erbij')}</span></div>
                 <Switch label={t("Voortgangsfoto's")} checked={!!profile.share_photos} onChange={(v) => share({ share_photos: v })} />
               </div>
+              <div className="set-row">
+                <div><strong>{t('Lengte en gewicht')}</strong><span className="muted small">{t('Vul ze in bij Instellingen, Account')}</span></div>
+                <Switch label={t('Lengte en gewicht')} checked={!!profile.share_body} onChange={(v) => share({ share_body: v })} />
+              </div>
             </>
           )}
         </aside>

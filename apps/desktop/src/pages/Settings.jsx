@@ -9,6 +9,7 @@ import { getGlassWindow, isLinux, setGlassWindow } from '../native'
 import { hasImportKey, hevyShortcutUrl, importHevyFile, newImportKey } from '@gym/shared/hevy'
 import Info from '../components/Info'
 import Switch from '../components/Switch'
+import { getBody, saveBody } from '@gym/shared/friends'
 import { locale, t, getLang, setLang } from '@gym/shared/i18n'
 
 const CATS = [
@@ -41,6 +42,19 @@ export default function Settings() {
   }
 
   useEffect(() => { setDrink(profile?.drink_name ?? 'Yanga') }, [profile?.drink_name])
+  const [body, setBody] = useState({ height_cm: '', body_weight_kg: '' })
+  const bodySaved = useRef({})
+  useEffect(() => {
+    getBody(user.id).then((b) => { const v = { height_cm: b?.height_cm ?? '', body_weight_kg: b?.body_weight_kg ?? '' }; bodySaved.current = v; setBody(v) }).catch(() => {})
+  }, [user.id])
+  const saveBodyField = (k) => {
+    const raw = String(body[k]).replace(',', '.').trim()
+    const n = raw === '' ? null : Number(raw)
+    if (n !== null && !(n > 0 && n < 400)) { setError(t('Vul een geldig getal in.')); return }
+    if (String(bodySaved.current[k] ?? '') === String(n ?? '')) return
+    setError('')
+    saveBody(user.id, { [k]: n }).then(() => { bodySaved.current = { ...bodySaved.current, [k]: n ?? '' } }).catch((e) => setError(e.message))
+  }
 
   async function save(changes) {
     setError('')
@@ -147,6 +161,13 @@ export default function Settings() {
             <>
               {row('Gebruikersnaam', null, <span className="muted">{profile.username}</span>)}
               {row('E-mail', null, <span className="muted">{user?.email}</span>)}
+              {row('Lengte', 'In cm. Vrienden zien dit alleen als je het deelt.',
+                <input className="input small-input" inputMode="decimal" value={body.height_cm} placeholder="180" aria-label={t('Lengte')}
+                  onChange={(e) => setBody({ ...body, height_cm: e.target.value })} onBlur={() => saveBodyField('height_cm')} />)}
+              {row('Gewicht', 'In kg',
+                <input className="input small-input" inputMode="decimal" value={body.body_weight_kg} placeholder="75" aria-label={t('Gewicht')}
+                  onChange={(e) => setBody({ ...body, body_weight_kg: e.target.value })} onBlur={() => saveBodyField('body_weight_kg')} />)}
+              {row('Lengte en gewicht delen', 'Met je vrienden', <Switch label={t('Lengte en gewicht delen')} checked={!!profile.share_body} onChange={(v) => set({ share_body: v })} />)}
               {row('Afmelden', null, <button type="button" className="btn" onClick={signOut}>{t('Log uit')}</button>)}
               <p className="viewer-credit">
                 {t('3D-model')}: <a href="https://github.com/LluisV/Z-Anatomy" target="_blank" rel="noreferrer">Z-Anatomy</a>, CC BY-SA 4.0, {t('en')} <a href="https://dbarchive.biosciencedbc.jp/en/bodyparts3d/" target="_blank" rel="noreferrer">BodyParts3D</a>, © The Database Center for Life Science, CC BY-SA 2.1 Japan, {t('vereenvoudigd en per spiergroep samengevoegd.')}

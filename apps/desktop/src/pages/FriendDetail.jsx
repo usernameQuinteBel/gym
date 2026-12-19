@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
 import { useParams } from 'react-router-dom'
 import { useAuth } from '@gym/shared/auth'
-import { friendName, getFriendProfile, listFriendships } from '@gym/shared/friends'
+import { friendName, getBody, getFriendProfile, listFriendships } from '@gym/shared/friends'
+import { fmt } from '../lib'
 import { listProgressPhotos, progressPhotoUrl } from '@gym/shared/coach'
 import { dateFormat, t } from '@gym/shared/i18n'
 import BackLink from '../components/BackLink'
@@ -25,14 +26,16 @@ export default function FriendDetail() {
   const { user } = useAuth()
   const [state, setState] = useState({ loading: true })
   const [photos, setPhotos] = useState(null)
+  const [body, setBody] = useState(null)
 
   useEffect(() => {
     let alive = true
-    setState({ loading: true }); setPhotos(null)
+    setState({ loading: true }); setPhotos(null); setBody(null)
     Promise.all([getFriendProfile(id), listFriendships(user.id)]).then(([p, list]) => {
       if (!alive) return
       const friends = list.byUser.get(id)?.kind === 'friends'
       setState({ p, friends })
+      if (friends && p?.share_body) getBody(id).then((b) => alive && setBody(b)).catch(() => {})
       if (friends && p?.share_photos) listProgressPhotos(id).then((x) => alive && setPhotos(x.slice(0, 12))).catch(() => alive && setPhotos([]))
     }).catch((e) => alive && setState({ error: e.message }))
     return () => { alive = false }
@@ -67,5 +70,6 @@ export default function FriendDetail() {
     </section>
   )
 
-  return <Growth userId={id} friend={p} title={name} back={<BackLink fallback="/vrienden" />} after={photoSection} />
+  const sub = [body?.height_cm && `${fmt(body.height_cm, 0)} cm`, body?.body_weight_kg && `${fmt(body.body_weight_kg, 1)} kg`].filter(Boolean).join(' · ')
+  return <Growth userId={id} friend={p} title={name} subtitle={sub || null} back={<BackLink fallback="/vrienden" />} after={photoSection} />
 }
