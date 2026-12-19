@@ -30,8 +30,15 @@
   "bundle": {
     "active": true,
     "targets": [
-      "nsis"
+      "nsis",
+      "appimage",
+      "deb"
     ],
+    "shortDescription": "Zie wat je training met elke spier doet",
+    "category": "HealthAndFitness",
+    "linux": {
+      "deb": { "depends": [] }
+    },
     "icon": [
       "icons/32x32.png",
       "icons/128x128.png",

@@ -3,7 +3,11 @@
 
 const KEY = 'glassWindow'
 
+// Doorschijnend (vervaagd) venster bestaat alleen op Windows
+export const isLinux = /Linux/i.test(navigator.userAgent) && !/Android/i.test(navigator.userAgent)
+
 export function getGlassWindow() {
+  if (isLinux) return false
   try { return localStorage.getItem(KEY) === '1' } catch { return false }
 }
 
@@ -24,6 +28,7 @@ export async function setupNativeWindow() {
   if (!('__TAURI_INTERNALS__' in window)) return
   const root = document.documentElement
   root.classList.add('native')
+  if (isLinux) root.classList.add('native-linux')
   const { getCurrentWindow } = await import('@tauri-apps/api/window')
   const win = getCurrentWindow()
   let last = null
@@ -35,8 +40,10 @@ export async function setupNativeWindow() {
     last = key
     root.classList.toggle('native-glass', glass)
     try {
-      if (glass) await win.setEffects({ effects: ['blur'], color: [0, 0, 0, 0] })
-      else await win.clearEffects()
+      if (!isLinux) {
+        if (glass) await win.setEffects({ effects: ['blur'], color: [0, 0, 0, 0] })
+        else await win.clearEffects()
+      }
       await win.setTheme(theme)
     } catch (e) {
       console.warn('Venster-effect niet gezet', e)

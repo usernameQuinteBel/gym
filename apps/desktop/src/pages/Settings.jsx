@@ -5,7 +5,7 @@ import { clearCoachMessages } from '@gym/shared/coach'
 import GoalEditor from '@gym/shared/goal'
 import Segmented from '../components/Segmented'
 import { accentColor, applyAccent } from '@gym/shared/accent'
-import { getGlassWindow, setGlassWindow } from '../native'
+import { getGlassWindow, isLinux, setGlassWindow } from '../native'
 import { hasImportKey, hevyShortcutUrl, importHevyFile, newImportKey } from '@gym/shared/hevy'
 import Info from '../components/Info'
 import { locale, t, getLang, setLang } from '@gym/shared/i18n'
@@ -94,7 +94,7 @@ export default function Settings() {
                     <input type="color" value={accent ?? '#7c5cff'} aria-label={t('Accentkleur kiezen')} onChange={(e) => pickAccent(e.target.value)} />
                   </label>
                 </div>)}
-              {native && row('Doorschijnend venster', 'Windows vervaagt je bureaublad achter de app',
+              {native && !isLinux && row('Doorschijnend venster', 'Windows vervaagt je bureaublad achter de app',
                 <Switch label={t('Doorschijnend venster')} checked={glass} onChange={(v) => { setGlass(v); setGlassWindow(v) }} />)}
             </>
           )}

@@ -1,6 +1,9 @@
-# Bouwt de Windows-app (Tauri) en zet de installer als GitHub-release.
-# Vaste downloadlink: https://github.com/usernameQuinteBel/gym/releases/latest/download/Gym-Windows-setup.exe
-name: Windows-app
+# Bouwt de pc-app (Tauri) voor Windows en Linux en zet alles in één GitHub-release.
+# Vaste downloadlinks (altijd de nieuwste build):
+#   https://github.com/usernameQuinteBel/gym/releases/latest/download/Gym-Windows-setup.exe
+#   https://github.com/usernameQuinteBel/gym/releases/latest/download/Gym-Linux.AppImage
+#   https://github.com/usernameQuinteBel/gym/releases/latest/download/Gym-Linux.deb
+name: Pc-app
 
 on:
   push:
@@ -15,46 +18,75 @@ permissions:
   contents: write
 
 concurrency:
-  group: windows-app
+  group: desktop-app
   cancel-in-progress: true
 
+env:
+  # Publieke waarden (beveiligd via RLS in Supabase), nodig tijdens de build
+  VITE_SUPABASE_URL: https://xpkynswqnxibbdgtowbw.supabase.co
+  VITE_SUPABASE_PUBLISHABLE_KEY: sb_publishable_aPyqR18YfXjb1Z2B3e5uLg_TE8-ra15
+
 jobs:
-  build:
+  windows:
     runs-on: windows-latest
-    env:
-      # Publieke waarden (beveiligd via RLS in Supabase), nodig tijdens de build
-      VITE_SUPABASE_URL: https://xpkynswqnxibbdgtowbw.supabase.co
-      VITE_SUPABASE_PUBLISHABLE_KEY: sb_publishable_aPyqR18YfXjb1Z2B3e5uLg_TE8-ra15
     steps:
       - uses: actions/checkout@v4
-
       - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-
+        with: { node-version: 22, cache: npm }
       - uses: dtolnay/rust-toolchain@stable
-
       - uses: Swatinem/rust-cache@v2
-        with:
-          workspaces: apps/desktop/src-tauri
-
+        with: { workspaces: apps/desktop/src-tauri }
       - run: npm ci
-
       - name: Build
         working-directory: apps/desktop
         run: npx tauri build --bundles nsis
-
       - name: Installer met vaste naam
         shell: pwsh
         run: |
           $exe = Get-ChildItem apps/desktop/src-tauri/target/release/bundle/nsis/*-setup.exe | Select-Object -First 1
           Copy-Item $exe.FullName Gym-Windows-setup.exe
+      - uses: actions/upload-artifact@v4
+        with: { name: windows, path: Gym-Windows-setup.exe }
 
+  linux:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Systeembibliotheken voor Tauri
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf libssl-dev build-essential file
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with: { workspaces: apps/desktop/src-tauri }
+      - run: npm ci
+      - name: Build
+        working-directory: apps/desktop
+        run: npx tauri build --bundles appimage,deb
+      - name: Bestanden met vaste naam
+        run: |
+          cp apps/desktop/src-tauri/target/release/bundle/appimage/*.AppImage Gym-Linux.AppImage
+          cp apps/desktop/src-tauri/target/release/bundle/deb/*.deb Gym-Linux.deb
+      - uses: actions/upload-artifact@v4
+        with: { name: linux, path: "Gym-Linux.*" }
+
+  release:
+    needs: [windows, linux]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { merge-multiple: true }
       - uses: softprops/action-gh-release@v2
         with:
           tag_name: desktop-v${{ github.run_number }}
-          name: Gym voor Windows (build ${{ github.run_number }})
-          body: Installer voor de pc-app. Download Gym-Windows-setup.exe en voer het uit.
-          files: Gym-Windows-setup.exe
+          name: Gym voor Windows en Linux (build ${{ github.run_number }})
+          body: |
+            Windows: download Gym-Windows-setup.exe en voer het uit.
+            Linux: Gym-Linux.AppImage (uitvoerbaar maken en openen) of Gym-Linux.deb (Ubuntu, Debian, Mint).
+          files: |
+            Gym-Windows-setup.exe
+            Gym-Linux.AppImage
+            Gym-Linux.deb
           make_latest: true
