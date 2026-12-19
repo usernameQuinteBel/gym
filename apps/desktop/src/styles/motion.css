@@ -96,9 +96,9 @@
 }
 
 /* Hovers: doorschijnend, zonder glanslaag, overal hetzelfde */
-:root { --hover-soft: rgba(24, 26, 40, 0.05); --active-soft: rgba(24, 26, 40, 0.085); }
-:root[data-theme='dark'] { --hover-soft: rgba(255, 255, 255, 0.06); --active-soft: rgba(255, 255, 255, 0.1); }
-@media (prefers-color-scheme: dark) { :root:not([data-theme='light']) { --hover-soft: rgba(255, 255, 255, 0.06); --active-soft: rgba(255, 255, 255, 0.1); } }
+:root { --hover-soft: rgba(24, 26, 40, 0.045); --active-soft: rgba(24, 26, 40, 0.1); }
+:root[data-theme='dark'] { --hover-soft: rgba(255, 255, 255, 0.05); --active-soft: rgba(255, 255, 255, 0.11); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme='light']) { --hover-soft: rgba(255, 255, 255, 0.05); --active-soft: rgba(255, 255, 255, 0.11); } }
 .nav-hover { background: var(--hover-soft); box-shadow: none; }
 .nav-hover.jump { transition: opacity var(--t-fast) ease; }
 .nav-pill { background: var(--active-soft); box-shadow: none; }
@@ -107,3 +107,40 @@
 .bare-text:hover, .check:hover, .day-pick:hover, .info-btn:hover, .titlebar-buttons button:hover { background: var(--hover-soft); box-shadow: none; }
 .list-item.selected, .cat-item.selected, .growth-row.selected, .rows li.selected { background: var(--active-soft); box-shadow: none; }
 .titlebar-buttons button.close:hover { background: #C42B1C; color: #fff; }
+
+/* ---------- Eén hoversysteem (laatste regels, gaan voor alles hierboven) ----------
+   Kaarten: 2px omhoog met een zachte schaduw, geen glanslaag of grijze vlek.
+   Rijen en kleine knoppen: een doorschijnende tint bovenop hun eigen kleur.
+   Geselecteerd blijft geselecteerd, ook als je erover hovert. */
+.hoverable:hover, .template:hover, .card-link:hover, .ex-card:hover, .week-col:hover, .sugg:hover, .tpl:hover {
+  transform: translateY(-2px); box-shadow: var(--hover-shadow); background: var(--glass-strong);
+}
+.photo-thumb:hover { transform: translateY(-2px); }
+.week-col.selected, .week-col.selected:hover { box-shadow: var(--hover-shadow), 0 0 0 1.5px var(--accent); }
+.tpl.on, .tpl.on:hover { box-shadow: 0 0 0 1.5px var(--accent), var(--hover-shadow); }
+.week-col.rest:hover { background: var(--glass-strong); }
+.sugg:hover { background: var(--hover-soft); box-shadow: none; transform: none; }
+.tpl { transition: transform var(--t) var(--ease), box-shadow var(--t) var(--ease); }
+
+/* tint bovenop de eigen achtergrond, zodat knoppen en chips niet van kleur verspringen */
+.btn:not(.btn-primary):not(.btn-danger):hover:not(:disabled), .chip:not(.on):hover, .input:hover:not(:focus), .split-day-name:hover,
+.segmented button:not(.selected):hover {
+  background-image: linear-gradient(var(--hover-soft), var(--hover-soft));
+}
+.btn:not(.btn-primary):not(.btn-danger):hover:not(:disabled), .chip:not(.on):hover { background-color: var(--glass-strong); }
+.btn-plain:hover:not(:disabled) { background-color: transparent !important; }
+.input:hover:not(:focus) { background-color: var(--glass-strong); }
+.chip.on:hover { filter: brightness(1.08); }
+.btn-primary:hover:not(:disabled) { filter: brightness(1.12); box-shadow: 0 6px 18px -8px rgba(0, 0, 0, 0.35); }
+.btn:disabled { cursor: default; transform: none !important; box-shadow: none !important; }
+.btn.icon:hover:not(:disabled) { transform: none; }
+
+/* geselecteerde rijen houden hun kleur bij hover */
+.list-item.selected:hover, .cat-item.selected:hover, .growth-row.selected:hover, .rows li.selected:hover { background: var(--active-soft); }
+.muscle-row.active:hover { background: var(--active-soft); }
+
+/* lege kalenderdagen reageren niet, getrainde dagen wel en allemaal hetzelfde */
+.calendar-day.trained { transition: transform var(--t-fast) var(--ease), filter var(--t-fast) ease; }
+.calendar-day.trained:hover { opacity: 1; filter: brightness(1.15); transform: scale(1.08); }
+
+.list-item.selected, .cat-item.selected, .growth-row.selected { font-weight: 600; }

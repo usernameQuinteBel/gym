@@ -154,7 +154,6 @@ export default function Schema() {
                     <div className="tpl-head">
                       <strong>{r.name}</strong>
                       <span className="muted small">{r.count}× · {r.days.map((n, d) => (n ? SHORT()[d] : null)).filter(Boolean).join(', ')}</span>
-                      <span className="tpl-grip" aria-hidden="true">⋮⋮</span>
                     </div>
                     <ol className="tpl-list">
                       {r.exercises.map((e) => (
