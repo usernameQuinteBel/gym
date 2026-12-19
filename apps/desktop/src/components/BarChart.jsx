@@ -1,13 +1,13 @@
 import { useState } from 'react'
 import { dateFormat, locale, t } from '@gym/shared/i18n'
 
-const W = 640
-const H = 200
 const PAD = { top: 8, right: 0, bottom: 24, left: 32 }
 const weekFmt = dateFormat({ day: 'numeric', month: 'short' })
 
 // Eén reeks staven per week. Wijs een staaf aan voor de exacte waarde.
-export default function BarChart({ data, valueLabel = 'sets' }) {
+export default function BarChart({ data, valueLabel = 'sets', height = 200, width = 640 }) {
+  const H = height
+  const W = width
   const [active, setActive] = useState(null)
   const max = Math.max(4, ...data.map((d) => d.value))
   const step = max <= 8 ? 2 : max <= 20 ? 5 : 10

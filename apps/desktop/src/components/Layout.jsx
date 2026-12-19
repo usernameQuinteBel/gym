@@ -3,7 +3,7 @@ import { applyAccent } from '@gym/shared/accent'
 import { NavLink, Navigate, Outlet, useLocation } from 'react-router-dom'
 import { useAuth } from '@gym/shared/auth'
 import LangSwitch from './LangSwitch'
-import { BodyIcon, ChatIcon, PhotoIcon, GrowthIcon, HistoryIcon, OverviewIcon, SchemaIcon, SettingsIcon } from './Icons'
+import { BodyIcon, ChatIcon, FriendsIcon, PhotoIcon, GrowthIcon, HistoryIcon, OverviewIcon, SchemaIcon, SettingsIcon } from './Icons'
 import { t } from '@gym/shared/i18n'
 
 const NAV = [
@@ -14,6 +14,7 @@ const NAV = [
   { to: '/workouts', label: 'Workouts', Icon: HistoryIcon },
   { to: '/fotos', label: "Foto's", Icon: PhotoIcon },
   { to: '/coach', label: 'Coach', Icon: ChatIcon },
+  { to: '/vrienden', label: 'Vrienden', Icon: FriendsIcon },
 ]
 
 // Positie van een link binnen de zijbalk, voor de glijdende markeringen

@@ -15,7 +15,12 @@ const TREND = { up: '↑', down: '↓', same: '=', new: '•' }
 // Lijstjes van de coach ("- punt") als losse regels
 const points = (txt) => (txt ?? '').split('\n').map((l) => l.replace(/^\s*[-•]\s*/, '').trim()).filter(Boolean)
 
-export default function WeekReview({ sessions }) {
+function Chip({ m, cls, link }) {
+  const inner = <>{m.name}<b>{fmt(m.sets, 1)}</b></>
+  return link ? <Link to={`/spieren/${m.id}`} className={'mchip ' + cls}>{inner}</Link> : <span className={'mchip static ' + cls}>{inner}</span>
+}
+
+export default function WeekReview({ sessions, readOnly = false }) {
   const { user, profile } = useAuth()
   const [offset, setOffset] = useState(0)
   const [review, setReview] = useState(undefined)
@@ -40,6 +45,7 @@ export default function WeekReview({ sessions }) {
   useEffect(() => {
     let alive = true
     setReview(undefined); setError('')
+    if (readOnly) return
     getWeekReview(user.id, weekStart).then((r) => {
       if (!alive) return
       setReview(r ?? null)
@@ -58,7 +64,7 @@ export default function WeekReview({ sessions }) {
   return (
     <section className="week-review">
       <div className="section-head week-head">
-        <h2>{t('Je week')} <Info>{t('Goed getraind: minstens 10 werksets in de week. Te weinig: minder dan 6. Per workout zie je per oefening of je beste set zwaarder (↑), gelijk (=) of lichter (↓) was dan de vorige keer.')}</Info></h2>
+        <h2>{readOnly ? t('Week') : t('Je week')} <Info>{t('Goed getraind: minstens 10 werksets in de week. Te weinig: minder dan 6. Per workout zie je per oefening of je beste set zwaarder (↑), gelijk (=) of lichter (↓) was dan de vorige keer.')}</Info></h2>
         <div className="week-step">
           <button type="button" className="btn btn-plain icon" aria-label={t('Vorige week')} disabled={offset >= maxIdx} onClick={() => setOffset(offset + 1)}>‹</button>
           <span>{label}</span>
@@ -74,16 +80,16 @@ export default function WeekReview({ sessions }) {
             <div className="section card-tight">
               <span className="kpi-label">{t('Goed getraind')}</span>
               {good.length ? (
-                <div className="mchips">{good.map((m) => <Link key={m.id} to={`/spieren/${m.id}`} className="mchip good">{m.name}<b>{fmt(m.sets, 1)}</b></Link>)}</div>
+                <div className="mchips">{good.map((m) => <Chip key={m.id} m={m} cls="good" link={!readOnly} />)}</div>
               ) : <p className="muted small">{t('Nog geen spier met 10 werksets.')}</p>}
             </div>
             <div className="section card-tight">
               <span className="kpi-label">{rep.done ? t('Te weinig') : t('Nog te weinig')}</span>
-              <div className="mchips">{low.slice(0, 12).map((m) => <Link key={m.id} to={`/spieren/${m.id}`} className={'mchip ' + m.status}>{m.name}<b>{fmt(m.sets, 1)}</b></Link>)}</div>
+              <div className="mchips">{low.slice(0, 12).map((m) => <Chip key={m.id} m={m} cls={m.status} link={!readOnly} />)}</div>
             </div>
           </div>
 
-          <div className="section card-tight coach-week">
+          {!readOnly && <div className="section card-tight coach-week">
             <div className="coach-week-head">
               <span className="kpi-label">{t('Beoordeling van de coach')}</span>
               <button type="button" className="btn btn-plain" onClick={run} disabled={busy}>
@@ -104,7 +110,7 @@ export default function WeekReview({ sessions }) {
               </div>
             )}
             {review === null && !busy && !error && <p className="muted small">{t('De coach kijkt naar je sets per spier en of je sterker werd, en zegt wat je volgende week anders doet.')}</p>}
-          </div>
+          </div>}
 
           <div className="week-workouts">
             {rep.workouts.map((w) => (

@@ -8,17 +8,18 @@ export const fmt = (n, d = 0) => Number(n || 0).toLocaleString(locale(), { maxim
 export const dateFmt = dateFormat({ weekday: 'short', day: 'numeric', month: 'short' })
 
 // Laadt alle afgeronde sessies van de laatste `days` dagen
-export function useTraining(days) {
+export function useTraining(days, userId) {
   const { user } = useAuth()
+  const uid = userId ?? user.id
   const [state, setState] = useState({ sessions: null, error: '' })
   useEffect(() => {
     let alive = true
     setState({ sessions: null, error: '' })
-    fetchTrainingData(user.id, new Date(Date.now() - days * DAY))
+    fetchTrainingData(uid, new Date(Date.now() - days * DAY))
       .then((sessions) => alive && setState({ sessions, error: '' }))
       .catch((e) => alive && setState({ sessions: [], error: e.message }))
     return () => { alive = false }
-  }, [user.id, days])
+  }, [uid, days])
   return state
 }
 

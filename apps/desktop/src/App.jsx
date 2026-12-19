@@ -14,6 +14,8 @@ import Schema from './pages/Schema'
 import Photos from './pages/Photos'
 import Coach from './pages/Coach'
 import Settings from './pages/Settings'
+import Friends from './pages/Friends'
+import FriendDetail from './pages/FriendDetail'
 
 export default function App() {
   // Taal wisselen: alles opnieuw opbouwen in de nieuwe taal
@@ -34,6 +36,8 @@ export default function App() {
             <Route path="/fotos" element={<Photos />} />
             <Route path="/coach" element={<Coach />} />
             <Route path="/workouts" element={<Workouts />} />
+            <Route path="/vrienden" element={<Friends />} />
+            <Route path="/vrienden/:id" element={<FriendDetail />} />
             <Route path="/instellingen" element={<Settings />} />
           </Route>
           <Route path="*" element={<Navigate to="/" replace />} />

@@ -8,6 +8,7 @@ import { accentColor, applyAccent } from '@gym/shared/accent'
 import { getGlassWindow, isLinux, setGlassWindow } from '../native'
 import { hasImportKey, hevyShortcutUrl, importHevyFile, newImportKey } from '@gym/shared/hevy'
 import Info from '../components/Info'
+import Switch from '../components/Switch'
 import { locale, t, getLang, setLang } from '@gym/shared/i18n'
 
 const CATS = [
@@ -19,14 +20,6 @@ const CATS = [
   ['account', 'Account', 'Je gegevens en afmelden.'],
 ]
 const MINUTES = [10, 15, 20, 25, 30, 45, 60]
-
-function Switch({ checked, onChange, label }) {
-  return (
-    <button type="button" role="switch" aria-checked={checked} aria-label={label} className={'switch' + (checked ? ' on' : '')} onClick={() => onChange(!checked)}>
-      <span />
-    </button>
-  )
-}
 
 export default function Settings() {
   const { profile, user, signOut, updateProfile } = useAuth()

@@ -17,6 +17,7 @@
     "./accent": "./src/accent.js",
     "./hevy": "./src/hevy.js",
     "./routine": "./src/routine.js",
+    "./friends": "./src/friends.js",
     "./i18n": "./src/i18n.js",
     "./week": "./src/week.js"
   },
