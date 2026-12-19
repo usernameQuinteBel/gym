@@ -43,7 +43,9 @@ export default function MuscleViewer({ levels = {}, focus = null, onSelect, onHo
   useEffect(() => {
     const mount = mountRef.current
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true })
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
+    // Linux (WebKitGTK) is trager: minder pixels renderen
+    const slow = /Linux/i.test(navigator.userAgent) && '__TAURI_INTERNALS__' in window
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, slow ? 1 : 2))
     renderer.outputColorSpace = THREE.SRGBColorSpace
     mount.appendChild(renderer.domElement)
 
@@ -90,7 +92,7 @@ export default function MuscleViewer({ levels = {}, focus = null, onSelect, onHo
       camera.aspect = w / h
       camera.updateProjectionMatrix()
     }
-    const ro = new ResizeObserver(resize)
+    const ro = new ResizeObserver(() => { resize(); stateRef.current.invalidate?.() })
     ro.observe(mount)
     resize()
 
@@ -136,6 +138,12 @@ export default function MuscleViewer({ levels = {}, focus = null, onSelect, onHo
       if (m) stateRef.current.onSelect?.(m)
     }
     const onLeave = () => setHovered(null)
+    // Alleen tekenen als er iets verandert, niet elke frame
+    let dirty = true
+    const invalidate = () => { dirty = true }
+    stateRef.current.invalidate = invalidate
+    controls.addEventListener('change', invalidate)
+    ;['pointermove', 'pointerdown', 'pointerup', 'pointerleave', 'wheel'].forEach((ev) => renderer.domElement.addEventListener(ev, invalidate, { passive: true }))
     renderer.domElement.addEventListener('pointermove', onMove)
     renderer.domElement.addEventListener('pointerdown', onDown)
     renderer.domElement.addEventListener('pointerup', onUp)
@@ -163,13 +171,25 @@ export default function MuscleViewer({ levels = {}, focus = null, onSelect, onHo
 
     function animate() {
       frame = requestAnimationFrame(animate)
+      if (document.hidden) return
+      if (camGoal.pos) dirty = true
       if (camGoal.pos) {
         camera.position.lerp(camGoal.pos, 0.12)
         controls.target.lerp(camGoal.target, 0.12)
         if (camera.position.distanceTo(camGoal.pos) < 2) camGoal.pos = null
       }
       for (const m of meshes) { const g = m.userData.goal; if (g) { m.material.color.lerp(g[0], 0.12); m.material.emissive.lerp(g[1], 0.12) } }
-      controls.update()
+      if (controls.update()) dirty = true
+      // kleuren die nog naar hun doel vloeien: blijven tekenen tot ze er zijn
+      if (meshes.some((m) => {
+        const g = m.userData.goal
+        if (!g) return false
+        const c = m.material.color
+        if (Math.abs(c.r - g[0].r) + Math.abs(c.g - g[0].g) + Math.abs(c.b - g[0].b) < 0.003) { c.copy(g[0]); m.material.emissive.copy(g[1]); return false }
+        return true
+      })) dirty = true
+      if (!dirty) return
+      dirty = false
       renderer.render(scene, camera)
     }
     animate()
@@ -197,6 +217,7 @@ export default function MuscleViewer({ levels = {}, focus = null, onSelect, onHo
   useEffect(() => {
     const s = stateRef.current
     s.applyColors = () => {
+      s.invalidate?.()
       const lvl = [0, 1, 2, 3, 4, 5].map((i) => new THREE.Color(cssVar(`--lvl-${i}`) || '#888'))
       const neutral = new THREE.Color(cssVar('--model-neutral') || '#cfcfd4')
       const accent = new THREE.Color(cssVar('--model-focus') || '#33395C')
@@ -257,6 +278,7 @@ export default function MuscleViewer({ levels = {}, focus = null, onSelect, onHo
   useEffect(() => {
     const s = stateRef.current
     s.applyFocus = (instant = false) => {
+      s.invalidate?.()
       if (!s.meshes?.length) return
       s.controls.autoRotate = autoRotate && !focus && !s.hover
       const box = new THREE.Box3()
