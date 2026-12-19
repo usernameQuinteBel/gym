@@ -3,7 +3,6 @@ import { useSearchParams } from 'react-router-dom'
 import { formatDuration, estimate1RM } from '@gym/shared'
 import { recentRecords, summarize } from '@gym/shared/stats'
 import { fmt, useTraining } from '../lib'
-import ExImg from '../components/ExImg'
 import { dateFormat, t } from '@gym/shared/i18n'
 
 const monthFmt = dateFormat({ month: 'long', year: 'numeric' })
@@ -116,7 +115,6 @@ export default function Workouts() {
                 {detail.ex.map(({ l, b, prev, trend }, i) => (
                   <div key={i} className="wo-exc">
                     <div className="wo-exh">
-                      <ExImg exercise={l.exercises} size={32} radius={8} />
                       <span className={'md-tr t-' + trend}>{TR[trend]}</span>
                       <strong>{l.exercises.name}</strong>
                     </div>

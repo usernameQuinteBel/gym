@@ -6,7 +6,6 @@ import { muscleNeeds, reasonFor, suggestExercises } from '@gym/shared/splits'
 import { applyWeekPlan, detectRoutine } from '@gym/shared/routine'
 import { useAuth } from '@gym/shared/auth'
 import { useTraining } from '../lib'
-import ExImg from '../components/ExImg'
 import Info from '../components/Info'
 import { dateFormat, t, locale } from '@gym/shared/i18n'
 
@@ -134,7 +133,7 @@ export default function Schema() {
                     {r && (
                       <ul className="week-items">
                         {r.exercises.slice(0, 5).map((e) => (
-                          <li key={e.exercise.id} title={e.exercise.name}><ExImg exercise={e.exercise} size="100%" radius={10} className="week-img" /><span>{e.exercise.name}</span></li>
+                          <li key={e.exercise.id} title={e.exercise.name}><span>{e.exercise.name}</span></li>
                         ))}
                         {r.exercises.length > 5 && <li className="faint small">+{r.exercises.length - 5} {t('meer')}</li>}
                       </ul>
@@ -158,7 +157,6 @@ export default function Schema() {
                     <ol className="tpl-list">
                       {r.exercises.map((e) => (
                         <li key={e.exercise.id}>
-                          <ExImg exercise={e.exercise} size={36} radius={8} />
                           <span className="tpl-name">{e.exercise.name}</span>
                           <span className="tpl-sets">{e.sets} × {reps(e) || '–'}</span>
                           <span className="muted small tpl-kg">{e.weight ? kg(e.weight) : ''}</span>
@@ -196,7 +194,6 @@ export default function Schema() {
               {suggestions.map((sg) => (
                 <li key={sg.exercise.id}>
                   <Link to={`/oefeningen/${sg.exercise.id}`} className="sugg">
-                    <ExImg exercise={sg.exercise} size={48} />
                     <span className="sugg-text"><strong>{sg.exercise.name}</strong><span className="muted small">{reasonFor(sg.muscle, needs)}</span></span>
                   </Link>
                 </li>
