@@ -627,3 +627,19 @@ h2.reveal, .reveal > h2 { transition: clip-path 0.9s cubic-bezier(.2,.8,.2,1), o
 .lang-big[data-lang="en"] .lang-pill { transform: translateX(52px); }
 .foot-left { display: inline-flex; align-items: center; gap: 14px; }
 .nav .lang { margin-left: 4px; }
+
+/* ---------- Linux ---------- */
+.other-dl { font-size: 14px; color: var(--muted); margin-top: -8px; }
+.other-dl a { color: var(--ink); font-weight: 600; }
+.other-dl.on-dark, .other-dl.on-dark a { color: color-mix(in srgb, var(--bg) 75%, var(--ink)); }
+.other-dl.on-dark a { color: var(--bg); }
+.install-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; }
+.install-head h2 { font-size: clamp(26px, 3vw, 34px); letter-spacing: -0.02em; }
+.os-tabs { position: relative; display: inline-flex; padding: 4px; border-radius: 12px; border: 1px solid var(--line); background: var(--soft); }
+.os-tabs button { position: relative; z-index: 1; display: inline-flex; align-items: center; gap: 8px; width: 120px; justify-content: center; height: 38px; border: 0; border-radius: 9px; background: transparent; color: var(--muted); font: inherit; font-weight: 600; cursor: pointer; transition: color 0.2s; }
+.os-tabs button[aria-selected="true"], .os-tabs button:hover { color: var(--ink); }
+.os-pill { position: absolute; top: 4px; left: 4px; width: 120px; height: 38px; border-radius: 9px; background: var(--bg); box-shadow: 0 1px 3px rgba(0,0,0,0.12); transition: transform 0.35s cubic-bezier(.2,.8,.2,1); }
+.os-tabs[data-os="linux"] .os-pill { transform: translateX(120px); }
+.step-in { animation: rise 0.5s cubic-bezier(.2,.8,.2,1) both; animation-delay: var(--d); }
+.install-steps code { font-size: 13px; padding: 2px 6px; border-radius: 6px; background: var(--soft); border: 1px solid var(--line); color: var(--ink); word-break: break-all; }
+.install-steps b { color: var(--ink); }

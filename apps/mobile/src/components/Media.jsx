@@ -126,6 +126,9 @@ export function useReveal() {
   }, [])
 }
 
+export const LinuxIcon = () => (
+  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 1.5c-1.6 0-2.6 1.3-2.6 3.1 0 1 .2 1.6-.4 2.6-.7 1.1-1.9 2.4-1.9 4.1 0 .6.2 1 .5 1.3-.5.3-.8.7-.6 1.1.3.6 1.4.4 2.3.6.8.2 1.5.7 2.2.7s1.3-.5 2.1-.7c.9-.2 2 0 2.3-.6.2-.4-.1-.8-.6-1.1.3-.3.5-.7.5-1.3 0-1.7-1.2-3-1.9-4.1-.6-1-.4-1.6-.4-2.6 0-1.8-1-3.1-2.5-3.1Z" fill="currentColor" /><circle cx="6.9" cy="4.6" r=".55" fill="var(--bg, #fff)" /><circle cx="9.1" cy="4.6" r=".55" fill="var(--bg, #fff)" /></svg>
+)
 export const WindowsIcon = () => (
   <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M0 2.2 6.5 1.3v6.2H0zM7.3 1.2 16 0v7.5H7.3zM0 8.3h6.5v6.3L0 13.7zM7.3 8.3H16V16l-8.7-1.2z" /></svg>
 )

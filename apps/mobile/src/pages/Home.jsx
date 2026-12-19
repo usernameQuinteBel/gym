@@ -5,6 +5,7 @@ import { AppVideo, ArrowIcon, WindowsIcon, themed, useDark, useReveal } from '..
 import { CountUp, Tilt, Words, useScrollVars } from '../components/Motion'
 import { Showcase, Story } from '../components/Story'
 import { L } from '@gym/shared/i18n'
+import { DownloadButton, OtherDownloads } from '../components/Download'
 
 const STORY = () => [
   {
@@ -54,7 +55,7 @@ function DemoSection() {
 
 const FAQ = () => [
   [L('Kost het iets?', 'Does it cost anything?'), L('Nee. De app, de site en de koppeling met Hevy zijn gratis, en de gratis versie van Hevy is genoeg.', 'No. The app, the site and the Hevy link are free, and the free version of Hevy is enough.')],
-  [L('Werkt het op een Mac of op mijn gsm?', 'Does it work on a Mac or on my phone?'), L('De app is voor Windows 10 en 11. Op je gsm log je in Hevy, en via deze site koppel je die met de app.', 'The app is for Windows 10 and 11. On your phone you log in Hevy, and through this site you link it to the app.')],
+  [L('Werkt het op Linux, een Mac of mijn gsm?', 'Does it work on Linux, a Mac or my phone?'), L('De app is er voor Windows 10 en 11 en voor Linux, nog niet voor de Mac. Op je gsm log je in Hevy, en via deze site koppel je die met de app.', 'The app is available for Windows 10 and 11 and for Linux, not yet for the Mac. On your phone you log in Hevy, and through this site you link it to the app.')],
   [L('Ik heb Android, geen iPhone', 'I have Android, not an iPhone'), L('De opdracht om automatisch door te sturen is voor iPhone. Met Android exporteer je in Hevy en upload je het bestand bij Account, of in de app bij Instellingen › Hevy.', 'The shortcut that sends workouts automatically is for iPhone. On Android you export in Hevy and upload the file under Account, or in the app under Settings › Hevy.')],
   [L('Moet ik Hevy Pro hebben?', 'Do I need Hevy Pro?'), L('Nee. Gym gebruikt de export van Hevy, en die zit in de gratis versie.', 'No. Gym uses the Hevy export, which is part of the free version.')],
   [L('Waarom waarschuwt Windows bij het installeren?', 'Why does Windows warn me when installing?'), L('De app is niet bij Microsoft geregistreerd. Klik op Meer informatie en daarna op Toch uitvoeren.', 'The app is not registered with Microsoft. Click More info and then Run anyway.')],
@@ -80,10 +81,11 @@ export default function Home() {
           <h1><Words text={L('Zie wat je training met elke spier doet', 'See what your training does to every muscle')} /></h1>
           <p className="lead">{L('Je logt in Hevy op je gsm. Gym toont op een 3D-lichaam welke spieren je genoeg traint en welke achterblijven.', 'You log in Hevy on your phone. Gym shows on a 3D body which muscles you train enough and which ones lag behind.')}</p>
           <div className="actions">
-            <a className="btn btn-primary btn-big" href={WINDOWS_DOWNLOAD}><WindowsIcon /> {L('Download voor Windows', 'Download for Windows')}</a>
+            <DownloadButton />
             <Link className="btn btn-ghost btn-big" to="/app">{L('Zo werkt het', 'How it works')} <ArrowIcon /></Link>
           </div>
           <p className="note">{releaseLine(rel)}</p>
+          <OtherDownloads />
         </div>
         <div className="hero-media" data-scroll="leave">
           <AppVideo src="/media/tour.mp4" poster="/media/tour.webp" label={L('Een rondleiding door Gym: start, spieren, schema, workouts en groei', 'A tour of Gym: home, muscles, schedule, workouts and progress')} />
@@ -152,7 +154,7 @@ export default function Home() {
           <p>{L('Installeer, log in met je account van deze site en koppel Hevy.', 'Install it, sign in with your account from this site and link Hevy.')}</p>
         </div>
         <div className="actions">
-          <a className="btn btn-primary btn-big" href={WINDOWS_DOWNLOAD}><WindowsIcon /> {L('Download voor Windows', 'Download for Windows')}</a>
+          <DownloadButton />
           <Link className="btn btn-ghost btn-big" to="/registreren">{L('Account maken', 'Create account')}</Link>
         </div>
       </section>

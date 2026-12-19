@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { WINDOWS_DOWNLOAD, releaseLine, useRelease, useTitle } from '../downloads'
-import { AppShot, ArrowIcon, WindowsIcon, useReveal } from '../components/Media'
+import { LINUX_APPIMAGE, LINUX_DEB, WINDOWS_DOWNLOAD, isLinuxVisitor, releaseLine, useRelease, useTitle } from '../downloads'
+import { AppShot, ArrowIcon, LinuxIcon, WindowsIcon, useReveal } from '../components/Media'
 import { Words } from '../components/Motion'
 import { scrollToEl } from '../smooth'
 import { L } from '@gym/shared/i18n'
+import { DownloadButton, OtherDownloads } from '../components/Download'
 
 const PARTS = () => [
   ['home', 'Home', L('Het 3D-lichaam kleurt per spier volgens je sets van de laatste 7 of 30 dagen. Ernaast staan je kalender, de cijfers van deze week en je laatste workout.', 'The 3D body is coloured per muscle by your sets from the last 7 or 30 days. Next to it are your calendar, this week’s numbers and your last workout.'), '/img/app-home.webp'],
@@ -24,11 +25,19 @@ const INSTALL = () => [
   [L('Koppel Hevy', 'Link Hevy'), L('Eén keer op je iPhone, daarna komen je workouts vanzelf binnen.', 'Once on your iPhone, after that your workouts come in by themselves.')],
 ]
 
+const INSTALL_LINUX = () => [
+  ['Download', L(<>Haal <b>Gym-Linux.AppImage</b> binnen. Werkt op de meeste distributies.</>, <>Get <b>Gym-Linux.AppImage</b>. Works on most distributions.</>)],
+  [L('Maak het uitvoerbaar', 'Make it executable'), L(<>Rechtsklik › Eigenschappen › <b>Uitvoeren als programma toestaan</b>, of in een terminal: <code>chmod +x Gym-Linux.AppImage</code>. Dubbelklik daarna.</>, <>Right-click › Properties › <b>Allow executing as program</b>, or in a terminal: <code>chmod +x Gym-Linux.AppImage</code>. Then double-click it.</>)],
+  [L('Of met .deb', 'Or with .deb'), L(<>Op Ubuntu, Debian of Mint: <code>sudo apt install ./Gym-Linux.deb</code>. Gym staat dan bij je apps.</>, <>On Ubuntu, Debian or Mint: <code>sudo apt install ./Gym-Linux.deb</code>. Gym then shows up with your apps.</>)],
+  [L('Log in en koppel Hevy', 'Sign in and link Hevy'), L('Met het account van deze site. Hevy koppel je één keer op je iPhone.', 'With the account from this site. You link Hevy once on your iPhone.')],
+]
+
 export default function AppInfo() {
   useTitle(L('De app', 'The app'))
   const rel = useRelease()
   useReveal()
   const [active, setActive] = useState('home')
+  const [os, setOs] = useState(() => (isLinuxVisitor() ? 'linux' : 'windows'))
   const refs = useRef({})
   useEffect(() => {
     if (location.hash) { const el = document.getElementById(location.hash.slice(1)); if (el) setTimeout(() => scrollToEl(el, -90), 350) }
@@ -45,10 +54,11 @@ export default function AppInfo() {
         <h1><Words text={L('Alles wat de app doet', 'Everything the app does')} /></h1>
         <p className="lead">{L('Gym draait op je pc. Je workouts komen uit Hevy, en de app rekent uit wat ze met elke spier doen.', 'Gym runs on your PC. Your workouts come from Hevy, and the app works out what they do to every muscle.')}</p>
         <div className="actions">
-          <a className="btn btn-primary btn-big" href={WINDOWS_DOWNLOAD}><WindowsIcon /> {L('Download voor Windows', 'Download for Windows')}</a>
+          <DownloadButton />
           <a className="btn btn-ghost btn-big" href="#installeren" onClick={(e) => { e.preventDefault(); scrollToEl(document.getElementById('installeren'), -90) }}>{L('Installeren', 'Install')} <ArrowIcon /></a>
         </div>
         <p className="note">{releaseLine(rel)}</p>
+        <OtherDownloads />
       </header>
 
       <div className="tour">
@@ -73,10 +83,17 @@ export default function AppInfo() {
       </div>
 
       <section id="installeren" className="install">
-        <h2 className="reveal">{L('Installeren', 'Install')}</h2>
-        <ol className="install-steps">
-          {INSTALL().map(([t, d], i) => (
-            <li key={t} className="reveal" style={{ '--d': `${i * 90}ms` }}>
+        <div className="install-head reveal">
+          <h2>{L('Installeren', 'Install')}</h2>
+          <div className="os-tabs" role="tablist" aria-label={L('Systeem', 'System')} data-os={os}>
+            <span className="os-pill" aria-hidden="true" />
+            <button type="button" role="tab" aria-selected={os === 'windows'} onClick={() => setOs('windows')}><WindowsIcon /> Windows</button>
+            <button type="button" role="tab" aria-selected={os === 'linux'} onClick={() => setOs('linux')}><LinuxIcon /> Linux</button>
+          </div>
+        </div>
+        <ol className="install-steps" key={os}>
+          {(os === 'linux' ? INSTALL_LINUX() : INSTALL()).map(([t, d], i) => (
+            <li key={t} className="step-in" style={{ '--d': `${i * 70}ms` }}>
               <span className="how-num">{i + 1}</span>
               <h3>{t}</h3>
               <p>{d}</p>
@@ -84,7 +101,9 @@ export default function AppInfo() {
           ))}
         </ol>
         <div className="actions reveal">
-          <a className="btn btn-primary btn-big" href={WINDOWS_DOWNLOAD}><WindowsIcon /> {L('Download voor Windows', 'Download for Windows')}</a>
+          {os === 'linux'
+            ? <><a className="btn btn-primary btn-big" href={LINUX_APPIMAGE}><LinuxIcon /> AppImage</a><a className="btn btn-big" href={LINUX_DEB}>.deb</a></>
+            : <a className="btn btn-primary btn-big" href={WINDOWS_DOWNLOAD}><WindowsIcon /> {L('Download voor Windows', 'Download for Windows')}</a>}
           <Link className="btn btn-ghost btn-big" to="/registreren">{L('Account maken', 'Create account')}</Link>
           <Link className="btn btn-ghost btn-big" to="/hevy">{L('Hevy koppelen', 'Link Hevy')} <ArrowIcon /></Link>
         </div>

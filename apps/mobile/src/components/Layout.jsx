@@ -1,12 +1,13 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '@gym/shared/auth'
-import { WINDOWS_DOWNLOAD } from '../downloads'
+import { LINUX_APPIMAGE, WINDOWS_DOWNLOAD } from '../downloads'
 import { WindowsIcon } from './Media'
 import { getLenis, scrollTop, startSmooth } from '../smooth'
 import { useButtonFx, usePageTransitions, useScrollProgress } from '../fx'
 import { L } from '@gym/shared/i18n'
 import LangSwitch from './LangSwitch'
+import { DownloadButton } from './Download'
 
 export default function Layout() {
   const { session } = useAuth()
@@ -65,7 +66,7 @@ export default function Layout() {
             {bar && <span className={'nav-bar' + (bar.on ? ' on' : '')} style={{ transform: `translateX(${bar.x}px)`, width: bar.w }} aria-hidden="true" />}
             {links}
             <LangSwitch />
-            <a className="btn btn-primary btn-small" href={WINDOWS_DOWNLOAD}><WindowsIcon /> Download</a>
+            <DownloadButton className="btn btn-primary btn-small" short />
           </nav>
           <button type="button" className="burger" aria-expanded={open} aria-controls="gsm-menu" aria-label={open ? L('Menu sluiten', 'Close menu') : L('Menu openen', 'Open menu')} onClick={() => setOpen(!open)}>
             <i /><i />
@@ -79,7 +80,7 @@ export default function Layout() {
           {links}
         </nav>
         <LangSwitch className="lang-big" />
-        <a className="btn btn-primary btn-big" href={WINDOWS_DOWNLOAD} tabIndex={open ? 0 : -1}><WindowsIcon /> {L('Download voor Windows', 'Download for Windows')}</a>
+        <DownloadButton tabIndex={open ? 0 : -1} />
       </div>
       <main id="inhoud" className="wrap main page-in" key={pathname}>
         <Outlet />
@@ -94,7 +95,8 @@ export default function Layout() {
             <h3>App</h3>
             <Link to="/app">{L('Wat de app doet', 'What the app does')}</Link>
             <Link to="/app#installeren">{L('Installeren', 'Install')}</Link>
-            <a href={WINDOWS_DOWNLOAD}>Download</a>
+            <a href={WINDOWS_DOWNLOAD}>Windows</a>
+            <a href={LINUX_APPIMAGE}>Linux</a>
           </div>
           <div>
             <h3>Hevy</h3>

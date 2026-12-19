@@ -6,6 +6,7 @@ import HevyLink from '../components/HevyLink'
 import { WINDOWS_DOWNLOAD, useTitle } from '../downloads'
 import { ArrowIcon, WindowsIcon, useReveal } from '../components/Media'
 import { L } from '@gym/shared/i18n'
+import { DownloadButton, OtherDownloads } from '../components/Download'
 
 export default function Account() {
   useTitle('Account')
@@ -60,7 +61,8 @@ export default function Account() {
         <section className="acc-card dark reveal" style={{ '--d': '160ms' }}>
           <h2>{L('De app', 'The app')}</h2>
           <p>{L('Je workouts bekijk je in de app op je pc.', 'You view your workouts in the app on your PC.')}</p>
-          <a className="btn btn-big btn-invert" href={WINDOWS_DOWNLOAD}><WindowsIcon /> {L('Download voor Windows', 'Download for Windows')}</a>
+          <DownloadButton className="btn btn-big btn-invert" />
+          <OtherDownloads className="other-dl on-dark" />
         </section>
       </div>
     </>
