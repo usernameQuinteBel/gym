@@ -35,7 +35,7 @@
       "deb"
     ],
     "shortDescription": "Zie wat je training met elke spier doet",
-    "category": "HealthAndFitness",
+    "category": "HealthcareAndFitness",
     "linux": {
       "deb": { "depends": [] }
     },
