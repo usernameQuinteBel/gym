@@ -2,31 +2,25 @@ import { useState } from 'react'
 import { useTraining } from '../lib'
 import Segmented from '../components/Segmented'
 import WeekView from '../components/WeekView'
+import MonthView from '../components/MonthView'
 import { t } from '@gym/shared/i18n'
 
-const PERIODS = [
-  { value: 56, label: '8 weken' },
-  { value: 84, label: '12 weken' },
-  { value: 182, label: '6 maanden' },
-]
-
-// Groei per week, van jezelf of van een vriend (userId + friend, zonder coach)
+// Groei per week of per maand, van jezelf of van een vriend (userId + friend, zonder coach)
 export default function Growth({ userId, friend, title, subtitle, back, after }) {
-  const [days, setDays] = useState(84)
-  // Een week extra laden zodat de oudste week ook een "vorige keer" heeft
-  const { sessions, error } = useTraining(days + 56, userId)
-  const weeks = Math.round(days / 7)
+  const [span, setSpan] = useState('week')
+  // Genoeg geschiedenis voor 12 weken of 12 maanden, plus de periode ervoor om mee te vergelijken
+  const { sessions, error } = useTraining(span === 'week' ? 12 * 7 + 56 : 13 * 31 + 31, userId)
 
   return (
     <div className="page growth-page">
       {back}
       <header className="page-head">
         <div><h1>{title ?? t('Groei')}</h1>{subtitle && <p className="muted">{subtitle}</p>}</div>
-        <Segmented label={t('Periode')} value={days} onChange={setDays} options={PERIODS.map((p) => ({ ...p, label: t(p.label) }))} />
+        <Segmented label={t('Periode')} value={span} onChange={setSpan} options={[{ value: 'week', label: t('1 week') }, { value: 'month', label: t('1 maand') }]} />
       </header>
       {error && <p className="error">{error}</p>}
       {!sessions && !error && <div className="loading"><div className="spinner" /></div>}
-      {sessions && <WeekView sessions={sessions} weeks={weeks} readOnly={!!friend} />}
+      {sessions && (span === 'week' ? <WeekView sessions={sessions} weeks={12} readOnly={!!friend} /> : <MonthView sessions={sessions} />)}
       {after}
     </div>
   )

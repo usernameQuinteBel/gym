@@ -786,3 +786,4 @@ button.section { font: inherit; color: inherit; text-align: left; }
 .hm-sets { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .hm-none, .hm-more { padding: 4px 6px; }
 @media (max-width: 1100px) { .hm { grid-template-columns: 1fr; height: auto; } .hm-model { height: 520px; } }
+.mv-ex { min-height: 0; }

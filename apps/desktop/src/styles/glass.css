@@ -342,3 +342,9 @@ html.native-glass[data-theme='dark'] { background: rgba(8, 8, 10, 0.5) !importan
 .native-linux .sidebar, .native-linux .section, .native-linux .viewer, .native-linux .muscle-group, .native-linux .day, .native-linux .template,
 .native-linux .kpis, .native-linux .calendar, .native-linux .composer, .native-linux .msg.assistant { box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06), 0 6px 18px rgba(0, 0, 0, 0.05); }
 .native-linux .skeleton { animation-duration: 2.4s; }
+
+/* Zijbalk en inhoud elk op een eigen laag. Anders tekende WebView2 bij een hover in de zijbalk
+   een lichte band in de glaskaarten ernaast (hun achtergrondvervaging pakte de zijbalk mee). */
+.sidebar { isolation: isolate; will-change: transform; transform: translateZ(0); }
+.nav-hover, .nav-pill { will-change: transform, opacity; }
+.main { isolation: isolate; will-change: transform; }
