@@ -45,7 +45,7 @@ export function weekReport(sessions, weekStart) {
         if (pl) prev = bestSet(pl)
       }
       const trend = !prev ? 'new' : best.e > prev.e * 1.005 ? 'up' : best.e < prev.e * 0.995 ? 'down' : 'same'
-      return { id: log.exercise_id, name: log.exercises.name, sets: workSets(log).length, best, prev, trend }
+      return { id: log.exercise_id, name: log.exercises.name, group: log.exercises.muscle_group, sets: workSets(log).length, best, prev, trend }
     }).filter(Boolean)
     return {
       id: s.id, name: s.name || 'Workout', start: s.start, exercises,
@@ -55,7 +55,26 @@ export function weekReport(sessions, weekStart) {
   })
   const done = to <= new Date()
   const days = done ? 7 : Math.max(1, Math.ceil((Date.now() - from) / DAY))
-  return { from, to, done, days, sessions: inWeek, muscles, workouts }
+  // Kracht per spiergroep deze week: per oefening de beste set tegenover de vorige keer, gemiddeld per spiergroep
+  const byGroup = new Map()
+  for (const w of workouts) for (const e of w.exercises) {
+    if (!e.prev || !e.group) continue
+    const pct = (e.best.e / e.prev.e - 1) * 100
+    const g = byGroup.get(e.group) ?? { group: e.group, items: [] }
+    g.items.push({ ...e, pct })
+    byGroup.set(e.group, g)
+  }
+  const groups = [...byGroup.values()].map((g) => {
+    const top = [...g.items].sort((a, b) => Math.abs(b.pct) - Math.abs(a.pct))[0]
+    return { group: g.group, pct: g.items.reduce((a, x) => a + x.pct, 0) / g.items.length, count: g.items.length, top }
+  }).sort((a, b) => b.pct - a.pct)
+  const all = workouts.flatMap((w) => w.exercises)
+  const totals = {
+    sets: all.reduce((a, e) => a + e.sets, 0),
+    up: all.filter((e) => e.trend === 'up').length,
+    down: all.filter((e) => e.trend === 'down').length,
+  }
+  return { from, to, done, days, sessions: inWeek, muscles, workouts, groups, totals }
 }
 
 // Tekst voor de AI-coach

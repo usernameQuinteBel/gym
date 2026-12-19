@@ -510,3 +510,34 @@ button.section { font: inherit; color: inherit; text-align: left; }
 .growth-page .growth-two { grid-template-columns: 1fr 1fr; }
 .growth-kracht { min-width: 0; }
 .growth-page .week-review { margin-bottom: 0; }
+
+/* ---------- Groei: week centraal ---------- */
+.wv { display: flex; flex-direction: column; gap: 20px; }
+.wv-picker { display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+.wv-step { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.wv-step h2 { font-size: 17px; margin: 0; white-space: nowrap; }
+.wv-step .icon { width: 32px; height: 32px; padding: 0; font-size: 18px; }
+.wv-step .faint { font-size: 13px; }
+.wv-strip { display: flex; align-items: flex-end; gap: 6px; height: 40px; flex: 0 1 460px; }
+.wv-bar { flex: 1; height: 100%; display: flex; align-items: flex-end; padding: 0; border: 0; background: transparent; cursor: pointer; border-radius: 4px; }
+.wv-bar i { display: block; width: 100%; border-radius: 3px; background: var(--faint); opacity: 0.45; transition: opacity var(--t-fast) ease, background-color var(--t-fast) ease; }
+.wv-bar:hover i { opacity: 0.8; }
+.wv-bar.on i { background: var(--accent); opacity: 1; }
+.wv-kpis .kpi-value.up { color: var(--good); }
+.wv-kpis .kpi-value.down { color: var(--danger); }
+.wv-grid { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: 20px; align-items: start; }
+.wv-side { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+.wv-workouts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.growth-row.static { cursor: default; }
+.growth-row.static:hover { background: transparent; }
+.growth-bars .growth-value.zero { color: var(--muted); }
+@media (max-width: 1100px) { .wv-grid { grid-template-columns: 1fr; } .wv-picker { flex-direction: column; align-items: stretch; } .wv-strip { flex-basis: 40px; } }
+.wv-strength .growth-row { grid-template-columns: minmax(0, 1.1fr) minmax(80px, 1fr) 58px; }
+.wv-strength .growth-name small { max-width: 100%; }
+.wv-bar { max-width: 30px; }
+.wv-strip { justify-content: flex-end; }
+.wv-strength .growth-row { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: 'name value' 'track track'; row-gap: 8px; padding: 10px 8px; }
+.wv-strength .growth-name { grid-area: name; }
+.wv-strength .growth-track { grid-area: track; }
+.wv-strength .growth-value { grid-area: value; align-self: start; }
+.wv-strength .growth-row + .growth-row { border-top: 1px solid var(--line); border-radius: 0; }
