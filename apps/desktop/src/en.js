@@ -288,4 +288,6 @@ export default {
   "in {n} weken": "in {n} weeks",
   "Week": "Week",
   "Al je sets zonder opwarmsets, per week. Gemiddeld {n} per week. Kies een spiergroep om alleen die te zien.": "All your sets without warm-ups, per week. On average {n} per week. Pick a muscle group to see only that one.",
+  "Overzicht": "Overview",
+  "Onderdelen": "Sections",
 }

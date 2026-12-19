@@ -20,6 +20,7 @@ const sign = (n) => (n > 0 ? '+' : '')
 export default function Growth({ userId, friend, title, back, after }) {
   const [days, setDays] = useState(84)
   const [muscle, setMuscle] = useState(null)
+  const [tab, setTab] = useState('overzicht')
   const { sessions, error } = useTraining(days, userId)
   const weeks = Math.round(days / 7)
   const third = Math.round(weeks / 3)
@@ -55,10 +56,16 @@ export default function Growth({ userId, friend, title, back, after }) {
         <Segmented label={t('Periode')} value={days} onChange={setDays} options={PERIODS.map((p) => ({ ...p, label: t(p.label) }))} />
       </header>
 
+      <nav className="growth-tabs" aria-label={t('Onderdelen')}>
+        {[['overzicht', 'Overzicht'], ['week', 'Week'], ['kracht', 'Kracht']].map(([k, l]) => (
+          <button key={k} type="button" className={'growth-tab' + (tab === k ? ' on' : '')} aria-pressed={tab === k} onClick={() => setTab(k)}>{t(l)}</button>
+        ))}
+      </nav>
+
       {error && <p className="error">{error}</p>}
       {!data && !error && <div className="loading"><div className="spinner" /></div>}
 
-      {data && (
+      {data && tab === 'overzicht' && (
         <div className="kpis growth-kpis">
           <div className="kpi">
             <span className="kpi-label">{t('Workouts')}</span>
@@ -83,9 +90,9 @@ export default function Growth({ userId, friend, title, back, after }) {
         </div>
       )}
 
-      {data && <WeekReview sessions={sessions} readOnly={!!friend} />}
+      {data && tab === 'week' && <WeekReview sessions={sessions} readOnly={!!friend} />}
 
-      {data && (
+      {data && tab === 'overzicht' && (
         <>
           <section className="section growth-trend">
             <div className="section-head">
@@ -97,7 +104,34 @@ export default function Growth({ userId, friend, title, back, after }) {
             <BarChart data={bars} width={1040} height={190} />
           </section>
 
-          <div className="growth-grid">
+            <div className="growth-grid growth-two">
+              <section className="section">
+                <div className="section-head"><h2>{t('Meeste groei, 1RM')} <Info>{t('Je geschatte max bij je eerste en laatste keer in deze periode. 1RM = gewicht × (1 + reps / 30): 80 kg × 8 is ongeveer 101 kg.')}</Info></h2></div>
+                {data.gains.length ? (
+                  <ul className="plain-list">
+                    {data.gains.map((e) => (
+                      <li key={e.id} className="fact-row"><strong>{e.name}</strong><span className="muted">{fmt(e.first1RM, 1)} → {fmt(e.last1RM, 1)} kg</span><span className={'pct-pill' + (e.pct < 0 ? ' neg' : '')}>{sign(e.pct)}{fmt(e.pct, 1)}%</span></li>
+                    ))}
+                  </ul>
+                ) : <p className="empty">{t('Te weinig gegevens.')}</p>}
+              </section>
+
+              <section className="section">
+                <div className="section-head"><h2>{t('Records')} <Info>{t('Sets waarmee je je beste geschatte max op een oefening verbeterde. Per oefening het laatste record.')}</Info></h2></div>
+                {data.records.length ? (
+                  <ul className="plain-list">
+                    {data.records.map((r) => (
+                      <li key={r.exerciseId} className="fact-row"><strong>{r.name}</strong><span className="muted">{fmt(r.weight, 1)} kg × {r.reps}</span><span className="faint">{dateFmt.format(r.date)}</span></li>
+                    ))}
+                  </ul>
+                ) : <p className="empty">{t('Nog geen records in deze periode.')}</p>}
+              </section>
+            </div>
+        </>
+      )}
+
+      {data && tab === 'kracht' && (
+        <div className="growth-kracht">
             <section className="section">
               <div className="section-head"><h2>{t('Kracht per spiergroep')} <Info>{t('Beste geschatte max (1RM) per oefening: eerste {n} weken tegenover de laatste {n} weken. Het percentage is het gemiddelde. Klik op een spiergroep voor de oefeningen.', { n: third })}</Info></h2></div>
               {data.rows.length ? (
@@ -139,31 +173,7 @@ export default function Growth({ userId, friend, title, back, after }) {
               )}
             </section>
 
-            <div className="growth-side">
-              <section className="section">
-                <div className="section-head"><h2>{t('Meeste groei, 1RM')} <Info>{t('Je geschatte max bij je eerste en laatste keer in deze periode. 1RM = gewicht × (1 + reps / 30): 80 kg × 8 is ongeveer 101 kg.')}</Info></h2></div>
-                {data.gains.length ? (
-                  <ul className="plain-list">
-                    {data.gains.map((e) => (
-                      <li key={e.id} className="fact-row"><strong>{e.name}</strong><span className="muted">{fmt(e.first1RM, 1)} → {fmt(e.last1RM, 1)} kg</span><span className={'pct-pill' + (e.pct < 0 ? ' neg' : '')}>{sign(e.pct)}{fmt(e.pct, 1)}%</span></li>
-                    ))}
-                  </ul>
-                ) : <p className="empty">{t('Te weinig gegevens.')}</p>}
-              </section>
-
-              <section className="section">
-                <div className="section-head"><h2>{t('Records')} <Info>{t('Sets waarmee je je beste geschatte max op een oefening verbeterde. Per oefening het laatste record.')}</Info></h2></div>
-                {data.records.length ? (
-                  <ul className="plain-list">
-                    {data.records.map((r) => (
-                      <li key={r.exerciseId} className="fact-row"><strong>{r.name}</strong><span className="muted">{fmt(r.weight, 1)} kg × {r.reps}</span><span className="faint">{dateFmt.format(r.date)}</span></li>
-                    ))}
-                  </ul>
-                ) : <p className="empty">{t('Nog geen records in deze periode.')}</p>}
-              </section>
-            </div>
-          </div>
-        </>
+        </div>
       )}
       {after}
     </div>
