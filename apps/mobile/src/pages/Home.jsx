@@ -1,11 +1,11 @@
 import { Suspense, lazy, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { WINDOWS_DOWNLOAD, releaseLine, useRelease, useTitle } from '../downloads'
+import { useTitle } from '../downloads'
 import { AppVideo, ArrowIcon, WindowsIcon, themed, useDark, useReveal } from '../components/Media'
 import { CountUp, Tilt, Words, useScrollVars } from '../components/Motion'
 import { Showcase, Story } from '../components/Story'
 import { L } from '@gym/shared/i18n'
-import { DownloadButton, OtherDownloads } from '../components/Download'
+import { DownloadButton } from '../components/Download'
 
 const STORY = () => [
   {
@@ -20,7 +20,7 @@ const STORY = () => [
   },
   {
     short: L('Groei', 'Progress'), title: L('Zie of je sterker wordt', 'See whether you get stronger'),
-    text: L('Je geschatte max per spiergroep, je werksets per week en je records. Achter elk icoontje staat in één zin hoe het berekend wordt.', 'Your estimated max per muscle group, your working sets per week and your records. Each info icon explains in one sentence how it is calculated.'),
+    text: L('Je geschatte max per spiergroep, je werksets per week en je records.', 'Your estimated max per muscle group, your working sets per week and your records.'),
     video: '/media/groei.mp4', poster: '/media/groei.webp', label: L('De groeipagina met kracht per spiergroep', 'The progress page with strength per muscle group'),
   },
 ]
@@ -46,7 +46,6 @@ function DemoSection() {
     <section ref={ref} className="demo-sec reveal">
       <div className="demo-head">
         <h2>{L('Probeer het lichaam', 'Try the body')}</h2>
-        <p>{L('Dit is hetzelfde 3D-model als in de app. Draai het rond, wijs een spier aan, en kies een voorbeelddag.', 'This is the same 3D model as in the app. Spin it around, point at a muscle and pick an example day.')}</p>
       </div>
       {near ? <Suspense fallback={<div className="demo demo-wait" />}><BodyDemo /></Suspense> : <div className="demo demo-wait" />}
     </section>
@@ -69,7 +68,6 @@ const STEPS = () => [
 
 export default function Home() {
   useTitle(null)
-  const rel = useRelease()
   const dark = useDark()
   useReveal()
   useScrollVars()
@@ -84,8 +82,6 @@ export default function Home() {
             <DownloadButton />
             <Link className="btn btn-ghost btn-big" to="/app">{L('Zo werkt het', 'How it works')} <ArrowIcon /></Link>
           </div>
-          <p className="note">{releaseLine(rel)}</p>
-          <OtherDownloads />
         </div>
         <div className="hero-media" data-scroll="leave">
           <AppVideo src="/media/tour.mp4" poster="/media/tour.webp" label={L('Een rondleiding door Gym: start, spieren, schema, workouts en groei', 'A tour of Gym: home, muscles, schedule, workouts and progress')} />
@@ -151,7 +147,6 @@ export default function Home() {
       <section className="cta reveal">
         <div>
           <h2>Download Gym</h2>
-          <p>{L('Installeer, log in met je account van deze site en koppel Hevy.', 'Install it, sign in with your account from this site and link Hevy.')}</p>
         </div>
         <div className="actions">
           <DownloadButton />

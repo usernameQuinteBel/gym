@@ -49,15 +49,9 @@ export default function Hevy() {
         <div>
           <h1><Words text={L('Hevy koppelen', 'Link Hevy')} /></h1>
           <p className="lead">{L('Eén keer een opdracht maken op je iPhone. Daarna deel je je Hevy-export met die opdracht, en je workouts staan in Gym.', 'Make a shortcut on your iPhone once. After that you share your Hevy export with it, and your workouts are in Gym.')}</p>
-          <ul className="chips">
-            <li>{L('Gratis versie van Hevy', 'Free version of Hevy')}</li>
-            <li>{L('App Opdrachten, staat al op je iPhone', 'Shortcuts app, already on your iPhone')}</li>
-            <li>{L('5 minuten', '5 minutes')}</li>
-          </ul>
         </div>
         <figure className="phone-wrap">
           <img className="phone-shot" src="/img/opdracht-klaar.webp" width="555" height="955" alt={L('De opdracht Naar Gym met drie blokken: Ontvang uit Deelpaneel, Haal inhoud van URL op, en Toon melding met Inhoud van URL', 'The Naar Gym shortcut with three blocks: Receive from Share Sheet, Get Contents of URL, and Show Notification with Contents of URL')} />
-          <figcaption>{L('Zo ziet de opdracht eruit als ze klaar is. Alleen het vakje URL is hier nog leeg.', 'This is the finished shortcut, on a Dutch iPhone. Only the URL field is still empty here.')}</figcaption>
         </figure>
       </header>
 

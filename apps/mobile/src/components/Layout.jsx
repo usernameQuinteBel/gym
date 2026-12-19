@@ -89,7 +89,6 @@ export default function Layout() {
         <div className="wrap foot-grid">
           <div className="foot-brand">
             <Link to="/" className="brand">Gym</Link>
-            <p>{L('Zie op een 3D-lichaam wat je training met elke spier doet.', 'See on a 3D body what your training does to every muscle.')}</p>
           </div>
           <div>
             <h3>App</h3>

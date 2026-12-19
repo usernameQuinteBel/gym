@@ -30,7 +30,6 @@ export default function Login() {
   return (
     <AuthShell>
       <h1><Words text={L('Inloggen', 'Sign in')} /></h1>
-      <p className="lead">{L('Met hetzelfde account als in de app.', 'With the same account as in the app.')}</p>
       <form className="form" onSubmit={submit}>
         <label>{L('E-mail', 'Email')}<input type="email" autoComplete="email" inputMode="email" placeholder={L('naam@voorbeeld.be', 'name@example.com')} value={email} onChange={(e) => setEmail(e.target.value)} required /></label>
         <PasswordField label={L('Wachtwoord', 'Password')} autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} required />
