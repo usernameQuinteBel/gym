@@ -32,7 +32,8 @@
     "targets": [
       "nsis",
       "appimage",
-      "deb"
+      "deb",
+      "rpm"
     ],
     "shortDescription": "Zie wat je training met elke spier doet",
     "category": "HealthcareAndFitness",

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { LINUX_APPIMAGE, LINUX_DEB, WINDOWS_DOWNLOAD, isLinuxVisitor, releaseLine, useRelease, useTitle } from '../downloads'
+import { LINUX_APPIMAGE, LINUX_DEB, LINUX_RPM, WINDOWS_DOWNLOAD, isLinuxVisitor, releaseLine, useRelease, useTitle } from '../downloads'
 import { AppShot, ArrowIcon, LinuxIcon, WindowsIcon, useReveal } from '../components/Media'
 import { Words } from '../components/Motion'
 import { scrollToEl } from '../smooth'
@@ -28,7 +28,7 @@ const INSTALL = () => [
 const INSTALL_LINUX = () => [
   ['Download', L(<>Haal <b>Gym-Linux.AppImage</b> binnen. Werkt op de meeste distributies.</>, <>Get <b>Gym-Linux.AppImage</b>. Works on most distributions.</>)],
   [L('Maak het uitvoerbaar', 'Make it executable'), L(<>Rechtsklik › Eigenschappen › <b>Uitvoeren als programma toestaan</b>, of in een terminal: <code>chmod +x Gym-Linux.AppImage</code>. Dubbelklik daarna.</>, <>Right-click › Properties › <b>Allow executing as program</b>, or in a terminal: <code>chmod +x Gym-Linux.AppImage</code>. Then double-click it.</>)],
-  [L('Of met .deb', 'Or with .deb'), L(<>Op Ubuntu, Debian of Mint: <code>sudo apt install ./Gym-Linux.deb</code>. Gym staat dan bij je apps.</>, <>On Ubuntu, Debian or Mint: <code>sudo apt install ./Gym-Linux.deb</code>. Gym then shows up with your apps.</>)],
+  [L('Of als pakket', 'Or as a package'), L(<>Ubuntu, Debian of Mint: <code>sudo apt install ./Gym-Linux.deb</code>. Fedora: <code>sudo dnf install ./Gym-Linux.rpm</code>. Gym staat dan bij je apps.</>, <>Ubuntu, Debian or Mint: <code>sudo apt install ./Gym-Linux.deb</code>. Fedora: <code>sudo dnf install ./Gym-Linux.rpm</code>. Gym then shows up with your apps.</>)],
   [L('Log in en koppel Hevy', 'Sign in and link Hevy'), L('Met het account van deze site. Hevy koppel je één keer op je iPhone.', 'With the account from this site. You link Hevy once on your iPhone.')],
 ]
 
@@ -102,7 +102,7 @@ export default function AppInfo() {
         </ol>
         <div className="actions reveal">
           {os === 'linux'
-            ? <><a className="btn btn-primary btn-big" href={LINUX_APPIMAGE}><LinuxIcon /> AppImage</a><a className="btn btn-big" href={LINUX_DEB}>.deb</a></>
+            ? <><a className="btn btn-primary btn-big" href={LINUX_APPIMAGE}><LinuxIcon /> AppImage</a><a className="btn btn-big" href={LINUX_DEB}>.deb</a><a className="btn btn-big" href={LINUX_RPM}>.rpm</a></>
             : <a className="btn btn-primary btn-big" href={WINDOWS_DOWNLOAD}><WindowsIcon /> {L('Download voor Windows', 'Download for Windows')}</a>}
           <Link className="btn btn-ghost btn-big" to="/registreren">{L('Account maken', 'Create account')}</Link>
           <Link className="btn btn-ghost btn-big" to="/hevy">{L('Hevy koppelen', 'Link Hevy')} <ArrowIcon /></Link>

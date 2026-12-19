@@ -6,6 +6,7 @@ const BASE = 'https://github.com/usernameQuinteBel/gym/releases/latest/download/
 export const WINDOWS_DOWNLOAD = BASE + 'Gym-Windows-setup.exe'
 export const LINUX_APPIMAGE = BASE + 'Gym-Linux.AppImage'
 export const LINUX_DEB = BASE + 'Gym-Linux.deb'
+export const LINUX_RPM = BASE + 'Gym-Linux.rpm'
 
 // Welk systeem de bezoeker gebruikt; Linux krijgt de AppImage, de rest Windows
 export const isLinuxVisitor = () => typeof navigator !== 'undefined' && /Linux|X11/i.test(navigator.userAgent) && !/Android/i.test(navigator.userAgent)
@@ -31,7 +32,7 @@ export function useRelease() {
 
 export function releaseLine(rel) {
   const linux = isLinuxVisitor()
-  const parts = [linux ? L('Linux, AppImage of .deb', 'Linux, AppImage or .deb') : L('Windows 10 en 11', 'Windows 10 and 11'), L('gratis', 'free')]
+  const parts = [linux ? L('Linux: AppImage, .deb of .rpm', 'Linux: AppImage, .deb or .rpm') : L('Windows 10 en 11', 'Windows 10 and 11'), L('gratis', 'free')]
   const bytes = linux ? rel?.linux : rel?.size
   if (bytes) parts.push(`${(bytes / 1048576).toLocaleString(locale(), { maximumFractionDigits: 1 })} MB`)
   if (rel?.version) parts.push(`${L('versie', 'version')} ${rel.version}`)

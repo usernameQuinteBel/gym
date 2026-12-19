@@ -1,5 +1,12 @@
 // Engelse vertalingen van de app. Sleutel = de Nederlandse tekst.
 export default {
+  "Klik op een dag of sleep een workout erheen om je week zelf in te delen.": "Click a day or drag a workout onto it to plan your week yourself.",
+  "Alles automatisch": "All automatic",
+  "Dag aanpassen": "Change day",
+  "Zelf gekozen": "Chosen by you",
+  "Klik om te kiezen": "Click to choose",
+  "Automatisch": "Automatic",
+  "Sleep naar een dag": "Drag onto a day",
   "Vorige week": "Last week",
   "Week van {d}": "Week of {d}",
   "Je week": "Your week",

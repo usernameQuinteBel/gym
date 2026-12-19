@@ -1,5 +1,5 @@
 import { L } from '@gym/shared/i18n'
-import { LINUX_APPIMAGE, LINUX_DEB, WINDOWS_DOWNLOAD, isLinuxVisitor } from '../downloads'
+import { LINUX_APPIMAGE, LINUX_DEB, LINUX_RPM, WINDOWS_DOWNLOAD, isLinuxVisitor } from '../downloads'
 import { LinuxIcon, WindowsIcon } from './Media'
 
 // Downloadknop voor het systeem van de bezoeker
@@ -19,9 +19,9 @@ export function OtherDownloads({ className = 'other-dl' }) {
   return (
     <p className={className}>
       {linux ? (
-        <>{L('Liever', 'Prefer a')} <a href={LINUX_DEB}>.deb</a>{L(' voor Ubuntu en Debian, of de versie voor ', ' for Ubuntu and Debian, or the version for ')}<a href={WINDOWS_DOWNLOAD}>Windows</a>.</>
+        <>{L('Ook als ', 'Also as ')}<a href={LINUX_DEB}>.deb</a>{L(' (Ubuntu, Debian) en ', ' (Ubuntu, Debian) and ')}<a href={LINUX_RPM}>.rpm</a>{L(' (Fedora), of voor ', ' (Fedora), or for ')}<a href={WINDOWS_DOWNLOAD}>Windows</a>.</>
       ) : (
-        <>{L('Ook voor Linux: ', 'Also for Linux: ')}<a href={LINUX_APPIMAGE}>AppImage</a> {L('of', 'or')} <a href={LINUX_DEB}>.deb</a>.</>
+        <>{L('Ook voor Linux: ', 'Also for Linux: ')}<a href={LINUX_APPIMAGE}>AppImage</a>, <a href={LINUX_DEB}>.deb</a> {L('of', 'or')} <a href={LINUX_RPM}>.rpm</a>.</>
       )}
     </p>
   )

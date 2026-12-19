@@ -1,7 +1,7 @@
 // Je schema afleiden uit wat je echt doet (je Hevy-workouts):
 // welke workouts je doet, met welke oefeningen, en op welke dagen van de week.
 const DAY = 86400000
-export const WINDOW_DAYS = 42
+export const WINDOW_DAYS = 56
 
 const norm = (t) => (t ?? '').toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, ' ').trim() || 'workout'
 const median = (a) => { const s = [...a].sort((x, y) => x - y); return s.length ? s[Math.floor((s.length - 1) / 2)] : 0 }
@@ -53,17 +53,31 @@ export function detectRoutine(sessions) {
   }).sort((a, b) => b.count - a.count)
 
   // weekdag -> workout: wat je daar het vaakst doet, als het minstens twee keer gebeurde
-  const need = weeks >= 3 ? 2 : 1
+  // (of in minstens een kwart van de weken, bij een korte geschiedenis één keer)
+  const need = weeks >= 3 ? Math.max(2, Math.floor(weeks / 4)) : 1
   const week = Array.from({ length: 7 }, (_, d) => {
     let best = null
     for (const r of routines) if (r.days[d] >= need && (!best || r.days[d] > best.days[d])) best = r
     return best?.key ?? null
   })
-  // een workout die je doet maar nergens staat: op zijn vaakste dag als die vrij is
+  // een workout die je doet maar nergens staat: op zijn vaakste vrije dag
   for (const r of routines) {
-    if (week.includes(r.key) || r.count < need) continue
-    const d = r.days.indexOf(Math.max(...r.days))
-    if (week[d] == null) week[d] = r.key
+    if (week.includes(r.key) || r.count < 2) continue
+    const order = [0, 1, 2, 3, 4, 5, 6].filter((d) => r.days[d] > 0 && week[d] == null).sort((a, b) => r.days[b] - r.days[a])
+    if (order.length) week[order[0]] = r.key
   }
   return { from: recent[0].start, to: last, weeks, routines, week }
 }
+
+// Eigen keuzes (profiel.week_plan) over het automatische schema leggen.
+// Per dag: een workout-sleutel, 'rest' voor rust, of null om het automatisch te laten.
+export function applyWeekPlan(plan, manual) {
+  const keys = new Set(plan.routines.map((r) => r.key))
+  return plan.week.map((auto, d) => {
+    const m = manual?.[d]
+    if (m === 'rest') return { key: null, manual: true }
+    if (m && keys.has(m)) return { key: m, manual: true }
+    return { key: auto, manual: false }
+  })
+}
+export const routineKey = (t) => (t ?? '').toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, ' ').trim() || 'workout'

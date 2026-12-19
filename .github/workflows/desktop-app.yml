@@ -3,6 +3,7 @@
 #   https://github.com/usernameQuinteBel/gym/releases/latest/download/Gym-Windows-setup.exe
 #   https://github.com/usernameQuinteBel/gym/releases/latest/download/Gym-Linux.AppImage
 #   https://github.com/usernameQuinteBel/gym/releases/latest/download/Gym-Linux.deb
+#   https://github.com/usernameQuinteBel/gym/releases/latest/download/Gym-Linux.rpm
 name: Pc-app
 
 on:
@@ -64,11 +65,12 @@ jobs:
       - run: npm ci
       - name: Build
         working-directory: apps/desktop
-        run: npx tauri build --bundles appimage,deb
+        run: npx tauri build --bundles appimage,deb,rpm
       - name: Bestanden met vaste naam
         run: |
           cp apps/desktop/src-tauri/target/release/bundle/appimage/*.AppImage Gym-Linux.AppImage
           cp apps/desktop/src-tauri/target/release/bundle/deb/*.deb Gym-Linux.deb
+          cp apps/desktop/src-tauri/target/release/bundle/rpm/*.rpm Gym-Linux.rpm
       - uses: actions/upload-artifact@v4
         with: { name: linux, path: "Gym-Linux.*" }
 
@@ -84,9 +86,10 @@ jobs:
           name: Gym voor Windows en Linux (build ${{ github.run_number }})
           body: |
             Windows: download Gym-Windows-setup.exe en voer het uit.
-            Linux: Gym-Linux.AppImage (uitvoerbaar maken en openen) of Gym-Linux.deb (Ubuntu, Debian, Mint).
+            Linux: Gym-Linux.AppImage (uitvoerbaar maken en openen), Gym-Linux.deb (Ubuntu, Debian, Mint) of Gym-Linux.rpm (Fedora, openSUSE).
           files: |
             Gym-Windows-setup.exe
             Gym-Linux.AppImage
             Gym-Linux.deb
+            Gym-Linux.rpm
           make_latest: true
