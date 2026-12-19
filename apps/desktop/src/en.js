@@ -390,4 +390,5 @@ export default {
   "Verschil in {n} weken": "Difference in {n} weeks",
   "in die periode": "in that period",
   "Opnieuw": "Again",
+  "{w} stond gepland": "{w} was planned",
 }

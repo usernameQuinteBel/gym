@@ -2,6 +2,8 @@ import { useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { formatDuration, estimate1RM } from '@gym/shared'
 import { recentRecords, summarize } from '@gym/shared/stats'
+import { applyWeekPlan, detectRoutine } from '@gym/shared/routine'
+import { useAuth } from '@gym/shared/auth'
 import { fmt, useTraining } from '../lib'
 import { dateFormat, t } from '@gym/shared/i18n'
 
@@ -25,6 +27,14 @@ export default function Workouts() {
   const records = useMemo(() => (sessions ? recentRecords(sessions, 999) : []), [sessions])
   const sel = list?.find((s) => s.id === params.get('id')) ?? list?.[0]
   const [month, setMonth] = useState(null)
+  const { profile } = useAuth()
+  // Schema: welke workout er per weekdag gepland staat, voor gemiste dagen in de kalender
+  const planDays = useMemo(() => {
+    const plan = sessions ? detectRoutine(sessions) : null
+    if (!plan) return null
+    const byKey = Object.fromEntries(plan.routines.map((r) => [r.key, r]))
+    return applyWeekPlan(plan, profile?.week_plan ?? null).map((d) => byKey[d.key] ?? null)
+  }, [sessions, profile?.week_plan])
   useEffect(() => { if (sel && !month) setMonth(new Date(sel.start.getFullYear(), sel.start.getMonth(), 1)) }, [sel, month])
 
   // Kalender: maandag eerst, 6 weken
@@ -35,9 +45,14 @@ export default function Workouts() {
     const start = new Date(first); start.setDate(1 - lead)
     return Array.from({ length: 42 }, (_, i) => {
       const d = new Date(start); d.setDate(start.getDate() + i)
-      return { d, inMonth: d.getMonth() === month.getMonth(), items: (sessions ?? []).filter((s) => sameDay(s.start, d)) }
+      const items = (sessions ?? []).filter((s) => sameDay(s.start, d))
+      const planned = planDays?.[(d.getDay() + 6) % 7]
+      const today0 = new Date(); today0.setHours(0, 0, 0, 0)
+      // Gemist: gepland, voorbij, geen workout, en na je eerste workout
+      const missed = planned && !items.length && d < today0 && sessions?.length && d >= sessions[0].start ? planned : null
+      return { d, inMonth: d.getMonth() === month.getMonth(), items, missed }
     })
-  }, [month, sessions])
+  }, [month, sessions, planDays])
   const rows = cells.length && !cells.slice(35).some((c) => c.inMonth) ? cells.slice(0, 35) : cells
 
   const detail = useMemo(() => {
@@ -88,6 +103,7 @@ export default function Workouts() {
                         <span>{s.name}</span>
                       </button>
                     ))}
+                    {c.missed && c.inMonth && <span className="wo-miss" title={t('{w} stond gepland', { w: c.missed.name })}>✕ {c.missed.name}</span>}
                     {c.items.length === 1 && <span className="wo-dur faint">{formatDuration(c.items[0].end - c.items[0].start)}</span>}
                   </div>
                 ))}

@@ -749,3 +749,5 @@ button.section { font: inherit; color: inherit; text-align: left; }
 .ph-pair { min-height: 0; height: 100%; grid-template-rows: minmax(0, 1fr); }
 .ph-side { overflow-y: auto; }
 @media (max-width: 1100px) { .ph-grid { height: auto; } .ph-pair { height: 520px; } }
+.wo-miss { display: block; padding: 3px 8px; border-radius: 8px; font-size: 11px; font-weight: 600; color: var(--danger); background: color-mix(in srgb, var(--danger) 10%, transparent); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wo-stats b { font-size: 15px; white-space: nowrap; }
