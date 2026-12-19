@@ -7,10 +7,14 @@ create table if not exists public.profile_body (
   updated_at      timestamptz not null default now()
 );
 
-insert into public.profile_body (user_id, height_cm, body_weight_kg)
-select id, height_cm, body_weight_kg from public.profiles
-where height_cm is not null or body_weight_kg is not null
-on conflict (user_id) do nothing;
+do $$ begin
+  if exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'profiles' and column_name = 'height_cm') then
+    execute 'insert into public.profile_body (user_id, height_cm, body_weight_kg)
+      select id, height_cm, body_weight_kg from public.profiles
+      where height_cm is not null or body_weight_kg is not null
+      on conflict (user_id) do nothing';
+  end if;
+end $$;
 
 alter table public.profiles drop column if exists height_cm, drop column if exists body_weight_kg;
 alter table public.profiles add column if not exists share_body boolean not null default false;
