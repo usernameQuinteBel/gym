@@ -71,7 +71,8 @@ export default function Muscles() {
     // Laatst gedane oefening per spiergroep, als voorstel
     const lastEx = {}
     for (const s of sessions) for (const l of s.exercise_logs) if (l.exercises?.muscle_group) lastEx[l.exercises.muscle_group] = l.exercises.name
-    const rows = MAP_MUSCLES.map((g) => {
+    // Nek traint bijna niemand apart: niet meetellen
+    const rows = MAP_MUSCLES.filter((g) => g !== 'neck').map((g) => {
       const sets = round(load[g].sets)
       const status = statusOf(sets)
       return {
