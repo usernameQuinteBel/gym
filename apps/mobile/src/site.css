@@ -645,3 +645,6 @@ h2.reveal, .reveal > h2 { transition: clip-path 0.9s cubic-bezier(.2,.8,.2,1), o
 .install-steps b { color: var(--ink); }
 .btn-invert-ghost { background: transparent; color: var(--bg); border-color: color-mix(in srgb, var(--bg) 35%, transparent); }
 .btn-invert-ghost:hover { background: color-mix(in srgb, var(--bg) 12%, transparent); }
+/* vier kaarten bij "En verder" */
+@media (min-width: 900px) { .cards { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.more.in .cards .card:nth-child(4) { transition-delay: 270ms, 270ms, 0s, 0s; }

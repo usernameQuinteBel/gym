@@ -9,25 +9,26 @@ import { DownloadButton, OtherOsButton } from '../components/Download'
 
 const STORY = () => [
   {
-    short: L('Spieren', 'Muscles'), title: L('Per spier, niet per spiergroep', 'Per muscle, not per muscle group'),
-    text: L('Bovenste borst, zijkant van je schouder en onderrug staan apart. Beweeg over een spier en het 3D-lichaam toont waar hij zit en hoeveel sets hij deze week kreeg.', 'Upper chest, side delts and lower back each get their own count. Hover a muscle and the 3D body shows where it sits and how many sets it got this week.'),
-    video: '/media/spieren.mp4', poster: '/media/spieren.webp', label: L('Over de spieren bewegen, het 3D-lichaam kleurt mee', 'Hovering over muscles, the 3D body lights up'),
+    short: L('Spieren', 'Muscles'), title: L('Zie welke spieren achterblijven', 'See which muscles lag behind'),
+    text: L('Per week zie je welke spieren goed getraind zijn, welke op weg zijn en welke te weinig krijgen, met een oefening om toe te voegen. Beweeg over een spier en het 3D-lichaam licht op.', 'Each week you see which muscles are well trained, which are on the way and which get too little, with an exercise to add. Hover a muscle and the 3D body lights up.'),
+    video: '/media/spieren.mp4', poster: '/media/spieren.webp', label: L('De spierenpagina per week, met het 3D-lichaam', 'The muscles page per week, with the 3D body'),
   },
   {
-    short: L('Schema', 'Schedule'), title: L('Je schema komt uit Hevy', 'Your schedule comes from Hevy'),
-    text: L('Gym leest welke workouts je op welke dag doet en toont ze als sjablonen. Per workout zie je welke spieren weinig sets krijgen, met oefeningen om toe te voegen.', 'Gym reads which workouts you do on which day and shows them as templates. For each workout you see which muscles get few sets, with exercises to add.'),
-    video: '/media/schema.mp4', poster: '/media/schema.webp', label: L('Door de week klikken op de schemapagina', 'Clicking through the week on the schedule page'),
+    short: L('Schema', 'Schedule'), title: L('Je schema, gedaan of gemist', 'Your plan, done or missed'),
+    text: L('Gym haalt je schema uit Hevy. Per dag zie je wat gepland stond, wat je echt deed en of je sterker was dan de vorige keer, en welke spieren uit je schema je haalde.', 'Gym takes your plan from Hevy. For each day you see what was planned, what you actually did and whether you were stronger than last time, and which muscles from your plan you hit.'),
+    video: '/media/schema.mp4', poster: '/media/schema.webp', label: L('De schemapagina met elke dag van de week', 'The schedule page with every day of the week'),
   },
   {
     short: L('Groei', 'Progress'), title: L('Zie of je sterker wordt', 'See whether you get stronger'),
-    text: L('Je geschatte max per spiergroep, je werksets per week en je records.', 'Your estimated max per muscle group, your working sets per week and your records.'),
-    video: '/media/groei.mp4', poster: '/media/groei.webp', label: L('De groeipagina met kracht per spiergroep', 'The progress page with strength per muscle group'),
+    text: L('Kies een week en zie hoeveel oefeningen sterker of lichter werden, je kracht per spiergroep en een beoordeling van de coach.', 'Pick a week and see how many exercises got stronger or lighter, your strength per muscle group and a review from the coach.'),
+    video: '/media/groei.mp4', poster: '/media/groei.webp', label: L('De groeipagina per week', 'The progress page per week'),
   },
 ]
 
 const MORE = () => [
   { title: 'Coach', text: L('Vraag welk gewicht je nu pakt of waarom je bench niet stijgt. De coach kent je workouts.', 'Ask which weight to use next or why your bench is stuck. The coach knows your workouts.'), img: '/img/app-coach.webp' },
-  { title: L('Start', 'Home'), text: L('Je lichaam, je kalender en je laatste workout zodra je de app opent.', 'Your body, your calendar and your last workout as soon as you open the app.'), img: '/img/app-home.webp' },
+  { title: L('Start', 'Home'), text: L('Je spieren van deze week, je workout van vandaag en wat sterker of zwakker werd.', 'Your muscles this week, today’s workout and what got stronger or weaker.'), img: '/img/app-home.webp' },
+  { title: L('Vrienden', 'Friends'), text: L('Voeg vrienden toe en kies zelf wat ze zien: je trainingen, je foto’s of niets.', 'Add friends and choose what they see: your training, your photos or nothing.'), img: '/img/app-vrienden.webp' },
   { title: L('Licht of donker', 'Light or dark'), text: L('Volgt Windows of kies zelf, met een eigen accentkleur.', 'Follows Windows or pick it yourself, with your own accent colour.'), img: '/img/app-instellingen.webp' },
 ]
 
@@ -92,10 +93,10 @@ export default function Home() {
       <section className="facts reveal" aria-label={L('Kort', 'In short')}>
         <div><CountUp to={39} /><span>{L('spieren apart gevolgd', 'muscles tracked separately')}</span></div>
         <div><CountUp to={1} suffix={L(' tik', ' tap')} /><span>{L('om je workouts uit Hevy door te sturen', 'to send your workouts from Hevy')}</span></div>
-        <div><CountUp to={30} suffix={L(' dagen', ' days')} /><span>{L('terugkijken, of alleen deze week', 'of history, or just this week')}</span></div>
+        <div><CountUp to={12} suffix={L(' weken', ' weeks')} /><span>{L('terug te bekijken, week per week', 'to look back on, week by week')}</span></div>
       </section>
 
-      <Showcase src="/media/workouts.mp4" poster="/media/workouts.webp" label={L('Door je workouts klikken, met elke set en elk gewicht', 'Clicking through your workouts, with every set and weight')}
+      <Showcase src="/media/workouts.mp4" poster="/media/workouts.webp" label={L('Door de kalender van je workouts klikken, met elke set en elk gewicht', 'Clicking through your workouts, with every set and weight')}
         title={L('Elke workout tot op de set', 'Every workout down to the set')} text={L('Duur, volume, werksets en records, met elk gewicht en elke herhaling uit Hevy.', 'Duration, volume, working sets and records, with every weight and rep from Hevy.')} />
 
       <Story steps={STORY()} />
