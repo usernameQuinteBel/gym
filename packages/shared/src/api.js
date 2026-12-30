@@ -44,9 +44,13 @@ function check({ data, error }) {
 // ---------- Oefeningen ----------
 const EXERCISE_FIELDS = 'id, name, muscle_group, equipment, is_common, created_by, media_slug, media_local, image_path, instructions, secondary_muscles, level, category, staple, exercise_muscles(muscle_id, role, share)'
 
-// Gedeelde oefeningen + je eigen (privé) oefeningen. RLS laat andermans eigen oefeningen niet zien.
+// Gedeelde oefeningen + je eigen oefeningen. Die van vrienden mag je lezen (voor hun workouts), maar ze horen niet in jouw lijst.
 export async function listExercises() {
-  return check(await supabase.from('exercises').select(EXERCISE_FIELDS).order('name'))
+  const { data: { session } } = await supabase.auth.getSession()
+  const uid = session?.user?.id
+  let q = supabase.from('exercises').select(EXERCISE_FIELDS).order('name')
+  if (uid) q = q.or(`is_common.eq.true,created_by.eq.${uid}`)
+  return check(await q)
 }
 
 export async function getExercise(id) {
