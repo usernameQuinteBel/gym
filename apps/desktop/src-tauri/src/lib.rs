@@ -10,6 +10,18 @@ pub fn run() {
     }
 
     tauri::Builder::default()
+        .plugin(tauri_plugin_process::init())
+        .setup(|app| {
+            // Ingebouwde updater: alleen als de build een publieke sleutel meekreeg (zie desktop-app.yml)
+            #[cfg(desktop)]
+            {
+                if app.config().plugins.0.contains_key("updater") {
+                    app.handle().plugin(tauri_plugin_updater::Builder::new().build())?;
+                }
+            }
+            let _ = app;
+            Ok(())
+        })
         .run(tauri::generate_context!())
         .expect("fout bij het starten van Gym");
 }

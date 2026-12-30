@@ -3,6 +3,7 @@ import { applyAccent } from '@gym/shared/accent'
 import { NavLink, Navigate, Outlet, useLocation } from 'react-router-dom'
 import { useAuth } from '@gym/shared/auth'
 import LangSwitch from './LangSwitch'
+import Updater from './Updater'
 import { BodyIcon, ChatIcon, FriendsIcon, PhotoIcon, GrowthIcon, HistoryIcon, OverviewIcon, SchemaIcon, SettingsIcon } from './Icons'
 import { t } from '@gym/shared/i18n'
 
@@ -72,6 +73,7 @@ export default function Layout() {
           ))}
         </nav>
         <div className="sidebar-foot nav">
+          <Updater />
           <NavLink to="/instellingen" className={link}><SettingsIcon /> {t('Instellingen')}</NavLink>
           <div className="user-line">
             <span className="avatar">{profile?.username?.[0]?.toUpperCase()}</span>

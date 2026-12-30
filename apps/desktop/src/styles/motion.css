@@ -144,3 +144,24 @@
 .calendar-day.trained:hover { opacity: 1; filter: brightness(1.15); transform: scale(1.08); }
 
 .list-item.selected, .cat-item.selected, .growth-row.selected { font-weight: 600; }
+
+/* ---------- Hover zonder volle vlakken (laatste regels, gaan voor alles) ----------
+   --hover, --active en --glass-strong zijn in de glasstijl bijna dekkend (wit 60 tot 90%, of donker 80%).
+   Als hover-achtergrond gaven ze een heel wit of zwart vlak. Overal nu een lichte tint bovenop de eigen kleur. */
+.rows li.clickable:hover, .growth-row:hover, .table tr.row-link:hover td, .table tbody tr.row-link:hover td,
+.row-link:hover, .list-item:hover, .cat-item:hover, .muscle-row:hover, .ex-search-list button:hover,
+.info-btn:hover, .info-btn:focus-visible, .bare-text:hover, .check:hover, .day-pick:hover, .split-day-name:hover,
+.titlebar-buttons button:not(.close):hover, .btn-plain:hover:not(:disabled) {
+  background: var(--hover-soft) !important;
+}
+.muscle-row.active, .muscle-row.active:hover { background: var(--active-soft) !important; }
+.btn:not(.btn-primary):not(.btn-danger):hover:not(:disabled), .chip:not(.on):hover, .input:hover:not(:focus) {
+  background-color: transparent; background-image: linear-gradient(var(--hover-soft), var(--hover-soft)), linear-gradient(var(--glass), var(--glass));
+}
+.btn-plain:hover:not(:disabled) { background-image: none; }
+/* Kaarten: alleen omhoog met een schaduw, de achtergrond blijft dezelfde */
+.hoverable:hover, .template:hover, .card-link:hover, .ex-card:hover, .week-col:hover, .tpl:hover, .week-col.rest:hover {
+  background: var(--glass) !important; transform: translateY(-2px); box-shadow: var(--hover-shadow);
+}
+.sugg:hover { background: var(--hover-soft) !important; transform: none; box-shadow: none; }
+.nav a:hover { background: transparent !important; }

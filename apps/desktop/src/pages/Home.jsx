@@ -33,7 +33,7 @@ function trends(sessions, from, to) {
       if (!b) continue
       let prev = null
       for (let i = idx - 1; i >= 0 && !prev; i--) {
-        const pl = sessions[i].exercise_logs.find((l) => l.exercise_id === log.exercise_id)
+        const pl = sessions[i].exercise_logs.find((l) => (l.key ?? l.exercise_id) === (log.key ?? log.exercise_id))
         if (pl) prev = best(pl)
       }
       if (prev) out.set(log.exercise_id, { id: log.exercise_id, name: log.exercises.name, prev, now: b, pct: (b.e / prev.e - 1) * 100 })
@@ -85,7 +85,7 @@ export default function Home() {
     for (let i = 1; i <= 7 && !next; i++) { const k = days[(wd + i) % 7]?.key; if (k) next = { r: byKey[k], inDays: i } }
     const goals = (r ?? next?.r)?.exercises.slice(0, 2).map((e) => {
       let last = null
-      for (let i = sessions.length - 1; i >= 0 && !last; i--) { const l = sessions[i].exercise_logs.find((x) => x.exercise_id === e.exercise.id); if (l) last = best(l) }
+      for (let i = sessions.length - 1; i >= 0 && !last; i--) { const l = sessions[i].exercise_logs.find((x) => (x.key ?? x.exercise_id) === (e.key ?? e.exercise.id)); if (l) last = best(l) }
       if (!last) return { name: short(e.exercise.name), text: t('nieuw, kies een gewicht dat je {n} keer haalt', { n: e.repMin ?? 8 }) }
       const top = e.repMax ?? last.r
       return last.r >= top

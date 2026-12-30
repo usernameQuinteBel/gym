@@ -10,16 +10,26 @@ export const MAP_MUSCLES = ['chest', 'shoulders', 'biceps', 'triceps', 'forearms
 const DAY = 24 * 60 * 60 * 1000
 
 // Alle afgeronde sessies sinds een datum, met oefeningen en afgevinkte sets
+const EX = 'id, name, muscle_group, equipment, media_slug, category, staple, secondary_muscles, exercise_muscles(muscle_id, role, share)'
+const selectSessions = (extra) => `id, name, started_at, finished_at,
+  exercise_logs(exercise_id, ${extra.log}exercises(${EX}),
+    set_logs(set_type, weight_kg, reps, completed${extra.set}))`
+// title, duration_seconds en distance_m bestaan pas na stap 19 in de database
+let hasHevyCols = true
+
 export async function fetchTrainingData(userId, since) {
-  const { data, error } = await supabase
+  const run = (cols) => supabase
     .from('workout_sessions')
-    .select(`id, name, started_at, finished_at,
-      exercise_logs(exercise_id, exercises(id, name, muscle_group, equipment, media_slug, category, staple, secondary_muscles, exercise_muscles(muscle_id, role, share)),
-        set_logs(set_type, weight_kg, reps, completed))`)
+    .select(selectSessions(cols ? { log: 'title, ', set: ', duration_seconds, distance_m' } : { log: '', set: '' }))
     .eq('user_id', userId)
     .not('finished_at', 'is', null)
     .gte('started_at', since.toISOString())
     .order('started_at', { ascending: true })
+  let { data, error } = await run(hasHevyCols)
+  if (error && hasHevyCols && /title|duration_seconds|distance_m/.test(error.message)) {
+    hasHevyCols = false
+    ;({ data, error } = await run(false))
+  }
   if (error) throw error
   return data.map((s) => ({
     ...s,
@@ -27,7 +37,13 @@ export async function fetchTrainingData(userId, since) {
     end: new Date(s.finished_at),
     exercise_logs: s.exercise_logs
       .filter((l) => l.exercises)
-      .map((l) => ({ ...l, sets: l.set_logs.filter((x) => x.completed) })),
+      .map((l) => ({
+        ...l,
+        // de naam zoals in Hevy; twee Hevy-oefeningen die aan dezelfde oefening hangen blijven apart
+        key: l.title ? `${l.exercise_id}|${l.title.toLowerCase()}` : l.exercise_id,
+        exercises: l.title ? { ...l.exercises, name: l.title } : l.exercises,
+        sets: l.set_logs.filter((x) => x.completed),
+      })),
   }))
 }
 

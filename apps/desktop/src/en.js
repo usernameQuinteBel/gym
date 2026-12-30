@@ -419,4 +419,8 @@ export default {
   "Per oefening je beste set van de maand (geschatte max) tegenover je beste in de maand ervoor. Per spiergroep het gemiddelde.": "Per exercise your best set of the month (estimated max) compared with your best in the month before. Averaged per muscle group.",
   "Nog niets om mee te vergelijken uit de maand ervoor.": "Nothing to compare from the month before yet.",
   "tegenover vorige maand": "compared with last month",
+  'Nieuwe versie': 'New version',
+  'Downloaden': 'Downloading',
+  'Bijwerken mislukt': 'Update failed',
+  'Bijwerken': 'Update',
 }

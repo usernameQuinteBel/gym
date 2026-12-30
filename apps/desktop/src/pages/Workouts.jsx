@@ -62,7 +62,7 @@ export default function Workouts() {
       const b = best(l)
       let prev = null
       for (let i = idx - 1; i >= 0 && !prev; i--) {
-        const pl = sessions[i].exercise_logs.find((x) => x.exercise_id === l.exercise_id)
+        const pl = sessions[i].exercise_logs.find((x) => (x.key ?? x.exercise_id) === (l.key ?? l.exercise_id))
         if (pl) prev = best(pl)
       }
       const trend = !prev || !b ? 'new' : b.e > prev.e * 1.005 ? 'up' : b.e < prev.e * 0.995 ? 'down' : 'same'

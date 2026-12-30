@@ -73,7 +73,7 @@ export default function MuscleDetail() {
       const b = best(log)
       let prev = null
       for (let i = sessions.indexOf(s) - 1; i >= 0 && !prev; i--) {
-        const pl = sessions[i].exercise_logs.find((l) => l.exercise_id === log.exercise_id)
+        const pl = sessions[i].exercise_logs.find((l) => (l.key ?? l.exercise_id) === (log.key ?? log.exercise_id))
         if (pl) prev = best(pl)
       }
       const trend = !prev || !b ? 'new' : b.e > prev.e * 1.005 ? 'up' : b.e < prev.e * 0.995 ? 'down' : 'same'

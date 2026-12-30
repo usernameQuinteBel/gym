@@ -20,6 +20,14 @@ const best = (l) => {
   for (const x of work(l)) { const e = estimate1RM(x.weight_kg, x.reps); if (e && (!b || e > b.e)) b = { w: Number(x.weight_kg) || 0, r: x.reps, e } }
   return b
 }
+// oefeningen met alleen tijd of afstand (plank, lopen)
+const durText = (l) => {
+  const sec = Math.max(0, ...work(l).map((x) => x.duration_seconds ?? 0))
+  const m = Math.max(0, ...work(l).map((x) => Number(x.distance_m) || 0))
+  if (m) return m >= 1000 ? `${fmt(m / 1000, 1)} km` : `${Math.round(m)} m`
+  if (sec) return sec >= 60 ? `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}` : `${sec} s`
+  return ''
+}
 const reps = (e) => (e.repMin == null ? '' : e.repMin === e.repMax ? `${e.repMin}` : `${e.repMin}–${e.repMax}`)
 const TR = { up: '↑', down: '↓', same: '=', new: '•' }
 const BADGE = { done: '✓ Gedaan', missed: '✕ Gemist', today: 'Vandaag', planned: 'Gepland', rest: 'Rust', extra: '✓ Extra' }
@@ -67,16 +75,18 @@ export default function Schema() {
       const status = s ? (r ? 'done' : 'extra') : !r ? 'rest' : sameDay(date, today) ? 'today' : past ? 'missed' : 'planned'
       // Plan per oefening, met wat je die dag deed en of het beter was dan de vorige keer
       const idx = s ? sessions.indexOf(s) : -1
-      const result = (id) => {
-        const log = s?.exercise_logs.find((l) => l.exercise_id === id)
+      const keyOf = (l) => l.key ?? l.exercise_id
+      const result = (k) => {
+        const log = s?.exercise_logs.find((l) => keyOf(l) === k)
         if (!log || !work(log).length) return null
         const b = best(log)
         let prev = null
-        for (let i = idx - 1; i >= 0 && !prev; i--) { const pl = sessions[i].exercise_logs.find((l) => l.exercise_id === id); if (pl) prev = best(pl) }
-        return { b, trend: !prev || !b ? 'new' : b.e > prev.e * 1.005 ? 'up' : b.e < prev.e * 0.995 ? 'down' : 'same' }
+        for (let i = idx - 1; i >= 0 && !prev; i--) { const pl = sessions[i].exercise_logs.find((l) => keyOf(l) === k); if (pl) prev = best(pl) }
+        const other = b ? '' : durText(log)
+        return { b, other, trend: !prev || !b ? 'new' : b.e > prev.e * 1.005 ? 'up' : b.e < prev.e * 0.995 ? 'down' : 'same' }
       }
-      const planned = (r?.exercises ?? []).map((e) => ({ id: e.exercise.id, name: e.exercise.name, plan: `${e.sets} × ${reps(e) || '–'}`, res: result(e.exercise.id) }))
-      const extra = s ? s.exercise_logs.filter((l) => work(l).length && !planned.some((p) => p.id === l.exercise_id)).map((l) => ({ id: l.exercise_id, name: l.exercises.name, plan: t('extra'), res: result(l.exercise_id) })) : []
+      const planned = (r?.exercises ?? []).map((e) => { const k = e.key ?? e.exercise.id; return { k, id: e.exercise.id, name: e.exercise.name, plan: e.repMin == null ? `${e.sets} ${t('sets')}` : `${e.sets} × ${reps(e)}`, res: result(k) } })
+      const extra = s ? s.exercise_logs.filter((l) => work(l).length && !planned.some((p) => p.k === keyOf(l))).map((l) => ({ k: keyOf(l), id: l.exercise_id, name: l.exercises.name, plan: t('extra'), res: result(keyOf(l)) })) : []
       return { d, date, r, s, status, items: [...planned, ...extra] }
     })
 
@@ -181,11 +191,11 @@ export default function Schema() {
                 ) : (
                   <ul className="sd-items">
                     {c.items.map((e) => (
-                      <li key={e.id} className={e.res ? '' : 'not'}>
+                      <li key={e.k} className={e.res ? '' : 'not'}>
                         <span className="sd-ex" title={e.name}>{e.name.replace(/\s*\(.*\)\s*$/, '')}</span>
                         <span className="sd-plan">{e.plan}</span>
                         {e.res ? (
-                          <span className="sd-did"><b className={'t-' + e.res.trend}>{TR[e.res.trend]}</b>{e.res.b ? `${fmt(e.res.b.w, 1)} × ${e.res.b.r}` : ''}</span>
+                          <span className="sd-did"><b className={'t-' + e.res.trend}>{TR[e.res.trend]}</b>{e.res.b ? `${fmt(e.res.b.w, 1)} × ${e.res.b.r}` : e.res.other}</span>
                         ) : (c.status === 'done' || c.status === 'missed') ? <span className="sd-did faint">{t('niet gedaan')}</span> : null}
                       </li>
                     ))}

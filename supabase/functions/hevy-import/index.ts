@@ -72,7 +72,7 @@ const num = (s: string | undefined) => {
   return Number.isFinite(n) ? n : null
 }
 
-type HevySet = { type: string; weight_kg: number | null; reps: number | null; rpe: number | null }
+type HevySet = { type: string; weight_kg: number | null; reps: number | null; rpe: number | null; seconds: number | null; meters: number | null }
 type HevyExercise = { title: string; notes: string; sets: HevySet[] }
 type HevyWorkout = { ref: string; title: string; start: string; end: string | null; description: string; exercises: HevyExercise[] }
 
@@ -107,8 +107,12 @@ function toWorkouts(csv: string, tz: string): HevyWorkout[] {
     }
     const kg = iKg >= 0 ? num(g(iKg)) : iLbs >= 0 && num(g(iLbs)) != null ? Math.round(num(g(iLbs))! * 0.45359237 * 100) / 100 : null
     const reps = num(g(col('reps')))
-    if (kg == null && reps == null) continue // bv. alleen tijd of afstand (cardio)
-    ex.sets.push({ type: g(col('set_type')).trim().toLowerCase() || 'normal', weight_kg: kg, reps: reps == null ? null : Math.round(reps), rpe: num(g(col('rpe'))) })
+    const seconds = num(g(col('duration_seconds')))
+    const km = col('distance_km') >= 0 ? num(g(col('distance_km'))) : col('distance_miles') >= 0 && num(g(col('distance_miles'))) != null ? num(g(col('distance_miles')))! * 1.609344 : null
+    // oefeningen met alleen tijd (plank) of afstand (lopen) tellen ook
+    if (kg == null && reps == null && !seconds && !km) continue
+    ex.sets.push({ type: g(col('set_type')).trim().toLowerCase() || 'normal', weight_kg: kg, reps: reps == null ? null : Math.round(reps), rpe: num(g(col('rpe'))),
+      seconds: seconds ? Math.round(seconds) : null, meters: km ? Math.round(km * 10000) / 10 : null })
   }
   return [...byKey.values()]
     .map((w) => ({ ...w, exercises: w.exercises.filter((e) => e.sets.length) }))

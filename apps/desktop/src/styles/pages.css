@@ -787,3 +787,10 @@ button.section { font: inherit; color: inherit; text-align: left; }
 .hm-none, .hm-more { padding: 4px 6px; }
 @media (max-width: 1100px) { .hm { grid-template-columns: 1fr; height: auto; } .hm-model { height: 520px; } }
 .mv-ex { min-height: 0; }
+
+/* Updater in de zijbalk */
+.updater { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 10px 10px 13px; margin-bottom: 6px; border-radius: 12px; background: var(--hover-soft); border: 1px solid var(--border); }
+.updater span { display: grid; gap: 1px; min-width: 0; }
+.updater strong { font-size: 13px; font-weight: 600; }
+.updater small { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.updater .btn { height: 30px; padding: 0 12px; font-size: 13px; }
