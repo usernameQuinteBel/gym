@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useAuth } from '@gym/shared/auth'
+import { supabase } from '@gym/shared'
 import { fetchTrainingData } from '@gym/shared/stats'
 import { dateFormat, locale } from '@gym/shared/i18n'
 
@@ -7,19 +8,53 @@ export const DAY = 24 * 60 * 60 * 1000
 export const fmt = (n, d = 0) => Number(n || 0).toLocaleString(locale(), { maximumFractionDigits: d })
 export const dateFmt = dateFormat({ weekday: 'short', day: 'numeric', month: 'short' })
 
+// ---------- Live verversen ----------
+// Na een Hevy-import (of een workout op een ander toestel) laden alle pagina's de trainingsdata
+// opnieuw, zonder de app te herstarten: via Supabase Realtime, en ook als je terug naar de app gaat.
+const listeners = new Set()
+let timer = null
+let lastLoad = Date.now()
+function refreshSoon(delay = 1200) {
+  clearTimeout(timer)
+  // een import zet veel workouts tegelijk: wacht tot het stil is
+  timer = setTimeout(() => { lastLoad = Date.now(); listeners.forEach((f) => f()) }, delay)
+}
+let channelFor = null
+function watch(uid) {
+  if (channelFor === uid) return
+  channelFor = uid
+  supabase
+    .channel('training-' + uid)
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'workout_sessions', filter: `user_id=eq.${uid}` }, () => refreshSoon())
+    .subscribe()
+  const onBack = () => { if (document.visibilityState === 'visible' && Date.now() - lastLoad > 30000) refreshSoon(0) }
+  window.addEventListener('focus', onBack)
+  document.addEventListener('visibilitychange', onBack)
+}
+
 // Laadt alle afgeronde sessies van de laatste `days` dagen
 export function useTraining(days, userId) {
   const { user } = useAuth()
   const uid = userId ?? user.id
   const [state, setState] = useState({ sessions: null, error: '' })
+  const [tick, setTick] = useState(0)
+  useEffect(() => {
+    watch(user.id)
+    const f = () => setTick((n) => n + 1)
+    listeners.add(f)
+    return () => listeners.delete(f)
+  }, [user.id])
+  useEffect(() => {
+    setState({ sessions: null, error: '' })
+  }, [uid, days])
   useEffect(() => {
     let alive = true
-    setState({ sessions: null, error: '' })
+    // bij verversen blijft de oude data staan tot de nieuwe er is (geen flits)
     fetchTrainingData(uid, new Date(Date.now() - days * DAY))
       .then((sessions) => alive && setState({ sessions, error: '' }))
-      .catch((e) => alive && setState({ sessions: [], error: e.message }))
+      .catch((e) => alive && setState((s) => (s.sessions ? s : { sessions: [], error: e.message })))
     return () => { alive = false }
-  }, [uid, days])
+  }, [uid, days, tick])
   return state
 }
 
